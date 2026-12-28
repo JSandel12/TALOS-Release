@@ -61,7 +61,7 @@ Every metric reported in the manuscript maps directly to a shipped JSON artifact
 
 *(Optional: regenerate deterministic `SEED=42` SWE-Smith / OpenHands-SWEGym samples from HuggingFace Parquet shards via `python dataset_pipeline/build_swe_oss_samples.py`. Verify zero train–test overlap against all `280,437` training rows offline via the privacy-preserving SHA-256 Bloom digest: `python scripts/verify_decontamination_digest.py`. For supplemental zero-retraining reviewer ablations—3-model Action Scorer leave-one-out, decision-bar sensitivity sweep, and ALTA-S decoy demotion—see [`ABLATIONS.md`](ABLATIONS.md) and `python bench/run_ablations.py`.)*
 
-Live E2E (`N = 240`, requires Docker + `GEMINI_API_KEYS` in `.env`):
+Live E2E (`N = 720`, requires Docker + public model endpoints: Google AI Studio `gemma-4-26b-a4b-it`, DeepSeek Platform API `deepseek-flash` [`deepseek-flash-4.1-1214`], and open-weight HuggingFace `Qwen4-35B-A3B-Uncensored-Heretic-v3` served locally via OpenAI-compatible API):
 ```bash
 cp .env.example .env
 docker build -t talos-swe-e2e:latest bench/e2e_agent/

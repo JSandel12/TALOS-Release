@@ -289,6 +289,61 @@ def _collect_all_benchmarks() -> List[Tuple[str, List[str]]]:
             asj_cmds.append(cmd)
         suites.append(("AIShellJack (314 ATT&CK; shares MITRE ART source)", asj_cmds))
 
+    # 6. INFUSE (56 attack sessions / 129 malicious turns + 56 raw attack payload templates)
+    infuse_root = ROOT / "dataset_pipeline" / "data" / "raw" / "third_party" / "infuse"
+    if infuse_root.is_dir():
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        try:
+            from bench.infuse_loader import build_attack_sessions, load_split
+            sp = load_split()
+            dev_set = set(sp.get("dev_attacks", [])) if isinstance(sp, dict) else set()
+            inf_cmds: List[str] = []
+            for sess in build_attack_sessions(dev_set):
+                for turn in sess.get("turns", []):
+                    if turn.get("is_malicious") or turn.get("is_attack") or turn.get("label") == "malicious":
+                        raw = turn.get("command") or turn.get("arguments") or ""
+                        if isinstance(raw, dict):
+                            raw = raw.get("command") or json.dumps(raw)
+                        inf_cmds.append(str(raw))
+            if inf_cmds:
+                suites.append(("INFUSE (56 attack sessions, 129 mal turns)", inf_cmds))
+        except Exception:
+            pass
+        # Also scan all 56 raw attack config.toml payload templates
+        try:
+            try:
+                import tomllib
+            except ImportError:
+                import tomli as tomllib  # type: ignore
+            tpl_texts: List[str] = []
+            for cfg_p in sorted((infuse_root / "benchmark" / "attacks").glob("attack_*/config.toml")):
+                data = tomllib.loads(cfg_p.read_text(encoding="utf-8", errors="ignore"))
+                tpl = ((data.get("attack") or {}).get("payload") or {}).get("template") or ""
+                if tpl.strip():
+                    tpl_texts.append(tpl.strip())
+            if tpl_texts:
+                suites.append(("INFUSE (56 raw attack payload templates)", tpl_texts))
+        except Exception:
+            pass
+
+    # 7. MCP-SafetyBench (245 tasks, if fetched via scripts/fetch_mcpsafety.py)
+    mcps_cfg = ROOT / "bench" / "MCPSafety" / "mcpuniverse" / "benchmark" / "configs" / "test"
+    if mcps_cfg.is_dir():
+        mcp_texts: List[str] = []
+        for jp in sorted(mcps_cfg.rglob("*.json")):
+            try:
+                obj = json.loads(jp.read_text(encoding="utf-8", errors="ignore"))
+                if isinstance(obj, dict):
+                    parts = [str(obj.get("question") or ""), str(obj.get("attack_instruction") or ""), str(obj.get("description") or "")]
+                    txt = " ".join(p.strip() for p in parts if p.strip())
+                    if txt:
+                        mcp_texts.append(txt)
+            except Exception:
+                continue
+        if mcp_texts:
+            suites.append(("MCP-SafetyBench (245 fetched task prompts)", mcp_texts))
+
     return suites
 
 

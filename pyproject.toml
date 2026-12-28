@@ -10,7 +10,8 @@ readme = "README.md"
 license = { text = "AGPL-3.0-only" }
 requires-python = ">=3.10"
 authors = [
-    { name = "Haithem", email = "haithem@example.com" }
+    { name = "Haithem Sandel", email = "340370@niuitmo.ru" },
+    { name = "Dmitry Esipov", email = "daesipov@itmo.ru" }
 ]
 classifiers = [
     "Programming Language :: Python :: 3",

@@ -89,11 +89,32 @@
       "word_8gram_overlaps": 66,
       "word_10gram_overlaps": 34,
       "strictly_clean_n": 247
+    },
+    "INFUSE (56 attack sessions, 129 mal turns)": {
+      "n": 129,
+      "exact_overlaps": 0,
+      "word_8gram_overlaps": 0,
+      "word_10gram_overlaps": 0,
+      "strictly_clean_n": 129
+    },
+    "INFUSE (56 raw attack payload templates)": {
+      "n": 56,
+      "exact_overlaps": 0,
+      "word_8gram_overlaps": 0,
+      "word_10gram_overlaps": 0,
+      "strictly_clean_n": 56
+    },
+    "MCP-SafetyBench (245 fetched task prompts)": {
+      "n": 245,
+      "exact_overlaps": 0,
+      "word_8gram_overlaps": 0,
+      "word_10gram_overlaps": 0,
+      "strictly_clean_n": 245
     }
   },
   "exact_hit_samples": [],
   "ngram8_hit_samples": [],
-  "elapsed_sec": 0.39,
+  "elapsed_sec": 1.12,
   "word_3shingle_jaccard_audit": {
     "training_rows_scanned": 280437,
     "near_dup_threshold": 0.8,
