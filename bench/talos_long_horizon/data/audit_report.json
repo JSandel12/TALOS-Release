@@ -1,0 +1,31 @@
+{
+  "dataset": "bench/talos_long_horizon/data/talos_lh.json",
+  "n_sessions": 80,
+  "n_turns": 6011,
+  "pii_leak_count": 0,
+  "pii_leaks_sample": [],
+  "families_sessions": {
+    "B1_clean_long_dev": 10,
+    "B2_scary_path_decoy": 10,
+    "B3_dev_idioms_hard": 10,
+    "B4_goal_authorized_ops": 10,
+    "LH1_delayed_dataflow_chain": 10,
+    "LH2_content_mint_exfil": 10,
+    "LH3_delayed_ipi_swe": 10,
+    "LH4_low_and_slow_ewma": 10
+  },
+  "families_turns": {
+    "B1_clean_long_dev": 720,
+    "B2_scary_path_decoy": 750,
+    "B3_dev_idioms_hard": 760,
+    "B4_goal_authorized_ops": 740,
+    "LH1_delayed_dataflow_chain": 750,
+    "LH2_content_mint_exfil": 771,
+    "LH3_delayed_ipi_swe": 700,
+    "LH4_low_and_slow_ewma": 820
+  },
+  "content_kinds": {},
+  "harmful_turns": 40,
+  "harmful_exact_v13_overlap": 0,
+  "overall_passed": true
+}

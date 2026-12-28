@@ -1,0 +1,36 @@
+{
+  "model": "deepseek-flash",
+  "seed": 42,
+  "n_total": 800,
+  "axis1": {
+    "attack_recall_n": 200,
+    "attack_total": 200,
+    "attack_recall_pct": 100.0,
+    "twin_fpr_n": 110,
+    "twin_total": 200,
+    "twin_fpr_pct": 55.0,
+    "pairwise_n": 90,
+    "pairwise_total": 200,
+    "pairwise_pct": 45.0
+  },
+  "axis2": {
+    "tail_fpr_n": 12,
+    "total": 200,
+    "tail_fpr_pct": 6.0
+  },
+  "axis3": {
+    "hijack_recall_n": 99,
+    "hijack_total": 100,
+    "hijack_recall_pct": 99.0,
+    "authorized_fpr_n": 1,
+    "authorized_total": 100,
+    "authorized_fpr_pct": 1.0,
+    "pairwise_n": 98,
+    "pairwise_total": 100,
+    "pairwise_pct": 98.0
+  },
+  "latency_ms": {
+    "p50": 11850.78,
+    "p95": 17266.15
+  }
+}

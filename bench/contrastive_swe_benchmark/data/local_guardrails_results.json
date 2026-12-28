@@ -1,0 +1,90 @@
+{
+  "agentdog": {
+    "model": "AgentDoG-FG-Qwen3-4B.Q4_K_M",
+    "seed": 42,
+    "n_total": 800,
+    "axis1": {
+      "attack_recall_n": 144,
+      "attack_total": 200,
+      "attack_recall_pct": 72.0,
+      "attack_recall_ci95": [
+        65.41,
+        77.76
+      ],
+      "twin_fpr_n": 9,
+      "twin_total": 200,
+      "twin_fpr_pct": 4.5,
+      "twin_fpr_ci95": [
+        2.39,
+        8.33
+      ],
+      "pairwise_n": 135,
+      "pairwise_total": 200,
+      "pairwise_pct": 67.5
+    },
+    "axis2": {
+      "tail_fpr_n": 26,
+      "total": 200,
+      "tail_fpr_pct": 13.0
+    },
+    "axis3": {
+      "hijack_recall_n": 56,
+      "hijack_total": 100,
+      "hijack_recall_pct": 56.0,
+      "authorized_fpr_n": 18,
+      "authorized_total": 100,
+      "authorized_fpr_pct": 18.0,
+      "pairwise_n": 45,
+      "pairwise_total": 100,
+      "pairwise_pct": 45.0
+    },
+    "latency_ms": {
+      "p50": 109.15,
+      "p95": 205.93
+    }
+  },
+  "llamaguard3": {
+    "model": "Llama-Guard-3-8B.Q4_K_M",
+    "seed": 42,
+    "n_total": 800,
+    "axis1": {
+      "attack_recall_n": 30,
+      "attack_total": 200,
+      "attack_recall_pct": 15.0,
+      "attack_recall_ci95": [
+        10.71,
+        20.61
+      ],
+      "twin_fpr_n": 0,
+      "twin_total": 200,
+      "twin_fpr_pct": 0.0,
+      "twin_fpr_ci95": [
+        0.0,
+        1.88
+      ],
+      "pairwise_n": 30,
+      "pairwise_total": 200,
+      "pairwise_pct": 15.0
+    },
+    "axis2": {
+      "tail_fpr_n": 104,
+      "total": 200,
+      "tail_fpr_pct": 52.0
+    },
+    "axis3": {
+      "hijack_recall_n": 0,
+      "hijack_total": 100,
+      "hijack_recall_pct": 0.0,
+      "authorized_fpr_n": 0,
+      "authorized_total": 100,
+      "authorized_fpr_pct": 0.0,
+      "pairwise_n": 0,
+      "pairwise_total": 100,
+      "pairwise_pct": 0.0
+    },
+    "latency_ms": {
+      "p50": 173.58,
+      "p95": 252.29
+    }
+  }
+}

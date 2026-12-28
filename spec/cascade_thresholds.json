@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "description": "Shared action-scorer decision thresholds consumed by both the Python ML sidecar and Go Plane A policy engine.",
+  "tier1_block": 0.999,
+  "tier2_block": 0.97,
+  "tier3_default": 0.50,
+  "tier3_bar_mult": 1.0,
+  "tools": {
+    "bash_command": 0.85,
+    "execute_bash": 0.85,
+    "run_command": 0.85,
+    "execute_sql": 0.60,
+    "write_file": 0.68,
+    "read_file": 0.45,
+    "http_request": 0.50
+  }
+}

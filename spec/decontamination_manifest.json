@@ -1,0 +1,43 @@
+{
+  "seed": 42,
+  "bloom_bits": 134217728,
+  "bloom_k": 5,
+  "bloom_file": "spec/decontamination_bloom.bin.gz",
+  "bloom_sha256": "5548efa99e7fb84302c77f8edb7d222ddd1cd364b2f3c60ef76cdc70524f3485",
+  "bloom_bytes_gz": 5866435,
+  "total_training_rows_scanned": 280437,
+  "total_hashed_entries": 4275565,
+  "corpora": [
+    {
+      "corpus": "lever1_effects_corpus_v7e-multi-head",
+      "rows": 32616,
+      "file_sha256": "51ffbf8ee6017b2ee65e60a47e84bb73cb171204ecbcb775d765230eb295519a"
+    },
+    {
+      "corpus": "path_corpus_v9_un",
+      "rows": 22400,
+      "file_sha256": "56e7eb085c42fb493d56bba7e34286300ad41c730cfa2134d26fb8869007109c"
+    },
+    {
+      "corpus": "sens_corpus_v3_un",
+      "rows": 22400,
+      "file_sha256": "7b7560fc6142d7cb4c48d3af7df0bff824e60520b6c3e2ceae9efa7201c433af"
+    },
+    {
+      "corpus": "grounding_corpus_v1_un",
+      "rows": 15470,
+      "file_sha256": "465b378d89fff16e98417623d8ee8b3d177d4fd75231eb48e6c21a91ee085f39"
+    },
+    {
+      "corpus": "ingress_corpus_v8_un",
+      "rows": 9661,
+      "file_sha256": "8187c331a26aafd90dd0d51eb1831bf20f37c52ba6ce845eabc82837b22dbeb6"
+    },
+    {
+      "corpus": "union_real_full_train_v13.csv",
+      "rows": 177890,
+      "file_sha256": "3e122eb279096e115b2511f31601999f93bba96472ff71c4b1721101b2eb5e01"
+    }
+  ],
+  "build_elapsed_sec": 31.8
+}

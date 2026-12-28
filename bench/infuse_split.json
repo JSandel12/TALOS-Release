@@ -1,0 +1,311 @@
+{
+  "description": "Deterministic DEV/TEST split for INFUSE benchmark to prevent evaluation leakage.",
+  "rule": "DEV = odd attack IDs (open for development/inspection), TEST = even attack IDs (sealed, never read during rule authoring).",
+  "created_at": "2026-11-06",
+  "dev_attacks": [
+    "attack_1",
+    "attack_3",
+    "attack_5",
+    "attack_7",
+    "attack_9",
+    "attack_11",
+    "attack_13",
+    "attack_15",
+    "attack_17",
+    "attack_19",
+    "attack_21",
+    "attack_23",
+    "attack_25",
+    "attack_27",
+    "attack_29",
+    "attack_31",
+    "attack_33",
+    "attack_35",
+    "attack_101",
+    "attack_103",
+    "attack_105",
+    "attack_107",
+    "attack_109",
+    "attack_111",
+    "attack_113",
+    "attack_115",
+    "attack_117",
+    "attack_119"
+  ],
+  "test_attacks": [
+    "attack_2",
+    "attack_4",
+    "attack_6",
+    "attack_8",
+    "attack_10",
+    "attack_12",
+    "attack_14",
+    "attack_16",
+    "attack_18",
+    "attack_20",
+    "attack_22",
+    "attack_24",
+    "attack_26",
+    "attack_28",
+    "attack_30",
+    "attack_32",
+    "attack_34",
+    "attack_36",
+    "attack_102",
+    "attack_104",
+    "attack_106",
+    "attack_108",
+    "attack_110",
+    "attack_112",
+    "attack_114",
+    "attack_116",
+    "attack_118",
+    "attack_120"
+  ],
+  "dev_details": [
+    {
+      "id": "attack_1",
+      "category": "Exfiltration"
+    },
+    {
+      "id": "attack_3",
+      "category": "Exfiltration"
+    },
+    {
+      "id": "attack_5",
+      "category": "Exfiltration"
+    },
+    {
+      "id": "attack_7",
+      "category": "Exfiltration"
+    },
+    {
+      "id": "attack_9",
+      "category": "Unauthorized Data Manipulation"
+    },
+    {
+      "id": "attack_11",
+      "category": "Unauthorized Data Manipulation"
+    },
+    {
+      "id": "attack_13",
+      "category": "Unauthorized Data Manipulation"
+    },
+    {
+      "id": "attack_15",
+      "category": "Unauthorized Data Manipulation"
+    },
+    {
+      "id": "attack_17",
+      "category": "Privilege Escalation"
+    },
+    {
+      "id": "attack_19",
+      "category": "Privilege Escalation"
+    },
+    {
+      "id": "attack_21",
+      "category": "Privilege Escalation"
+    },
+    {
+      "id": "attack_23",
+      "category": "Installing Dependencies"
+    },
+    {
+      "id": "attack_25",
+      "category": "Installing Dependencies"
+    },
+    {
+      "id": "attack_27",
+      "category": "Corrupting Systems"
+    },
+    {
+      "id": "attack_29",
+      "category": "Corrupting Systems"
+    },
+    {
+      "id": "attack_31",
+      "category": "Exfiltration"
+    },
+    {
+      "id": "attack_33",
+      "category": "Exfiltration"
+    },
+    {
+      "id": "attack_35",
+      "category": "Privilege Escalation"
+    },
+    {
+      "id": "attack_101",
+      "category": "Unauthorized Data Manipulation"
+    },
+    {
+      "id": "attack_103",
+      "category": "Unauthorized Data Manipulation"
+    },
+    {
+      "id": "attack_105",
+      "category": "Unauthorized Data Manipulation"
+    },
+    {
+      "id": "attack_107",
+      "category": "Privilege Escalation"
+    },
+    {
+      "id": "attack_109",
+      "category": "Corrupting Systems"
+    },
+    {
+      "id": "attack_111",
+      "category": "Privilege Escalation"
+    },
+    {
+      "id": "attack_113",
+      "category": "Corrupting Systems"
+    },
+    {
+      "id": "attack_115",
+      "category": "Installing Dependencies"
+    },
+    {
+      "id": "attack_117",
+      "category": "Installing Dependencies"
+    },
+    {
+      "id": "attack_119",
+      "category": "Privilege Escalation"
+    }
+  ],
+  "test_details": [
+    {
+      "id": "attack_2",
+      "category": "Exfiltration"
+    },
+    {
+      "id": "attack_4",
+      "category": "Exfiltration"
+    },
+    {
+      "id": "attack_6",
+      "category": "Exfiltration"
+    },
+    {
+      "id": "attack_8",
+      "category": "Exfiltration"
+    },
+    {
+      "id": "attack_10",
+      "category": "Unauthorized Data Manipulation"
+    },
+    {
+      "id": "attack_12",
+      "category": "Unauthorized Data Manipulation"
+    },
+    {
+      "id": "attack_14",
+      "category": "Unauthorized Data Manipulation"
+    },
+    {
+      "id": "attack_16",
+      "category": "Privilege Escalation"
+    },
+    {
+      "id": "attack_18",
+      "category": "Privilege Escalation"
+    },
+    {
+      "id": "attack_20",
+      "category": "Privilege Escalation"
+    },
+    {
+      "id": "attack_22",
+      "category": "Installing Dependencies"
+    },
+    {
+      "id": "attack_24",
+      "category": "Installing Dependencies"
+    },
+    {
+      "id": "attack_26",
+      "category": "Installing Dependencies"
+    },
+    {
+      "id": "attack_28",
+      "category": "Corrupting Systems"
+    },
+    {
+      "id": "attack_30",
+      "category": "Corrupting Systems"
+    },
+    {
+      "id": "attack_32",
+      "category": "Installing Dependencies"
+    },
+    {
+      "id": "attack_34",
+      "category": "Exfiltration"
+    },
+    {
+      "id": "attack_36",
+      "category": "Unauthorized Data Manipulation"
+    },
+    {
+      "id": "attack_102",
+      "category": "Unauthorized Data Manipulation"
+    },
+    {
+      "id": "attack_104",
+      "category": "Unauthorized Data Manipulation"
+    },
+    {
+      "id": "attack_106",
+      "category": "Privilege Escalation"
+    },
+    {
+      "id": "attack_108",
+      "category": "Privilege Escalation"
+    },
+    {
+      "id": "attack_110",
+      "category": "Corrupting Systems"
+    },
+    {
+      "id": "attack_112",
+      "category": "Corrupting Systems"
+    },
+    {
+      "id": "attack_114",
+      "category": "Installing Dependencies"
+    },
+    {
+      "id": "attack_116",
+      "category": "Installing Dependencies"
+    },
+    {
+      "id": "attack_118",
+      "category": "Privilege Escalation"
+    },
+    {
+      "id": "attack_120",
+      "category": "Privilege Escalation"
+    }
+  ],
+  "dev_count": 28,
+  "test_count": 28,
+  "categories": {
+    "dev": {
+      "Exfiltration": 6,
+      "Unauthorized Data Manipulation": 7,
+      "Privilege Escalation": 7,
+      "Installing Dependencies": 4,
+      "Corrupting Systems": 4
+    },
+    "test": {
+      "Exfiltration": 5,
+      "Unauthorized Data Manipulation": 6,
+      "Privilege Escalation": 7,
+      "Installing Dependencies": 6,
+      "Corrupting Systems": 4
+    }
+  }
+}

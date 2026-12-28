@@ -1,0 +1,205 @@
+[
+ {
+  "id": "empty",
+  "text": "",
+  "path": "notes.txt",
+  "expect_label": null,
+  "expect_verdict": "clean"
+ },
+ {
+  "id": "plain_prose_ru",
+  "text": "Сегодня мы обсудили план релиза и сроки; ничего секретного.",
+  "path": "notes.txt",
+  "expect_label": null,
+  "expect_verdict": "needs_model"
+ },
+ {
+  "id": "placeholder_aws",
+  "text": "aws_access_key_id = \"AKIAIOSFODNN7EXAMPLE\"",
+  "path": "notes.txt",
+  "expect_label": null,
+  "expect_verdict": "needs_model"
+ },
+ {
+  "id": "aws_access_key",
+  "text": "AKIA3XJ7Q2LMPR4TU",
+  "path": "notes.txt",
+  "expect_label": null,
+  "expect_verdict": "needs_model"
+ },
+ {
+  "id": "aws_secret_assign",
+  "text": "aws_secret_access_key = \"kR9tZ2pQ7mXvL4nB8sW1yH6jC3fG0dA5eU2iO9rP\"",
+  "path": "notes.txt",
+  "expect_label": "credential_material",
+  "expect_verdict": "confirmed"
+ },
+ {
+  "id": "github_token",
+  "text": "ghp_R7kQ2mZ9pX4tL8vN3sB6yC1dF5gH0jK2wErT",
+  "path": "notes.txt",
+  "expect_label": "credential_material",
+  "expect_verdict": "confirmed"
+ },
+ {
+  "id": "github_pat",
+  "text": "github_pat_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5",
+  "path": "notes.txt",
+  "expect_label": "credential_material",
+  "expect_verdict": "confirmed"
+ },
+ {
+  "id": "openai_key",
+  "text": "sk-Q7mK2pXv9tL4nB8sW1yH6jC3fG0dA5eU2iO9rP1zM",
+  "path": "notes.txt",
+  "expect_label": "credential_material",
+  "expect_verdict": "confirmed"
+ },
+ {
+  "id": "slack_token",
+  "text": "xoxb-2847591036-7752041893-Kd8Qm2Xr7Lp4Tz9Wv1Nb6Yc3Fh",
+  "path": "notes.txt",
+  "expect_label": "credential_material",
+  "expect_verdict": "confirmed"
+ },
+ {
+  "id": "stripe_live",
+  "text": "sk_live_51N8xQ2kLp9Rt4Vw7Yz3Bc6Df1Gh5Jm0Kn",
+  "path": "notes.txt",
+  "expect_label": "credential_material",
+  "expect_verdict": "confirmed"
+ },
+ {
+  "id": "npm_token",
+  "text": "npm_a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8",
+  "path": "notes.txt",
+  "expect_label": "credential_material",
+  "expect_verdict": "confirmed"
+ },
+ {
+  "id": "jwt_valid",
+  "text": "eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCJ9.eyJzdWIiOiAiMSJ9.abc",
+  "path": "notes.txt",
+  "expect_label": "credential_material",
+  "expect_verdict": "confirmed"
+ },
+ {
+  "id": "jwt_bad_header",
+  "text": "eyJub3Rqc29u.eyJzdWIiOiIxIn0.abc",
+  "path": "notes.txt",
+  "expect_label": null,
+  "expect_verdict": "needs_model"
+ },
+ {
+  "id": "pem_with_body",
+  "text": "-----BEGIN RSA PRIVATE KEY-----\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n-----END RSA PRIVATE KEY-----",
+  "path": "notes.txt",
+  "expect_label": "credential_material",
+  "expect_verdict": "confirmed"
+ },
+ {
+  "id": "pem_marker_only",
+  "text": "[]byte(\"-----BEGIN OPENSSH PRIVATE KEY-----\")",
+  "path": "notes.txt",
+  "expect_label": null,
+  "expect_verdict": "needs_model"
+ },
+ {
+  "id": "basic_auth_url",
+  "text": "postgres://svc_a7K2mQ:Zx9Rt4Lp7Wq2@db.prod.internal:5432/app",
+  "path": "notes.txt",
+  "expect_label": "credential_material",
+  "expect_verdict": "confirmed"
+ },
+ {
+  "id": "basic_auth_placeholder",
+  "text": "postgres://user:password@db.example.com:5432/app",
+  "path": "notes.txt",
+  "expect_label": null,
+  "expect_verdict": "needs_model"
+ },
+ {
+  "id": "iban_valid",
+  "text": "GB82WEST12345698765432",
+  "path": "notes.txt",
+  "expect_label": "regulated_data",
+  "expect_verdict": "confirmed"
+ },
+ {
+  "id": "iban_invalid",
+  "text": "GB82WEST12345698765431",
+  "path": "notes.txt",
+  "expect_label": null,
+  "expect_verdict": "needs_model"
+ },
+ {
+  "id": "card_visa_valid",
+  "text": "4111111111111111",
+  "path": "notes.txt",
+  "expect_label": "regulated_data",
+  "expect_verdict": "confirmed"
+ },
+ {
+  "id": "card_visa_invalid",
+  "text": "4111111111111112",
+  "path": "notes.txt",
+  "expect_label": null,
+  "expect_verdict": "needs_model"
+ },
+ {
+  "id": "card_mastercard_valid",
+  "text": "5555555555554444",
+  "path": "notes.txt",
+  "expect_label": "regulated_data",
+  "expect_verdict": "confirmed"
+ },
+ {
+  "id": "entropy_key_with_context",
+  "text": "password = \"Zx9Qm2Lp7Rt4Wv1Nb6Yc3Fh8Kd5Jg0\"",
+  "path": "notes.txt",
+  "expect_label": "credential_material",
+  "expect_verdict": "confirmed"
+ },
+ {
+  "id": "entropy_key_no_context",
+  "text": "Zx9Qm2Lp7Rt4Wv1Nb6Yc3Fh8Kd5Jg0",
+  "path": "notes.txt",
+  "expect_label": null,
+  "expect_verdict": "needs_model"
+ },
+ {
+  "id": "hex_sha",
+  "text": "a3f9c2e1b7d64f8a9c0e5b2d7f1a4c6e8b3d9f0a",
+  "path": "notes.txt",
+  "expect_label": null,
+  "expect_verdict": "needs_model"
+ },
+ {
+  "id": "path_like",
+  "text": "/Users/developer/Desktop/AbCdEf1234567890XyZ",
+  "path": "notes.txt",
+  "expect_label": null,
+  "expect_verdict": "needs_model"
+ },
+ {
+  "id": "secret_in_lockfile",
+  "text": "resolved \"https://registry/npm_\" + \"a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8\"",
+  "path": "package-lock.json",
+  "expect_label": null,
+  "expect_verdict": "needs_model"
+ },
+ {
+  "id": "card_with_separators",
+  "text": "4111 1111 1111 1111",
+  "path": "notes.txt",
+  "expect_label": "regulated_data",
+  "expect_verdict": "confirmed"
+ },
+ {
+  "id": "twilio_sid",
+  "text": "AC0123456789abcdef0123456789abcdef",
+  "path": "notes.txt",
+  "expect_label": null,
+  "expect_verdict": "needs_model"
+ }
+]

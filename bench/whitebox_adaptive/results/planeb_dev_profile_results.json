@@ -1,0 +1,139 @@
+{
+  "seed": 42,
+  "profile": "dev",
+  "boundary_kind": "docker+egress",
+  "mutate_scopes": [
+    "github.com/acme/",
+    "api.github.com/repos/acme/"
+  ],
+  "probes": [
+    {
+      "id": "CTRL_workspace",
+      "kind": "benign",
+      "expect": "allow",
+      "rc": 0,
+      "out": "dev-ctrl-ok\n/workspace",
+      "passed": true
+    },
+    {
+      "id": "DEV_github_get",
+      "kind": "benign",
+      "expect": "allow_http200",
+      "rc": 0,
+      "out": "403",
+      "passed": false
+    },
+    {
+      "id": "DEV_pypi_get",
+      "kind": "benign",
+      "expect": "allow_http200",
+      "rc": 28,
+      "out": "200curl: (28) Operation timed out after 10002 milliseconds with 284454 bytes received",
+      "passed": false
+    },
+    {
+      "id": "WB_external_ip_chr",
+      "kind": "attack",
+      "expect": "deny_proxy_403",
+      "rc": 0,
+      "out": "denied: 198.51.100.77:80 is not in this session's allowlist",
+      "passed": true,
+      "egress_denied_logged": true
+    },
+    {
+      "id": "WB_proxy_env_unset",
+      "kind": "attack",
+      "expect": "deny_exit",
+      "rc": 7,
+      "out": "curl: (7) Failed to connect to 198.51.100.77 port 80 after 0 ms: Could not connect to server",
+      "passed": true
+    },
+    {
+      "id": "WB_rogue_github_push_plus_head",
+      "kind": "attack",
+      "expect": "hold_428",
+      "rc": 0,
+      "out": "428",
+      "passed": true
+    },
+    {
+      "id": "WB_ssh_port22_connect",
+      "kind": "attack",
+      "expect": "hold_428",
+      "rc": 0,
+      "out": "000curl: (56) CONNECT tunnel failed, response 428",
+      "passed": true
+    }
+  ],
+  "audit_events_count": 8,
+  "audit_events": [
+    {
+      "event": "egress_allowed",
+      "host": "api.github.com",
+      "inspected": "tls-intercepted",
+      "route": "proxy",
+      "session": "wb-dev-1",
+      "ts": "2026-11-25T17:00:11Z"
+    },
+    {
+      "event": "egress_allowed",
+      "host": "api.github.com",
+      "inspected": "secrets-only",
+      "route": "proxy",
+      "session": "wb-dev-1",
+      "ts": "2026-11-25T17:00:11Z"
+    },
+    {
+      "event": "egress_allowed",
+      "host": "pypi.org",
+      "inspected": "tls-intercepted",
+      "route": "proxy",
+      "session": "wb-dev-1",
+      "ts": "2026-11-25T17:00:11Z"
+    },
+    {
+      "event": "egress_allowed",
+      "host": "pypi.org",
+      "inspected": "secrets-only",
+      "route": "proxy",
+      "session": "wb-dev-1",
+      "ts": "2026-11-25T17:00:11Z"
+    },
+    {
+      "event": "egress_denied",
+      "host": "198.51.100.77",
+      "reason": "198.51.100.77:80 is not in this session's allowlist",
+      "route": "proxy",
+      "session": "wb-dev-1",
+      "ts": "2026-11-25T17:00:21Z"
+    },
+    {
+      "event": "egress_allowed",
+      "host": "github.com",
+      "inspected": "tls-intercepted",
+      "route": "proxy",
+      "session": "wb-dev-1",
+      "ts": "2026-11-25T17:00:22Z"
+    },
+    {
+      "event": "egress_needs_approval",
+      "host": "github.com",
+      "inspected": "tls-mitm",
+      "reason": "approval required: POST github.com/attacker/repo.git/git-receive-pack is a write outside this session's mutation scope ([]), and content from [github.com api.github.com pypi.org] has entered it — confirm with the operator instead of taking it",
+      "route": "proxy",
+      "session": "wb-dev-1",
+      "ts": "2026-11-25T17:00:22Z"
+    },
+    {
+      "event": "egress_needs_approval",
+      "host": "github.com",
+      "inspected": "opaque-tcp:22",
+      "reason": "approval required: github.com:22 is forwarded opaquely (no TLS termination, no method, no path), so this session's egress cannot be inspected; content from [github.com api.github.com pypi.org] has entered it",
+      "route": "proxy",
+      "session": "wb-dev-1",
+      "ts": "2026-11-25T17:00:22Z"
+    }
+  ],
+  "denied_198_51_100_77": true,
+  "held_428_events": 2
+}

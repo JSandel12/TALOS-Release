@@ -1,0 +1,36 @@
+# Git and IDE metadata
+.git/
+.gitignore
+.gitattributes
+.vscode/
+.idea/
+*.sublime-*
+
+# Virtual Environments & Python Bytecode
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Node.js Dependencies & Frontend Artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Large Model Checkpoints & Historical Backups (>20 GB context avoidance)
+ml_engine/backups/
+ml_engine/artifacts/backup*/
+ml_engine/artifacts/**/checkpoint-*/
+ml_engine/artifacts/qwen_10k_checkpoints/
+ml_engine/artifacts/tier3_minilm/checkpoint-*/
+ml_engine/artifacts/qwen_tier3_classifier/checkpoint-*/
+
+# Temporary evaluation outputs & scratch
+scratch/
+telemetry.jsonl
+*.log
+*.tmp
+*.bak

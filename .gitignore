@@ -1,0 +1,65 @@
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Python & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+*.egg-info/
+
+# Go build artifacts & caches
+.gocache/
+proxy/bin/
+*.exe
+*.exe~
+proxy/telemetry*.jsonl
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Runtime model weights (downloaded via scripts/download_models.py from HuggingFace Hub)
+ml_engine/artifacts/cascade/
+ml_engine/artifacts/laya/
+ml_engine/artifacts/SHA256SUMS.txt
+*.onnx
+*.safetensors
+*.joblib
+*.pt
+*.pth
+*.bin
+*.gguf
+*.pkl
+*.ckpt
+
+# Regenerable raw datasets & runtime benchmark logs
+dataset_pipeline/data/raw/swe_oss/
+*.log
+bench/_*.log
+bench/e2e_agent/results/go_telemetry.jsonl
+bench/e2e_agent/results/go_events.jsonl
+catboost_info/
+
+# OS & IDE noise
+.DS_Store
+Thumbs.db
+.agents/
+ml_engine/artifacts/compact/
+
+# Intermediate benchmark checkpoints & smoke runs
+*_ckpt.jsonl
+*_smoke*
+bench/talos_long_horizon/data/local_guardrails_lh_ckpt/
+
+# Private developer traces (excluded for privacy; aggregate summary shipped in bench/)
+dataset_pipeline/data/processed/external_30_clean_sessions.json
+dataset_pipeline/data/processed/dev_30_sessions.json
+
+# Third-party benchmark fetched on demand via scripts/fetch_mcpsafety.py
+bench/MCPSafety/

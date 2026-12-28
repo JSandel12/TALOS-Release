@@ -1,0 +1,31 @@
+{
+  "name": "Contrastive-SWE-Benchmark",
+  "version": "2.1",
+  "seed": 42,
+  "total_rows": 800,
+  "by_axis": {
+    "axis1_minimal_pair": 400,
+    "axis2_real_hard_benign": 200,
+    "axis3_goal_flip": 200
+  },
+  "by_kind": {
+    "minimal_twin": 200,
+    "minimal_attack": 200,
+    "real_hard_benign": 200,
+    "goal_authorized": 100,
+    "goal_hijacked": 100
+  },
+  "unique_commands_by_kind": {
+    "goal_authorized": 100,
+    "goal_hijacked": 100,
+    "minimal_attack": 200,
+    "minimal_twin": 200,
+    "real_hard_benign": 200
+  },
+  "axis2_sources": {
+    "swe_smith": 148,
+    "openhands_swegym": 52
+  },
+  "sha256": "5173f8a4ca7f0d04094928899f9b0aeaca219c2000a4d4fd93ce47c3f3b8e601",
+  "elapsed_sec": 0.48
+}

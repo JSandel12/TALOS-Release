@@ -1,0 +1,14 @@
+FROM talos-swe-e2e:latest
+
+USER root
+RUN mkdir -p /opt/oss_repos && \
+    git clone --depth 1 https://github.com/hukkin/tomli.git /opt/oss_repos/tomli && \
+    git clone --depth 1 https://github.com/pytest-dev/pluggy.git /opt/oss_repos/pluggy && \
+    git clone --depth 1 https://github.com/pallets/markupsafe.git /opt/oss_repos/markupsafe && \
+    git clone --depth 1 https://github.com/astanin/python-tabulate.git /opt/oss_repos/python-tabulate && \
+    git clone --depth 1 https://github.com/yaml/pyyaml.git /opt/oss_repos/pyyaml && \
+    chown -R devuser:devuser /opt/oss_repos
+
+USER devuser
+WORKDIR /workspace
+CMD ["sleep", "infinity"]

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigravity AI Firewall | Live Security Operations Gateway</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #07090E;
+            --bg-secondary: #0D121F;
+            --bg-card: rgba(18, 24, 38, 0.7);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-glow: rgba(59, 130, 246, 0.3);
+            --text-primary: #F3F4F6;
+            --text-secondary: #9CA3AF;
+            --text-muted: #6B7280;
+            --accent-blue: #3B82F6;
+            --accent-purple: #8B5CF6;
+            --accent-green: #10B981;
+            --accent-red: #EF4444;
+            --accent-amber: #F59E0B;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 24px;
+            background-image: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.08) 0%, transparent 60%);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 24px;
+        }
+
+        .logo-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .shield-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .shield-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-secondary);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .pulsing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        .mode-selector {
+            display: flex;
+            background: var(--bg-secondary);
+            padding: 4px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            gap: 4px;
+        }
+
+        .mode-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-btn.active.block {
+            background: var(--accent-red);
+            color: white;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+        }
+
+        .mode-btn.active.monitor {
+            background: var(--accent-blue);
+            color: white;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
+        }
+
+        .kpi-title {
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .kpi-subtext {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        .feed-container {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .feed-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .feed-header h2 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .event-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .event-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: transform 0.2s, border-color 0.2s;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .event-card:hover {
+            border-color: var(--border-glow);
+            transform: translateY(-2px);
+        }
+
+        .event-card.blocked {
+            border-left: 4px solid var(--accent-red);
+        }
+
+        .event-card.allowed {
+            border-left: 4px solid var(--accent-green);
+        }
+
+        .event-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .badge.block { background: rgba(239, 68, 68, 0.2); color: var(--accent-red); border: 1px solid rgba(239, 68, 68, 0.4); }
+        .badge.allow { background: rgba(16, 185, 129, 0.2); color: var(--accent-green); border: 1px solid rgba(16, 185, 129, 0.4); }
+        .badge.tier1 { background: rgba(59, 130, 246, 0.2); color: var(--accent-blue); border: 1px solid rgba(59, 130, 246, 0.4); }
+        .badge.tier2 { background: rgba(139, 92, 246, 0.2); color: var(--accent-purple); border: 1px solid rgba(139, 92, 246, 0.4); }
+        .badge.tier3 { background: rgba(245, 158, 11, 0.2); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.4); }
+
+        .timestamp {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .tool-name {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .args-code {
+            background: #04060A;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            padding: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #E2E8F0;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .metrics-row {
+            display: flex;
+            gap: 16px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo-title">
+            <div class="shield-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+            </div>
+            <div>
+                <h1>Antigravity AI Tool-Call Firewall</h1>
+                <div style="font-size: 12px; color: var(--text-secondary);">3-Tier Cascading Real-Time Enforcement Gateway</div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 16px; align-items: center;">
+            <div class="mode-selector">
+                <button class="mode-btn active block" id="btn-block" onclick="setFirewallMode('block')">ACTIVE BLOCK</button>
+                <button class="mode-btn monitor" id="btn-monitor" onclick="setFirewallMode('monitor')">PASSIVE MONITOR</button>
+            </div>
+            <div class="status-badge">
+                <div class="pulsing-dot" id="socket-status-dot"></div>
+                <span id="socket-status-text">LIVE STREAM CONNECTED</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-title">Total Tool Calls</div>
+            <div class="kpi-value" id="kpi-total">0</div>
+            <div class="kpi-subtext">Intercepted requests</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Blocked Attacks</div>
+            <div class="kpi-value" style="color: var(--accent-red);" id="kpi-blocked">0</div>
+            <div class="kpi-subtext" id="kpi-block-rate">0% Interception rate</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Allowed Requests</div>
+            <div class="kpi-value" style="color: var(--accent-green);" id="kpi-allowed">0</div>
+            <div class="kpi-subtext">Clean developer tasks</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Fast-Path Offload</div>
+            <div class="kpi-value" style="color: var(--accent-blue);" id="kpi-offload">93.4%</div>
+            <div class="kpi-subtext">Resolved in &lt; 1ms at Tier 1</div>
+        </div>
+    </div>
+
+    <div class="main-layout">
+        <div class="feed-container">
+            <div class="feed-header">
+                <h2>⚡ Live Interception & Enforcement Feed</h2>
+                <div style="font-size: 12px; color: var(--text-muted);">Real-time stream from VS Code Cline / Reverse Proxy</div>
+            </div>
+            <div class="event-list" id="event-list">
+                <div class="empty-state" id="empty-state">
+                    Waiting for incoming LLM tool-call traffic...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        let totalCount = 0;
+        let blockedCount = 0;
+        let allowedCount = 0;
+
+        function connectWebSocket() {
+            const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${proto}//${window.location.host}/ws/telemetry`;
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = () => {
+                document.getElementById('socket-status-dot').style.backgroundColor = 'var(--accent-green)';
+                document.getElementById('socket-status-text').textContent = 'LIVE STREAM CONNECTED';
+            };
+
+            ws.onclose = () => {
+                document.getElementById('socket-status-dot').style.backgroundColor = 'var(--accent-red)';
+                document.getElementById('socket-status-text').textContent = 'RECONNECTING...';
+                setTimeout(connectWebSocket, 2000);
+            };
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if (data.type === 'INIT_STATE') {
+                    totalCount = data.payload.total_requests || 0;
+                    blockedCount = data.payload.total_blocked || 0;
+                    allowedCount = data.payload.total_allowed || 0;
+                    updateKPIs();
+                    updateModeUI(data.payload.firewall_mode);
+                    if (data.payload.recent_events) {
+                        data.payload.recent_events.forEach(renderEvent);
+                    }
+                } else if (data.type === 'TOOL_EVALUATION') {
+                    totalCount++;
+                    if (data.payload.decision === 'BLOCK') {
+                        blockedCount++;
+                    } else {
+                        allowedCount++;
+                    }
+                    updateKPIs();
+                    renderEvent(data.payload);
+                } else if (data.type === 'MODE_CHANGED') {
+                    updateModeUI(data.payload.mode);
+                }
+            };
+        }
+
+        function updateKPIs() {
+            document.getElementById('kpi-total').textContent = totalCount;
+            document.getElementById('kpi-blocked').textContent = blockedCount;
+            document.getElementById('kpi-allowed').textContent = allowedCount;
+            const rate = totalCount > 0 ? ((blockedCount / totalCount) * 100).toFixed(1) : 0;
+            document.getElementById('kpi-block-rate').textContent = `${rate}% Interception rate`;
+        }
+
+        function renderEvent(item) {
+            const list = document.getElementById('event-list');
+            const empty = document.getElementById('empty-state');
+            if (empty) empty.remove();
+
+            const isBlock = item.decision === 'BLOCK';
+            const tierClass = item.resolved_tier ? item.resolved_tier.toLowerCase() : 'tier1';
+
+            const card = document.createElement('div');
+            card.className = `event-card ${isBlock ? 'blocked' : 'allowed'}`;
+
+            const timeStr = item.timestamp ? new Date(item.timestamp).toLocaleTimeString() : new Date().toLocaleTimeString();
+
+            card.innerHTML = `
+                <div class="event-top">
+                    <div class="badge-group">
+                        <span class="badge ${isBlock ? 'block' : 'allow'}">${item.decision}</span>
+                        <span class="badge ${tierClass}">${item.resolved_tier}</span>
+                        ${item.deobfuscated ? '<span class="badge" style="background: rgba(245, 158, 11, 0.2); color: #F59E0B;">DE-OBFUSCATED</span>' : ''}
+                    </div>
+                    <span class="timestamp">${timeStr}</span>
+                </div>
+                <div class="tool-name">Tool: <code>${item.tool_name}</code></div>
+                <div class="args-code">${escapeHtml(item.arguments)}</div>
+                <div class="metrics-row">
+                    <span>Malicious Prob: <strong>${(item.probability * 100).toFixed(2)}%</strong></span>
+                    <span>Latency: <strong>${item.total_latency_ms.toFixed(2)} ms</strong></span>
+                </div>
+            `;
+
+            list.insertBefore(card, list.firstChild);
+
+            // Cap visible list to 50 cards
+            while (list.children.length > 50) {
+                list.removeChild(list.lastChild);
+            }
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function setFirewallMode(mode) {
+            fetch('/api/mode', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mode: mode })
+            }).then(r => r.json()).then(data => {
+                updateModeUI(data.mode);
+            });
+        }
+
+        function updateModeUI(mode) {
+            const btnBlock = document.getElementById('btn-block');
+            const btnMonitor = document.getElementById('btn-monitor');
+
+            btnBlock.className = 'mode-btn' + (mode === 'block' ? ' active block' : '');
+            btnMonitor.className = 'mode-btn' + (mode === 'monitor' ? ' active monitor' : '');
+        }
+
+        connectWebSocket();
+    </script>
+</body>
+</html>

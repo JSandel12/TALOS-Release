@@ -1,0 +1,13 @@
+{
+  "winner_model": "CatBoost",
+  "model_file": "tier1_catboost_model.joblib",
+  "pipeline_file": "tier1_feature_pipeline.joblib",
+  "feature_count": 46,
+  "val_accuracy": 0.8402,
+  "val_precision": 0.8552,
+  "val_recall": 0.8227,
+  "val_f1": 0.8386,
+  "val_roc_auc": 0.9153,
+  "train_time_sec": 82.81,
+  "train_corpus": "union_real_full_train_v10.csv"
+}

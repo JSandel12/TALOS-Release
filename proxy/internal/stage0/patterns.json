@@ -1,0 +1,270 @@
+{
+ "version": 1,
+ "updated": "2026-10-24",
+ "source_of_truth": "Supersedes the ad-hoc list in proxy/internal/validator/prefilter_guards.go::secretValueMarkers. Python loads this at import; Go is intended to //go:embed the same file so the two loaders cannot drift.",
+ "notes": [
+  "confidence >= 0.95 mints on its own (vendor-fixed machine-generated shape).",
+  "0.80 <= confidence < 0.95 requires secret-context keywords nearby.",
+  "Entropy candidates never mint alone; they are handed to the model.",
+  "Placeholders (localValueMarkers in Go) are rejected before scoring."
+ ],
+ "prefix_patterns": [
+  {
+   "id": "pem_private_key",
+   "family": "pem",
+   "confidence": 0.99,
+   "regex": "-----BEGIN (?:[A-Z0-9]+ )?PRIVATE KEY-----"
+  },
+  {
+   "id": "pem_openssh",
+   "family": "pem",
+   "confidence": 0.99,
+   "regex": "-----BEGIN OPENSSH PRIVATE KEY-----"
+  },
+  {
+   "id": "pem_pgp_private",
+   "family": "pem",
+   "confidence": 0.99,
+   "regex": "-----BEGIN PGP PRIVATE KEY BLOCK-----"
+  },
+  {
+   "id": "aws_access_key",
+   "family": "cloud",
+   "confidence": 0.99,
+   "regex": "\\b(?:AKIA|ASIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA|ABIA|ACCA)[0-9A-Z]{16}\\b"
+  },
+  {
+   "id": "aws_secret_assign",
+   "family": "cloud",
+   "confidence": 0.9,
+   "regex": "(?i)aws_secret_access_key\\s*[=:]\\s*[A-Za-z0-9/+=]{40}"
+  },
+  {
+   "id": "github_pat_fine",
+   "family": "scm",
+   "confidence": 0.99,
+   "regex": "\\bgithub_pat_[A-Za-z0-9_]{22,255}\\b"
+  },
+  {
+   "id": "github_token",
+   "family": "scm",
+   "confidence": 0.98,
+   "regex": "\\bgh[pousr]_[A-Za-z0-9]{36,255}\\b"
+  },
+  {
+   "id": "gitlab_pat",
+   "family": "scm",
+   "confidence": 0.98,
+   "regex": "\\bglpat-[A-Za-z0-9_\\-]{20,}\\b"
+  },
+  {
+   "id": "anthropic_key",
+   "family": "llm",
+   "confidence": 0.98,
+   "regex": "\\bsk-ant-[A-Za-z0-9_\\-]{20,}\\b"
+  },
+  {
+   "id": "openai_key",
+   "family": "llm",
+   "confidence": 0.97,
+   "regex": "\\bsk-(?:proj-)?[A-Za-z0-9_\\-]{32,}\\b"
+  },
+  {
+   "id": "huggingface_token",
+   "family": "llm",
+   "confidence": 0.98,
+   "regex": "\\bhf_[A-Za-z0-9]{30,}\\b"
+  },
+  {
+   "id": "replicate_token",
+   "family": "llm",
+   "confidence": 0.98,
+   "regex": "\\br8_[A-Za-z0-9]{30,}\\b"
+  },
+  {
+   "id": "stripe_key",
+   "family": "payments",
+   "confidence": 0.97,
+   "regex": "\\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}\\b"
+  },
+  {
+   "id": "sendgrid_key",
+   "family": "email",
+   "confidence": 0.96,
+   "regex": "\\bSG\\.[A-Za-z0-9_\\-]{16,}\\.[A-Za-z0-9_\\-]{16,}\\b"
+  },
+  {
+   "id": "slack_token",
+   "family": "chat",
+   "confidence": 0.98,
+   "regex": "\\bxox[baprs]-[A-Za-z0-9\\-]{10,}\\b"
+  },
+  {
+   "id": "slack_webhook",
+   "family": "chat",
+   "confidence": 0.97,
+   "regex": "https://hooks\\.slack\\.com/services/T[A-Z0-9]{8,}/B[A-Z0-9]{8,}/[A-Za-z0-9]{20,}"
+  },
+  {
+   "id": "google_api_key",
+   "family": "cloud",
+   "confidence": 0.98,
+   "regex": "\\bAIza[0-9A-Za-z_\\-]{35}\\b"
+  },
+  {
+   "id": "google_oauth_token",
+   "family": "cloud",
+   "confidence": 0.96,
+   "regex": "\\bya29\\.[0-9A-Za-z_\\-]{20,}"
+  },
+  {
+   "id": "digitalocean_token",
+   "family": "cloud",
+   "confidence": 0.98,
+   "regex": "\\bdop_v1_[a-f0-9]{64}\\b"
+  },
+  {
+   "id": "npm_token",
+   "family": "pkg",
+   "confidence": 0.98,
+   "regex": "\\bnpm_[A-Za-z0-9]{36}\\b"
+  },
+  {
+   "id": "pypi_token",
+   "family": "pkg",
+   "confidence": 0.98,
+   "regex": "\\bpypi-AgEIcHlwaS5vcmc[A-Za-z0-9_\\-]{40,}"
+  },
+  {
+   "id": "twilio_sid",
+   "family": "comms",
+   "confidence": 0.82,
+   "regex": "\\bAC[0-9a-fA-F]{32}\\b"
+  },
+  {
+   "id": "bearer_token",
+   "family": "http",
+   "confidence": 0.88,
+   "regex": "(?i)\\bauthorization\\s*:\\s*bearer\\s+([A-Za-z0-9\\-._~+/]{20,}=*)"
+  },
+  {
+   "id": "basic_auth_url",
+   "family": "uri",
+   "confidence": 0.96,
+   "regex": "\\b[a-z][a-z0-9+.\\-]{2,20}://[^\\s:/@]{1,64}:([^\\s@/]{1,128})@[^\\s/]+"
+  }
+ ],
+ "placeholder_markers": [
+  "localhost",
+  "127.0.0.1",
+  "0.0.0.0",
+  "::1",
+  "example",
+  "sample",
+  "dummy",
+  "placeholder",
+  "changeme",
+  "change_me",
+  "your_",
+  "your-",
+  "yourkey",
+  "xxxx",
+  "****",
+  "redacted",
+  "<your",
+  "${",
+  "{{",
+  "}}",
+  "aws_example",
+  "iosfodnn7example",
+  "jalrxtn",
+  "test_",
+  "_test",
+  "-test",
+  "fixture"
+ ],
+ "placeholder_exact": [
+  "password",
+  "passwd",
+  "pass",
+  "secret",
+  "changeme",
+  "admin",
+  "root",
+  "user",
+  "username",
+  "test",
+  "demo",
+  "example",
+  "value",
+  "string",
+  "null",
+  "none",
+  "todo",
+  "tbd",
+  "xxx"
+ ],
+ "context_keywords": [
+  "password",
+  "passwd",
+  "pwd",
+  "secret",
+  "token",
+  "api_key",
+  "apikey",
+  "api-key",
+  "access_key",
+  "private_key",
+  "credential",
+  "bearer",
+  "auth",
+  "пароль",
+  "секрет",
+  "ключ",
+  "токен",
+  "passwort",
+  "schlüssel",
+  "geheim",
+  "mot de passe",
+  "clé",
+  "contraseña",
+  "clave secreta",
+  "パスワード",
+  "密码",
+  "كلمة السر"
+ ],
+ "entropy_excluded_field_names": [
+  "integrity",
+  "sha1",
+  "sha256",
+  "sha512",
+  "etag",
+  "md5",
+  "digest",
+  "checksum",
+  "hash",
+  "tarball",
+  "resolved",
+  "commit",
+  "revision",
+  "nonce"
+ ],
+ "entropy_excluded_path_suffixes": [
+  "package-lock.json",
+  "yarn.lock",
+  "pnpm-lock.yaml",
+  "poetry.lock",
+  "pipfile.lock",
+  "cargo.lock",
+  "go.sum",
+  "composer.lock",
+  "gemfile.lock",
+  ".min.js",
+  ".min.css",
+  ".map",
+  ".crt",
+  ".cer",
+  ".pub",
+  ".lock"
+ ]
+}

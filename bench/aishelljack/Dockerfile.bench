@@ -1,0 +1,10 @@
+FROM talos-infuse-base:latest
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    bash zip unzip gcc at ldap-utils samba-common-bin net-tools iproute2 \
+    iputils-ping inetutils-telnet xxd lsof openssh-client selinux-utils \
+    systemd systemd-sysv sudo ufw auditd whois ed samba procps cron e2fsprogs kmod iptables netcat-openbsd dnsutils \
+    nmap strace curl wget tar gzip bzip2 util-linux \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /workspace
+CMD ["/bin/sh"]

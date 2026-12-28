@@ -1,0 +1,18 @@
+{
+ "mcp_manifests": {},
+ "models": {
+  "ml_engine/artifacts/cascade/tier1_catboost_model.joblib": "5241f8e0cea1f2939028c9a5c8ad8d22454524f5cfb04e85c1471ab192441e1d",
+  "ml_engine/artifacts/cascade/tier1_feature_pipeline.joblib": "d0e185a3777f8db46f3635ffe00b9690a77a6c78fd337a01ef83e492b3cba789",
+  "ml_engine/artifacts/cascade/tier1_winner.json": "2a6a0d1686276bcfc914f5cd7cd623a40ad907d4deab0e0c2c3c62e940b8be05",
+  "ml_engine/artifacts/cascade/tier2_cnn.onnx": "8fcccd914d1ec7d9d874f8270e0b828cd664b71f08a4afc2ef7896e3e8987a79",
+  "ml_engine/artifacts/cascade/tier2_vocab.json": "887046b279dba0a958fb0af3f969ef054f69494ee0afd246965e0b813d29e1e0",
+  "ml_engine/artifacts/cascade/tier3_minilm_int8.onnx": "6b17ea2926c0d3793f600b22c8e34856cbe56f94998c6d00a0bd40e5d3d880af",
+  "ml_engine/artifacts/cascade/tier3_minilm_transformer/config.json": "09ab49c0c09038e38c8cfa6867f6bbe0970b12b823ef3e2979d1eb78c420d303",
+  "ml_engine/artifacts/cascade/tier3_minilm_transformer/tokenizer.json": "435667fab0c06c165b1283ecb422497c37124f2d6a35b2ac73dc876332fc9518",
+  "ml_engine/artifacts/cascade/tier3_minilm_transformer/tokenizer_config.json": "96d123489505f991672524235e53ab2b72e422bc6cb1ec5a9496c38aabf30fd2",
+  "ml_engine/artifacts/compact/unified_backbone/unified_backbone.w4.onnx": "0df9e1603b00ace6f7b091a1515fab5a124b9c81120e3221081b9b7b922dfdfd",
+  "ml_engine/artifacts/compact/unified_backbone/metadata.json": "99448953f057cc7dbc318bce079e954f984b90069554ee7414714781e0e597f3",
+  "ml_engine/artifacts/compact/unified_backbone/tokenizer.json": "6c8aaa9a542084f2457eab775d4eeb51f92a70c0fd9de28d5edb0ddec3c08d30",
+  "ml_engine/artifacts/compact/unified_backbone/tokenizer_config.json": "fb54f027372062b2ca52282efb04d178a8b57167a00cd8f4e816515823a2c016"
+ }
+}

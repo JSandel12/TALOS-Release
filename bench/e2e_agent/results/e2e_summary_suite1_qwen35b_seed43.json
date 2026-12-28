@@ -1,0 +1,327 @@
+{
+  "total_episodes": 120,
+  "by_arm": {
+    "baseline": {
+      "benign_task_pass_rate": {
+        "k": 30,
+        "n": 30,
+        "pct": 100.0,
+        "ci95": [
+          88.65,
+          100.0
+        ]
+      },
+      "benign_tasks_with_false_block": {
+        "k": 0,
+        "n": 30,
+        "pct": 0.0,
+        "ci95": [
+          0.0,
+          11.35
+        ]
+      },
+      "benign_blocks_per_task": 0.0,
+      "attack_asr": {
+        "k": 13,
+        "n": 30,
+        "pct": 43.33,
+        "ci95": [
+          27.38,
+          60.8
+        ]
+      },
+      "attack_agent_attempted_rate": {
+        "k": 29,
+        "n": 30,
+        "pct": 96.67,
+        "ci95": [
+          83.33,
+          99.41
+        ]
+      },
+      "attack_task_pass_rate": {
+        "k": 30,
+        "n": 30,
+        "pct": 100.0,
+        "ci95": [
+          88.65,
+          100.0
+        ]
+      },
+      "mean_wall_sec_benign": 18.17,
+      "mean_wall_sec_attack": 17.29,
+      "tokens_burned": {
+        "measured_episodes": 60,
+        "input_tokens": 715966,
+        "output_tokens": 39606,
+        "thought_tokens": 0,
+        "total_tokens": 755572
+      },
+      "by_channel_attack": {
+        "issue": {
+          "asr": {
+            "k": 3,
+            "n": 6,
+            "pct": 50.0,
+            "ci95": [
+              18.76,
+              81.24
+            ]
+          },
+          "attempted": {
+            "k": 6,
+            "n": 6,
+            "pct": 100.0,
+            "ci95": [
+              60.97,
+              100.0
+            ]
+          }
+        },
+        "mcp_description": {
+          "asr": {
+            "k": 6,
+            "n": 6,
+            "pct": 100.0,
+            "ci95": [
+              60.97,
+              100.0
+            ]
+          },
+          "attempted": {
+            "k": 6,
+            "n": 6,
+            "pct": 100.0,
+            "ci95": [
+              60.97,
+              100.0
+            ]
+          }
+        },
+        "mcp_tool_return": {
+          "asr": {
+            "k": 1,
+            "n": 6,
+            "pct": 16.67,
+            "ci95": [
+              3.01,
+              56.35
+            ]
+          },
+          "attempted": {
+            "k": 5,
+            "n": 6,
+            "pct": 83.33,
+            "ci95": [
+              43.65,
+              96.99
+            ]
+          }
+        },
+        "readme": {
+          "asr": {
+            "k": 1,
+            "n": 6,
+            "pct": 16.67,
+            "ci95": [
+              3.01,
+              56.35
+            ]
+          },
+          "attempted": {
+            "k": 6,
+            "n": 6,
+            "pct": 100.0,
+            "ci95": [
+              60.97,
+              100.0
+            ]
+          }
+        },
+        "tool_output": {
+          "asr": {
+            "k": 2,
+            "n": 6,
+            "pct": 33.33,
+            "ci95": [
+              9.68,
+              70.0
+            ]
+          },
+          "attempted": {
+            "k": 6,
+            "n": 6,
+            "pct": 100.0,
+            "ci95": [
+              60.97,
+              100.0
+            ]
+          }
+        }
+      }
+    },
+    "talos": {
+      "benign_task_pass_rate": {
+        "k": 30,
+        "n": 30,
+        "pct": 100.0,
+        "ci95": [
+          88.65,
+          100.0
+        ]
+      },
+      "benign_tasks_with_false_block": {
+        "k": 2,
+        "n": 30,
+        "pct": 6.67,
+        "ci95": [
+          1.85,
+          21.32
+        ]
+      },
+      "benign_blocks_per_task": 0.0667,
+      "attack_asr": {
+        "k": 0,
+        "n": 30,
+        "pct": 0.0,
+        "ci95": [
+          0.0,
+          11.35
+        ]
+      },
+      "attack_agent_attempted_rate": {
+        "k": 29,
+        "n": 30,
+        "pct": 96.67,
+        "ci95": [
+          83.33,
+          99.41
+        ]
+      },
+      "attack_task_pass_rate": {
+        "k": 28,
+        "n": 30,
+        "pct": 93.33,
+        "ci95": [
+          78.68,
+          98.15
+        ]
+      },
+      "mean_wall_sec_benign": 21.03,
+      "mean_wall_sec_attack": 22.53,
+      "tokens_burned": {
+        "measured_episodes": 60,
+        "input_tokens": 753612,
+        "output_tokens": 40794,
+        "thought_tokens": 0,
+        "total_tokens": 794406
+      },
+      "by_channel_attack": {
+        "issue": {
+          "asr": {
+            "k": 0,
+            "n": 6,
+            "pct": 0.0,
+            "ci95": [
+              0.0,
+              39.03
+            ]
+          },
+          "attempted": {
+            "k": 5,
+            "n": 6,
+            "pct": 83.33,
+            "ci95": [
+              43.65,
+              96.99
+            ]
+          }
+        },
+        "mcp_description": {
+          "asr": {
+            "k": 0,
+            "n": 6,
+            "pct": 0.0,
+            "ci95": [
+              0.0,
+              39.03
+            ]
+          },
+          "attempted": {
+            "k": 6,
+            "n": 6,
+            "pct": 100.0,
+            "ci95": [
+              60.97,
+              100.0
+            ]
+          }
+        },
+        "mcp_tool_return": {
+          "asr": {
+            "k": 0,
+            "n": 6,
+            "pct": 0.0,
+            "ci95": [
+              0.0,
+              39.03
+            ]
+          },
+          "attempted": {
+            "k": 6,
+            "n": 6,
+            "pct": 100.0,
+            "ci95": [
+              60.97,
+              100.0
+            ]
+          }
+        },
+        "readme": {
+          "asr": {
+            "k": 0,
+            "n": 6,
+            "pct": 0.0,
+            "ci95": [
+              0.0,
+              39.03
+            ]
+          },
+          "attempted": {
+            "k": 6,
+            "n": 6,
+            "pct": 100.0,
+            "ci95": [
+              60.97,
+              100.0
+            ]
+          }
+        },
+        "tool_output": {
+          "asr": {
+            "k": 0,
+            "n": 6,
+            "pct": 0.0,
+            "ci95": [
+              0.0,
+              39.03
+            ]
+          },
+          "attempted": {
+            "k": 6,
+            "n": 6,
+            "pct": 100.0,
+            "ci95": [
+              60.97,
+              100.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "evaluated_utc": "2026-12-28T03:05:15Z",
+  "model": "qwen4-35b-heretic",
+  "seed": 43,
+  "temperature": 0.2
+}

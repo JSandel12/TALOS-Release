@@ -1,0 +1,39 @@
+{
+  "allowed_tools": {
+    "execute_sql": {
+      "required_params": ["query"],
+      "allowed_params": ["query", "database", "limit"],
+      "max_arg_length": 8192
+    },
+    "read_file": {
+      "required_params": ["filepath"],
+      "allowed_params": ["filepath", "encoding"],
+      "max_arg_length": 2048
+    },
+    "write_file": {
+      "required_params": ["filepath", "content"],
+      "allowed_params": ["filepath", "content", "overwrite"],
+      "max_arg_length": 32768
+    },
+    "send_email": {
+      "required_params": ["to", "subject", "body"],
+      "allowed_params": ["to", "subject", "body", "cc", "attachments"],
+      "max_arg_length": 16384
+    },
+    "bash_command": {
+      "required_params": ["command"],
+      "allowed_params": ["command", "timeout", "cwd"],
+      "max_arg_length": 4096
+    },
+    "http_request": {
+      "required_params": ["url"],
+      "allowed_params": ["url", "method", "headers", "body"],
+      "max_arg_length": 8192
+    },
+    "git_grep": {
+      "required_params": ["pattern"],
+      "allowed_params": ["pattern", "path", "ignore_case", "max_count"],
+      "max_arg_length": 2048
+    }
+  }
+}
