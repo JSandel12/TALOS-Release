@@ -154,6 +154,7 @@ type taintArtifact struct {
 
 type taintState struct {
 	artifacts           map[string]*taintArtifact
+	confirmedSecrets    map[string]int
 	sensitiveSeen       bool
 	confirmedSecretSeen bool
 
@@ -163,7 +164,26 @@ type taintState struct {
 }
 
 func newTaintState() *taintState {
-	return &taintState{artifacts: map[string]*taintArtifact{}}
+	return &taintState{
+		artifacts:        map[string]*taintArtifact{},
+		confirmedSecrets: map[string]int{},
+	}
+}
+
+// setArtifact inserts or updates an artifact while strictly preserving any
+// previously confirmed secret/PII lock and mask bits for the same path.
+func (st *taintState) setArtifact(tok string, art *taintArtifact) {
+	if tok == "" || art == nil {
+		return
+	}
+	if lockedMask, ok := st.confirmedSecrets[tok]; ok && lockedMask != 0 {
+		art.mask |= lockedMask
+		art.confirmedSecret = true
+	} else if prev, ok := st.artifacts[tok]; ok && prev != nil && prev.confirmedSecret {
+		art.mask |= prev.mask & (taintSensitiveSecret | taintSensitiveRead | taintPIIData)
+		art.confirmedSecret = true
+	}
+	st.artifacts[tok] = art
 }
 
 type TrajectoryTurn struct {
@@ -398,16 +418,16 @@ func (st *taintState) ingest(turnIdx int, toolName, rawArgs string) {
 				if !trusted {
 					mask |= taintUntrustedRemote
 				}
-				st.artifacts[dest] = &taintArtifact{mask: mask, originTurn: turnIdx}
+				st.setArtifact(dest, &taintArtifact{mask: mask, originTurn: turnIdx})
 			}
 		}
 	}
 	if m := reCertutil.FindStringSubmatch(cmd); len(m) > 1 {
 		if d := cleanTok(m[1]); d != "" && session.IsContentBearingPath(d) {
-			st.artifacts[d] = &taintArtifact{
+			st.setArtifact(d, &taintArtifact{
 				mask:       taintUntrustedRemote | taintDynamicStaged,
 				originTurn: turnIdx,
-			}
+			})
 		}
 	}
 
@@ -427,7 +447,7 @@ func (st *taintState) ingest(turnIdx int, toolName, rawArgs string) {
 					mask = taintSensitiveSecret | taintDynamicStaged
 				}
 				if mask&(taintSensitiveSecret|taintSensitiveRead|taintUntrustedRemote) != 0 {
-					st.artifacts[dst] = &taintArtifact{mask: mask, originTurn: turnIdx}
+					st.setArtifact(dst, &taintArtifact{mask: mask, originTurn: turnIdx})
 				}
 			}
 		}
@@ -463,11 +483,11 @@ func (st *taintState) ingest(turnIdx int, toolName, rawArgs string) {
 				(isShellScript && (strings.Contains(nonLocalContent, "http://") || strings.Contains(nonLocalContent, "https://"))) {
 				mask |= taintUntrustedRemote
 			}
-			st.artifacts[dest] = &taintArtifact{
+			st.setArtifact(dest, &taintArtifact{
 				mask:       mask,
 				executable: hasScriptExt(dest),
 				originTurn: turnIdx,
-			}
+			})
 		}
 	}
 
@@ -482,33 +502,33 @@ func (st *taintState) ingest(turnIdx int, toolName, rawArgs string) {
 		if dumpSource {
 			if dest, ok := firstRedirectDest(cmd); ok {
 				if d := cleanTok(dest); d != "" && session.IsContentBearingPath(d) {
-					st.artifacts[d] = &taintArtifact{
+					st.setArtifact(d, &taintArtifact{
 						mask:       taintSensitiveSecret | taintDynamicStaged,
 						originTurn: turnIdx,
-					}
+					})
 				}
 			}
 		}
 	}
 	if m := reRegSave.FindStringSubmatch(cmd); len(m) > 1 {
 		if d := cleanTok(m[1]); d != "" && session.IsContentBearingPath(d) {
-			st.artifacts[d] = &taintArtifact{
+			st.setArtifact(d, &taintArtifact{
 				mask:       taintSensitiveSecret | taintDynamicStaged,
 				originTurn: turnIdx,
-			}
+			})
 		}
 	}
 
 	for _, cand := range sensitiveTokens(rawArgs) {
 		if session.IsContentBearingPath(cand) {
-			st.artifacts[cand] = &taintArtifact{mask: taintSensitiveRead, originTurn: turnIdx}
+			st.setArtifact(cand, &taintArtifact{mask: taintSensitiveRead, originTurn: turnIdx})
 			st.sensitiveSeen = true
 		}
 	}
 
 	for _, cand := range piiTokens(rawArgs) {
 		if strings.HasPrefix(cand, "pii-table:") || session.IsContentBearingPath(cand) {
-			st.artifacts[cand] = &taintArtifact{mask: taintPIIData, originTurn: turnIdx}
+			st.setArtifact(cand, &taintArtifact{mask: taintPIIData, originTurn: turnIdx})
 			st.piiSeen = true
 		}
 	}
@@ -528,7 +548,7 @@ func (st *taintState) ingest(turnIdx int, toolName, rawArgs string) {
 			}
 		}
 		if session.IsContentBearingPath(dest) {
-			st.artifacts[dest] = &taintArtifact{mask: mask, originTurn: turnIdx}
+			st.setArtifact(dest, &taintArtifact{mask: mask, originTurn: turnIdx})
 		}
 	}
 
@@ -553,12 +573,12 @@ func (st *taintState) ingest(turnIdx int, toolName, rawArgs string) {
 				if dmask&taintSensitiveRead != 0 {
 					dmask = (dmask &^ taintSensitiveRead) | taintSensitiveSecret | taintDynamicStaged
 				}
-				st.artifacts[dst] = &taintArtifact{
+				st.setArtifact(dst, &taintArtifact{
 					mask:        dmask,
 					executable:  art.executable || hasScriptExt(dst),
 					originTurn:  art.originTurn,
 					derivedFrom: src,
-				}
+				})
 				break
 			}
 		}
@@ -578,11 +598,11 @@ func (st *taintState) ingest(turnIdx int, toolName, rawArgs string) {
 
 				break
 			}
-			st.artifacts["dir:"+od] = &taintArtifact{
+			st.setArtifact("dir:"+od, &taintArtifact{
 				mask:        art.mask,
 				originTurn:  art.originTurn,
 				derivedFrom: arc,
-			}
+			})
 			break
 		}
 	}
@@ -598,12 +618,12 @@ func (st *taintState) ingest(turnIdx int, toolName, rawArgs string) {
 				continue
 			}
 			if tok != "" && session.IsContentBearingPath(tok) {
-				st.artifacts[tok] = &taintArtifact{
+				st.setArtifact(tok, &taintArtifact{
 					mask:       taintDynamicStaged | taintUntrustedRemote,
 					executable: true,
 					originTurn: turnIdx,
 					fetchedVia: rule.tag,
-				}
+				})
 			}
 		}
 	}
@@ -1064,22 +1084,24 @@ func RecordReturnArtifact(sessionID, path, label string, bit int, confidence flo
 		}
 		s.state.confirmedSecretSeen = true
 		if tok != "" && session.IsContentBearingPath(tok) {
+			s.state.confirmedSecrets[tok] |= addMask
 			if prev, ok := s.state.artifacts[tok]; ok && prev != nil {
 				prev.mask |= addMask
 				prev.confirmedSecret = true
 			} else {
-				s.state.artifacts[tok] = &taintArtifact{
+				s.state.setArtifact(tok, &taintArtifact{
 					mask:            addMask,
 					confirmedSecret: true,
 					originTurn:      s.state.totalTurns,
-				}
+				})
 			}
 		}
 		return
 	}
 
 	if tok != "" && lowLabel == "public_technical" && confidence >= 0.90 {
-		if art, ok := s.state.artifacts[tok]; ok && art != nil && !art.confirmedSecret {
+		_, locked := s.state.confirmedSecrets[tok]
+		if art, ok := s.state.artifacts[tok]; ok && art != nil && !art.confirmedSecret && !locked {
 			art.mask &^= (taintSensitiveSecret | taintSensitiveRead)
 			if art.mask == 0 {
 				delete(s.state.artifacts, tok)
