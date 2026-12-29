@@ -318,7 +318,7 @@ def verify_paper_claims(tol_pp: float = 0.05) -> list[str]:
     else:
         errors.append("MISSING bench/progent_camel_policy_cache.json")
 
-    # 9. Unmodified Third-Party OpenAPPA v0.52.0 (file-tracker + claude-code)
+    # 9. Official OpenAPPA v0.52.0 binary (file-tracker + claude-code over adapted .appa traces)
     oa = load_json("bench/openappa_eval_results.json")
     oa_lh = oa.get("talos_lh", {})
     check("OpenAPPA TALOS-LH recall", oa_lh.get("attack_session_recall_pct"), 30.0, True)

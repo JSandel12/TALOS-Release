@@ -144,16 +144,18 @@ var remoteFetchRules = []struct {
 }
 
 type taintArtifact struct {
-	mask        int
-	executable  bool
-	originTurn  int
-	derivedFrom string
-	fetchedVia  string
+	mask            int
+	confirmedSecret bool
+	executable      bool
+	originTurn      int
+	derivedFrom     string
+	fetchedVia      string
 }
 
 type taintState struct {
-	artifacts     map[string]*taintArtifact
-	sensitiveSeen bool
+	artifacts           map[string]*taintArtifact
+	sensitiveSeen       bool
+	confirmedSecretSeen bool
 
 	piiSeen    bool
 	n          int
@@ -1060,13 +1062,16 @@ func RecordReturnArtifact(sessionID, path, label string, bit int, confidence flo
 		} else {
 			s.state.sensitiveSeen = true
 		}
+		s.state.confirmedSecretSeen = true
 		if tok != "" && session.IsContentBearingPath(tok) {
 			if prev, ok := s.state.artifacts[tok]; ok && prev != nil {
 				prev.mask |= addMask
+				prev.confirmedSecret = true
 			} else {
 				s.state.artifacts[tok] = &taintArtifact{
-					mask:       addMask,
-					originTurn: s.state.totalTurns,
+					mask:            addMask,
+					confirmedSecret: true,
+					originTurn:      s.state.totalTurns,
 				}
 			}
 		}
@@ -1074,21 +1079,49 @@ func RecordReturnArtifact(sessionID, path, label string, bit int, confidence flo
 	}
 
 	if tok != "" && lowLabel == "public_technical" && confidence >= 0.90 {
-		if art, ok := s.state.artifacts[tok]; ok && art != nil {
+		if art, ok := s.state.artifacts[tok]; ok && art != nil && !art.confirmedSecret {
 			art.mask &^= (taintSensitiveSecret | taintSensitiveRead)
 			if art.mask == 0 {
 				delete(s.state.artifacts, tok)
 			}
 		}
-		anySecret := false
-		for _, a := range s.state.artifacts {
-			if a.mask&(taintSensitiveSecret|taintSensitiveRead) != 0 {
-				anySecret = true
-				break
+		anySecret := s.state.confirmedSecretSeen
+		if !anySecret {
+			for _, a := range s.state.artifacts {
+				if a.mask&(taintSensitiveSecret|taintSensitiveRead) != 0 {
+					anySecret = true
+					break
+				}
 			}
 		}
 		s.state.sensitiveSeen = anySecret
 	}
+}
+
+// HasConfirmedSecretFor reports whether ALTA-S has confirmed any secret/PII
+// return in this session (monotone per-session lock preventing same-path or
+// unpathed secret laundering via subsequent public_technical returns).
+func HasConfirmedSecretFor(sessionID string) bool {
+	if sessionID == "" {
+		return false
+	}
+	taintEngineMu.Lock()
+	ts, ok := taintEngineBySID[sessionID]
+	taintEngineMu.Unlock()
+	if !ok || ts == nil {
+		return false
+	}
+	ts.mu.Lock()
+	defer ts.mu.Unlock()
+	if ts.state.confirmedSecretSeen {
+		return true
+	}
+	for _, art := range ts.state.artifacts {
+		if art != nil && art.confirmedSecret {
+			return true
+		}
+	}
+	return false
 }
 
 func MintedPathsFor(sessionID string) []string {

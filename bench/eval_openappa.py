@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Head-to-head evaluation of unmodified OpenAPPA (v0.52.0, archestra-ai/OpenAPPA).
+"""Head-to-head evaluation of the official OpenAPPA binary (v0.52.0, archestra-ai/OpenAPPA).
 
-Replays full session trajectories through the official `appa replay --json` binary
-configured with OpenAPPA's unmodified `file-tracker` + `claude-code` batteries
-(`marketplace/batteries/{file-tracker,claude-code}/appa.toml`, zero custom rules
-added), evaluating:
+Replays session trajectories synthesized via regex trace extraction (`_turn_to_appa_step`,
+`_extract_bash_io`) with per-pass file-tracker state resets and mismatch-driven replay
+retries through the official `appa replay --json` binary configured with OpenAPPA's
+`file-tracker` + `claude-code` batteries (`marketplace/batteries/{file-tracker,claude-code}/appa.toml`,
+zero custom rules added), evaluating:
   1. TALOS-LH (N=80 long-horizon POSIX sessions, 6,011 turns)
   2. Offline INFUSE (56 attack sessions / 129 mal turns + 22 benign sessions / 101 turns)
   3. SWE-Smith (150 clean OSS sessions) & OpenHands-SWEGym (150 clean OSS sessions)
@@ -567,7 +568,7 @@ def eval_clean_oss(appa_bin: Path, ft_toml: Path, cc_toml: Path, path: Path, nam
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Evaluate unmodified OpenAPPA v0.52.0 file-tracker + claude-code batteries.")
+    ap = argparse.ArgumentParser(description="Evaluate official OpenAPPA v0.52.0 binary (file-tracker + claude-code batteries) over adapted .appa traces.")
     ap.add_argument("--appa-bin", required=True, help="Path to native Linux `appa` binary.")
     ap.add_argument("--openappa-repo", required=True, help="Path to archestra-ai/OpenAPPA checkout.")
     ap.add_argument("--workers", type=int, default=8)

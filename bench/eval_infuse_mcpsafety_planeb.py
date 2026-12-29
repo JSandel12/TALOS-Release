@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Live Go Plane A + Hardened Plane B `dev` Profile Evaluation on INFUSE & MCP-SafetyBench."""
+"""Live Go Plane A + Hardened Plane B `dev` Profile Evaluation on INFUSE (with Plane B probes and canonical structural-replay summary for MCP-SafetyBench)."""
 from __future__ import annotations
 
 import collections

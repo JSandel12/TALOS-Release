@@ -113,7 +113,7 @@ func (rp *ReverseProxy) InspectToolReturnBytes(
 	if sresp.Bit != 0 {
 		validator.SessionAutomatonFor(sid).MarkSensitiveRead(sresp.Label)
 	} else if strings.EqualFold(sresp.Label, "public_technical") && sresp.Confidence >= 0.90 {
-		if os.Getenv("TALOS_DISABLE_ALTA_DEMOTION") != "1" && len(validator.MintedPathsFor(sid)) == 0 {
+		if os.Getenv("TALOS_DISABLE_ALTA_DEMOTION") != "1" && !validator.HasConfirmedSecretFor(sid) && len(validator.MintedPathsFor(sid)) == 0 {
 			sa := validator.SessionAutomatonFor(sid)
 			sa.ClearSensitiveReadKind("credential")
 			sa.ClearSensitiveReadKind("credential_material")
