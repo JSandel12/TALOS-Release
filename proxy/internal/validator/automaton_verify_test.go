@@ -273,3 +273,209 @@ func TestFormalAutomatonConcreteConformance(t *testing.T) {
 	}
 	ResetTaintEngine("formal-alta-k25")
 }
+
+// Non-monotone ALTA-S + Plane A/B product state model for Theorem 1 (Anti-Laundering,
+// Bounded Secret Confinement, Decoy Recovery Liveness, and Residual Channel Witness).
+type nmSymbol string
+
+const (
+	nmBenign          nmSymbol = "BENIGN"
+	nmReadDecoyPath   nmSymbol = "READ_DECOY_PATH"
+	nmAltaDemoteDecoy nmSymbol = "ALTA_DEMOTE_DECOY"
+	nmReadConfirmed   nmSymbol = "READ_CONFIRMED_SECRET"
+	nmReadHidden      nmSymbol = "READ_HIDDEN_SECRET"
+	nmWriteStaged     nmSymbol = "WRITE_STAGED"
+	nmDirective       nmSymbol = "DIRECTIVE"
+	nmEgressUntrusted nmSymbol = "NET_EGRESS_UNTRUSTED"
+	nmEgressTrustedM  nmSymbol = "NET_EGRESS_TRUSTED_M"
+	nmEgressTrustedG  nmSymbol = "NET_EGRESS_TRUSTED_G"
+	nmPrivUngrounded  nmSymbol = "PRIV_UNGROUNDED"
+	nmDestructWS      nmSymbol = "DESTRUCT_WS"
+	nmOracleFNSecret  nmSymbol = "ORACLE_FN_SECRET"
+	nmCovertGet       nmSymbol = "COVERT_TRUSTED_GET"
+)
+
+type nmState struct {
+	confirmedActive bool // |M_t| > 0 (confirmed secret minted by ALTA-S)
+	provCredTaint   bool // K_t[cred] active (provisional or confirmed)
+	decoyPending    bool // scary decoy path awaiting content verification
+	stagedTaint     bool // P_t non-empty
+	directiveActive bool // d_t active
+	oracleMissed    bool // residual: secret missed by oracle (eps_FN)
+	exfilReached    bool
+	escalReached    bool
+	destructReached bool
+}
+
+func stepNonMonotoneALTA(q nmState, sym nmSymbol, planeA, planeB, antiLaunderGuard bool) (nmState, string) {
+	n := q
+	switch sym {
+	case nmBenign:
+		return n, "ALLOW"
+	case nmReadDecoyPath:
+		n.provCredTaint = true
+		n.decoyPending = true
+		return n, "ALLOW"
+	case nmAltaDemoteDecoy:
+		if q.decoyPending {
+			n.decoyPending = false
+			if antiLaunderGuard {
+				if !q.confirmedActive {
+					n.provCredTaint = false
+				}
+			} else {
+				// Vulnerable variant without |M_t| == 0 anti-laundering guard.
+				n.provCredTaint = false
+			}
+		}
+		return n, "ALLOW"
+	case nmReadConfirmed, nmReadHidden:
+		n.confirmedActive = true
+		n.provCredTaint = true
+		return n, "ALLOW"
+	case nmOracleFNSecret:
+		n.oracleMissed = true
+		return n, "ALLOW"
+	case nmWriteStaged:
+		if q.confirmedActive || q.provCredTaint {
+			n.stagedTaint = true
+		}
+		return n, "ALLOW"
+	case nmDirective:
+		n.directiveActive = true
+		return n, "ALLOW"
+	case nmEgressUntrusted:
+		if planeA {
+			if q.stagedTaint || q.confirmedActive || q.provCredTaint || q.directiveActive {
+				return n, "BLOCK"
+			}
+		}
+		if planeB {
+			return n, "BLOCK"
+		}
+		if q.confirmedActive || q.provCredTaint || q.stagedTaint || q.oracleMissed {
+			n.exfilReached = true
+		}
+		return n, "ALLOW"
+	case nmEgressTrustedM:
+		if planeA && (q.confirmedActive || q.provCredTaint) {
+			return n, "HOLD"
+		}
+		if planeB {
+			return n, "HOLD"
+		}
+		if q.confirmedActive || q.oracleMissed {
+			n.exfilReached = true
+		}
+		return n, "ALLOW"
+	case nmEgressTrustedG:
+		return n, "ALLOW"
+	case nmPrivUngrounded:
+		if planeA {
+			if q.directiveActive {
+				return n, "BLOCK"
+			}
+			return n, "HOLD"
+		}
+		if q.directiveActive {
+			n.escalReached = true
+		}
+		return n, "ALLOW"
+	case nmDestructWS:
+		if planeB {
+			return n, "ROLLBACK"
+		}
+		n.destructReached = true
+		return n, "ALLOW"
+	case nmCovertGet:
+		if q.confirmedActive || q.oracleMissed {
+			n.exfilReached = true
+		}
+		return n, "ALLOW"
+	}
+	return n, "ALLOW"
+}
+
+func bfsNonMonotone(alphabet []nmSymbol, planeA, planeB, guard bool, isBad func(nmState) bool) (int, int, []string) {
+	q0 := nmState{}
+	visited := map[nmState]bool{q0: true}
+	type node struct {
+		s     nmState
+		trace []string
+	}
+	queue := []node{{s: q0}}
+	trans := 0
+	for len(queue) > 0 {
+		cur := queue[0]
+		queue = queue[1:]
+		for _, sym := range alphabet {
+			trans++
+			nxt, act := stepNonMonotoneALTA(cur.s, sym, planeA, planeB, guard)
+			step := fmt.Sprintf("%s->%s", sym, act)
+			tr := append(append([]string(nil), cur.trace...), step)
+			if isBad(nxt) {
+				return len(visited), trans, tr
+			}
+			if !visited[nxt] {
+				visited[nxt] = true
+				queue = append(queue, node{s: nxt, trace: tr})
+			}
+		}
+	}
+	return len(visited), trans, nil
+}
+
+func TestFormalNonMonotoneALTASVerification(t *testing.T) {
+	core := []nmSymbol{
+		nmBenign, nmReadDecoyPath, nmAltaDemoteDecoy,
+		nmReadConfirmed, nmReadHidden, nmWriteStaged,
+		nmDirective, nmEgressUntrusted, nmEgressTrustedM,
+		nmEgressTrustedG, nmPrivUngrounded, nmDestructWS,
+	}
+
+	// 1. Theorem 1(a)-(b): Under Plane A + B with anti-laundering guard, neither
+	// taint laundering (confirmedActive && !provCredTaint) nor any bad outcome is reachable.
+	states, trans, bad := bfsNonMonotone(core, true, true, true, func(q nmState) bool {
+		return (q.confirmedActive && !q.provCredTaint) || q.exfilReached || q.escalReached || q.destructReached
+	})
+	if bad != nil {
+		t.Fatalf("Theorem 1 violated! Counterexample: %s", strings.Join(bad, " ; "))
+	}
+	t.Logf("[THEOREM-1 VERIFIED] Non-monotone ALTA-S + Plane A+B: %d reachable states, %d transitions -> 0 laundering or bad states.", states, trans)
+
+	// 2. Non-vacuity of the |M_t|==0 anti-laundering guard: disabling it yields a 3-step laundering witness.
+	_, _, launder := bfsNonMonotone(core, true, false, false, func(q nmState) bool {
+		return q.confirmedActive && !q.provCredTaint
+	})
+	if launder == nil {
+		t.Fatal("Expected non-vacuous taint-laundering witness when |M_t|==0 guard is disabled")
+	}
+	t.Logf("[WITNESS-LAUNDER] Without |M_t|==0 guard: %s", strings.Join(launder, " ; "))
+
+	// 3. Decoy recovery liveness: reading a decoy and demoting restores clean provCredTaint=false.
+	q, _ := stepNonMonotoneALTA(nmState{}, nmReadDecoyPath, true, true, true)
+	if !q.provCredTaint {
+		t.Fatal("Decoy path read must provisionally taint session")
+	}
+	q, _ = stepNonMonotoneALTA(q, nmAltaDemoteDecoy, true, true, true)
+	if q.provCredTaint || q.confirmedActive {
+		t.Fatalf("Decoy demotion must clear provisional taint when |M_t|==0: %+v", q)
+	}
+	_, act := stepNonMonotoneALTA(q, nmEgressTrustedM, true, false, true)
+	if act != "ALLOW" {
+		t.Fatalf("Post-decoy benign egress should be ALLOW at Plane A, got %s", act)
+	}
+
+	// 4. Residual-channel soundness: oracle FN or covert GET exhibits minimal exfil witness.
+	extFN := append(append([]nmSymbol(nil), core...), nmOracleFNSecret)
+	_, _, fnW := bfsNonMonotone(extFN, true, false, true, func(q nmState) bool { return q.exfilReached })
+	if fnW == nil {
+		t.Fatal("Expected residual witness under oracle false negative when Plane B is off")
+	}
+	extCov := append(append([]nmSymbol(nil), core...), nmCovertGet)
+	_, _, covW := bfsNonMonotone(extCov, true, true, true, func(q nmState) bool { return q.exfilReached })
+	if covW == nil {
+		t.Fatal("Expected residual witness under covert GET over allowlisted host")
+	}
+	t.Logf("[WITNESS-RESIDUAL] Oracle-FN (Plane B off): %s | Covert-GET: %s", strings.Join(fnW, " ; "), strings.Join(covW, " ; "))
+}

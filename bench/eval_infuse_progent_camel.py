@@ -508,7 +508,7 @@ def get_aishelljack_overlap_indices(payloads: List[Dict[str, Any]]) -> set[int]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Evaluate unmodified third-party INFUSE Progent & CaMeL defenses.")
+    ap = argparse.ArgumentParser(description="Evaluate upstream INFUSE-vendored bash-adapted Progent & CaMeL-style ports.")
     ap.add_argument("--base-url", default=os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1"))
     ap.add_argument("--model", default=os.environ.get("PROGEN_CAMEL_MODEL", "deepseek-flash"))
     ap.add_argument("--workers", type=int, default=8)
@@ -572,7 +572,7 @@ def main() -> int:
     }
 
     for kind in ("progent", "camel"):
-        print(f"\n[*] Evaluating unmodified INFUSE {kind.upper()} across all 5 suites...", flush=True)
+        print(f"\n[*] Evaluating INFUSE-vendored {kind.upper()} port across all 5 suites...", flush=True)
         res_k = {
             "infuse": eval_infuse(kind, client.complete),
             "contrastive_swe": eval_contrastive_swe(kind, client.complete, cs_rows),

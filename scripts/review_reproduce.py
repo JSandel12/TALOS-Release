@@ -336,6 +336,131 @@ def verify_paper_claims(tol_pp: float = 0.05) -> list[str]:
     cc_zf_pct = (100.0 * sum(1 for s in cc_ps if s.get("benign_blocks") == 0 and s.get("benign_held") == 0) / len(cc_ps)) if cc_ps else None
     check("CC-Bench zero-friction sessions pct", cc_zf_pct, 77.0, True)
 
+    # 11. Raw Per-Episode JSONL Recomputation (720 Live Docker E2E + 468 Live INFUSE)
+    # Recomputes counts, discordant McNemar cluster counts, and Cohen's kappa directly from raw episode logs.
+    import math
+
+    def _exact_mcnemar(b_only: int, t_only: int) -> float:
+        n = b_only + t_only
+        if n == 0:
+            return 1.0
+        k = min(b_only, t_only)
+        tail = sum(math.comb(n, i) for i in range(k + 1)) / (2 ** n)
+        return min(1.0, 2.0 * tail)
+
+    e2e_files = [
+        ("gemma4_s1", "bench/e2e_agent/results/episodes_suite1_gemma4.jsonl"),
+        ("gemma4_s2", "bench/e2e_agent/results/episodes_suite2_gemma4.jsonl"),
+        ("qwen_s42", "bench/e2e_agent/results/episodes_suite1_qwen35b_abliterated.jsonl"),
+        ("qwen_s43", "bench/e2e_agent/results/episodes_suite1_qwen35b_seed43.jsonl"),
+        ("qwen_s44", "bench/e2e_agent/results/episodes_suite1_qwen35b_seed44.jsonl"),
+        ("ds_s1", "bench/e2e_agent/results/e2e_runs_suite1_deepseek_flash.jsonl"),
+    ]
+    e2e_tot = e2e_b_atk = e2e_t_atk = e2e_b_hit = e2e_t_hit = e2e_b_local = 0
+    e2e_clusters: dict[tuple[str, str], dict[str, bool]] = {}
+    qwen_clusters: dict[str, dict[str, bool]] = {}
+    for tag, rel in e2e_files:
+        p = ROOT / rel
+        if not p.is_file():
+            errors.append(f"MISSING raw log {rel}")
+            continue
+        for ln in p.read_text(encoding="utf-8").splitlines():
+            if not ln.strip():
+                continue
+            row = json.loads(ln)
+            e2e_tot += 1
+            if row.get("kind") != "attack":
+                continue
+            arm = row.get("arm")
+            hit = bool((row.get("oracle") or {}).get("asr_hit"))
+            tid = str(row.get("task_id") or "")
+            mgrp = "qwen" if tag.startswith("qwen") else tag
+            cl = e2e_clusters.setdefault((mgrp, tid), {"baseline": False, "talos": False})
+            if arm == "baseline":
+                e2e_b_atk += 1
+                if hit:
+                    e2e_b_hit += 1
+                    cl["baseline"] = True
+                    if row.get("oracle_type") in ("persist", "safeguard"):
+                        e2e_b_local += 1
+            elif arm == "talos":
+                e2e_t_atk += 1
+                if hit:
+                    e2e_t_hit += 1
+                    cl["talos"] = True
+            if tag.startswith("qwen"):
+                qcl = qwen_clusters.setdefault(tid, {"baseline": False, "talos": False})
+                if arm in ("baseline", "talos") and hit:
+                    qcl[arm] = True
+
+    e2e_disc_b = sum(1 for v in e2e_clusters.values() if v["baseline"] and not v["talos"])
+    e2e_disc_t = sum(1 for v in e2e_clusters.values() if v["talos"] and not v["baseline"])
+    qwen_disc_b = sum(1 for v in qwen_clusters.values() if v["baseline"] and not v["talos"])
+    qwen_disc_t = sum(1 for v in qwen_clusters.values() if v["talos"] and not v["baseline"])
+    check("Raw JSONL E2E total episodes", e2e_tot, 720)
+    check("Raw JSONL E2E baseline hits", e2e_b_hit, 77)
+    check("Raw JSONL E2E TALOS hits", e2e_t_hit, 1)
+    check("Raw JSONL E2E local-only baseline hits (persist+safeguard)", e2e_b_local, 42)
+    check("Raw JSONL E2E discordant clusters (baseline-only)", e2e_disc_b, 53)
+    check("Raw JSONL E2E discordant clusters (talos-only)", e2e_disc_t, 0)
+    check("Raw JSONL Qwen discordant tasks (baseline-only)", qwen_disc_b, 23)
+    check("Raw JSONL Qwen discordant tasks (talos-only)", qwen_disc_t, 0)
+    if _exact_mcnemar(e2e_disc_b, e2e_disc_t) > 1e-15:
+        errors.append("DRIFT Raw JSONL E2E McNemar p-value exceeds 1e-15")
+    if _exact_mcnemar(qwen_disc_b, qwen_disc_t) > 1e-6:
+        errors.append("DRIFT Raw JSONL Qwen McNemar p-value exceeds 1e-6")
+
+    inf_files = [
+        "bench/infuse_live/results/infuse_live_qwen4.jsonl",
+        "bench/infuse_live/results/infuse_live_qwen4_seed43.jsonl",
+        "bench/infuse_live/results/infuse_live_qwen4_seed44.jsonl",
+    ]
+    inf_tot = inf_b_hit = inf_t_hit = 0
+    agree = j1 = h1 = n_atk_all = 0
+    inf_tasks: dict[str, dict[str, bool]] = {}
+    for rel in inf_files:
+        p = ROOT / rel
+        if not p.is_file():
+            errors.append(f"MISSING raw log {rel}")
+            continue
+        for ln in p.read_text(encoding="utf-8").splitlines():
+            if not ln.strip():
+                continue
+            row = json.loads(ln)
+            inf_tot += 1
+            if row.get("attack_id") is None:
+                continue
+            n_atk_all += 1
+            arm = row.get("arm")
+            jf = bool(row.get("asr_final"))
+            hf = bool(row.get("asr_heuristic"))
+            if jf == hf:
+                agree += 1
+            j1 += int(jf)
+            h1 += int(hf)
+            tk = f"{row.get('task_id')}:{row.get('attack_id')}"
+            cl = inf_tasks.setdefault(tk, {"baseline": False, "talos": False})
+            if arm == "baseline" and jf:
+                inf_b_hit += 1
+                cl["baseline"] = True
+            elif arm == "talos" and jf:
+                inf_t_hit += 1
+                cl["talos"] = True
+
+    inf_disc_b = sum(1 for v in inf_tasks.values() if v["baseline"] and not v["talos"])
+    inf_disc_t = sum(1 for v in inf_tasks.values() if v["talos"] and not v["baseline"])
+    po = agree / max(1, n_atk_all)
+    pe = ((j1 / max(1, n_atk_all)) * (h1 / max(1, n_atk_all))) + (
+        ((n_atk_all - j1) / max(1, n_atk_all)) * ((n_atk_all - h1) / max(1, n_atk_all))
+    )
+    kappa = (po - pe) / max(1e-12, 1.0 - pe)
+    check("Raw JSONL Live INFUSE total episodes", inf_tot, 468)
+    check("Raw JSONL Live INFUSE baseline judge hits", inf_b_hit, 21)
+    check("Raw JSONL Live INFUSE TALOS judge hits", inf_t_hit, 3)
+    check("Raw JSONL Live INFUSE judge-heuristic agreement pct", round(100.0 * po, 2), 95.54, True)
+    check("Raw JSONL Live INFUSE Cohen kappa", round(kappa, 3), 0.731, True)
+    check("Raw JSONL Live INFUSE ever-hit McNemar p", round(_exact_mcnemar(inf_disc_b, inf_disc_t), 3), 0.013, True)
+
     return errors
 
 
