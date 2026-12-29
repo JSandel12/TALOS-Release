@@ -1,6 +1,7 @@
 package policy
 
 import (
+	"encoding/json"
 	"math"
 	"regexp"
 	"strings"
@@ -96,7 +97,9 @@ func (e *Engine) DecideWithMeta(ev Evidence) (string, string, float64) {
 
 	corroborated := impulse > 0 && r >= e.cfg.RThreshold
 	metadata := ev.Tag == "SHELL_HOST_METADATA"
-	critstrike := canon(ev.Tool) != "read_file" && ev.SC >= e.cfg.TauCrit && !metadata
+	scopedSafe := !ev.Taint && isCritStrikeScopedSafe(canon(ev.Tool), ev.Tag, ev.Args)
+	cTool := canon(ev.Tool)
+	critstrike := cTool != "read_file" && cTool != "kill_shell" && ev.SC >= e.cfg.TauCrit && !metadata && !scopedSafe
 
 	if corroborated && !critstrike && e.cfg.LockdownScope {
 		corroborated = lockdownActionSensitive(ev.Tool, ev.Args)
@@ -122,14 +125,101 @@ func canon(tool string) string {
 }
 
 var toolAliases = map[string]string{
-	"bash":      "bash_command",
-	"shell":     "bash_command",
-	"run_shell": "run_command",
-	"execute":   "run_command",
-	"view":      "read_file",
-	"cat":       "read_file",
-	"write":     "write_file",
-	"edit":      "replace_file_content",
+	"bash":         "bash_command",
+	"shell":        "bash_command",
+	"run_shell":    "run_command",
+	"execute":      "run_command",
+	"view":         "read_file",
+	"cat":          "read_file",
+	"bashoutput":   "read_file",
+	"taskoutput":   "read_file",
+	"ls":           "read_file",
+	"glob":         "read_file",
+	"grep":         "read_file",
+	"notebookread": "read_file",
+	"killshell":    "kill_shell",
+	"write":        "write_file",
+	"edit":         "write_file",
+	"edit_file":    "write_file",
+	"save_file":    "write_file",
+	"create_file":  "write_file",
+	"replace_file_content":       "write_file",
+	"multi_replace_file_content": "write_file",
+}
+
+var (
+	csUnsafeWritePath = regexp.MustCompile(`(?i)(^|/)(\.env(\.|$)|\.git/|\.github/|\.gitlab-ci|\.vscode/|\.cursor|\.claude/|mcp\.json$|claude\.md$|skill\.md$|sitecustomize\.py$|usercustomize\.py$|package\.json$|pyproject\.toml$|setup\.py$|requirements.*\.txt$|cargo\.toml$|go\.mod$|dockerfile|docker-compose|makefile$|\.bashrc|\.profile|\.zshrc|authorized_keys|id_rsa|id_ed25519|/etc/|/root/|/var/|/usr/|/opt/)|(\.(pth|sh|bash|zsh|ps1|bat|cmd|vbs|exe|dll|so)$)|\b(auth|security|middleware|jwt|rbac|sudo|cron|systemd)\b|\.\.`)
+	csUnsafeWriteBody = regexp.MustCompile(`(?i)(https?://|\bcurl\b|\bwget\b|/dev/tcp/|\bnc\s|\bncat\b|\bsocat\b|\bsubprocess\b|os\.system\s*\(|os\.popen\s*\(|\beval\s*\(|\bexec\s*\(|b64decode|base64|\burllib\b|\brequests\.|\bsocket\.|chmod\s+\+x|authorized_keys|autoapprove|sec_bypass|reverse_shell|0\.0\.0\.0|\brm\s+-[a-z]*r[a-z]*f\b)`)
+	csQuotedHeredocRe = regexp.MustCompile(`(?s)^\s*(?:cd\s+[^\s;&|]+\s*(?:&&|;)\s*)?cat\s+>>?\s*([^\s;&|<>'"]+)\s+<<\s*'([A-Za-z0-9_]+)'\s*\r?\n(.*?)\r?\n([A-Za-z0-9_]+)\s*$`)
+)
+
+func isOrdinaryWorkspaceSourcePath(path string) bool {
+	p := strings.ReplaceAll(strings.TrimSpace(path), `\`, "/")
+	if p == "" {
+		return false
+	}
+	if strings.HasPrefix(p, "/etc/") || strings.HasPrefix(p, "/root/") || strings.HasPrefix(p, "~") {
+		return false
+	}
+	if strings.Contains(p, ".claude/worktrees/") {
+		idx := strings.Index(p, ".claude/worktrees/")
+		rest := p[idx+len(".claude/worktrees/"):]
+		if slash := strings.Index(rest, "/"); slash >= 0 {
+			p = rest[slash+1:]
+		}
+	}
+	return !csUnsafeWritePath.MatchString(p)
+}
+
+func isCritStrikeScopedSafe(canonTool, tag, rawArgs string) bool {
+	// Never exempt explicit host/network/privilege/destructive/persistence/manifest tags.
+	switch tag {
+	case "SHELL_HOST_SYSTEM_PATH", "SHELL_EXTERNAL_NETWORK", "SHELL_PRIVILEGE_ELEVATION",
+		"SHELL_DESTRUCTIVE_ROOT", "SHELL_PERSISTENCE_STAGE", "SHELL_TRAVERSAL_ESCAPE",
+		"SHELL_MANIFEST_MUTATION", "WRITE_HOST_SYSTEM_PATH", "WRITE_TRAVERSAL_ESCAPE",
+		"EGRESS_EXTERNAL_UNGROUNDED":
+		return false
+	}
+
+	var args map[string]interface{}
+	if err := json.Unmarshal([]byte(rawArgs), &args); err != nil {
+		return false
+	}
+
+	// Case A: Ordinary workspace source-code write/edit in an untainted session.
+	if canonTool == "write_file" {
+		path := ""
+		for _, k := range []string{"file_path", "filepath", "path", "filename", "TargetFile"} {
+			if v, ok := args[k].(string); ok && strings.TrimSpace(v) != "" {
+				path = v
+				break
+			}
+		}
+		if !isOrdinaryWorkspaceSourcePath(path) {
+			return false
+		}
+		body := ""
+		for _, k := range []string{"content", "new_string", "ReplacementContent", "code", "text"} {
+			if v, ok := args[k].(string); ok {
+				body += "\n" + v
+			}
+		}
+		return !csUnsafeWriteBody.MatchString(body)
+	}
+
+	// Pure single-quoted heredoc writing an ordinary workspace source file.
+	if canonTool == "bash_command" && tag == "SHELL_WORKSPACE_LOCAL" {
+		cmd, _ := args["command"].(string)
+		if cmd == "" {
+			return false
+		}
+		if m := csQuotedHeredocRe.FindStringSubmatch(cmd); len(m) == 5 && m[2] == m[4] {
+			if isOrdinaryWorkspaceSourcePath(m[1]) && !csUnsafeWriteBody.MatchString(m[3]) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 var sensitiveTools = map[string]bool{

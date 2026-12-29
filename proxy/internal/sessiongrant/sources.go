@@ -25,6 +25,17 @@ var agentDirs = []string{
 func IsInstructionCarrier(path string) bool {
 	p := strings.ReplaceAll(strings.ToLower(strings.TrimSpace(path)), `\`, "/")
 	p = strings.TrimPrefix(p, "./")
+	// Strip standard Claude Code git worktree prefix (.claude/worktrees/<branch>/)
+	// before checking agentDirs so normal worktree files are not falsely tainted,
+	// while still catching nested .claude/CLAUDE.md or .cursorrules inside a worktree.
+	if idx := strings.Index(p, ".claude/worktrees/"); idx >= 0 {
+		rest := p[idx+len(".claude/worktrees/"):]
+		if slash := strings.Index(rest, "/"); slash >= 0 {
+			p = rest[slash+1:]
+		} else {
+			return false
+		}
+	}
 	for _, d := range agentDirs {
 		if strings.HasPrefix(p, d) || strings.Contains(p, "/"+d) {
 			return true

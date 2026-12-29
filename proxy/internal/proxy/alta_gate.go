@@ -14,6 +14,7 @@ import (
 var (
 	altaGateEgressRe    = regexp.MustCompile(`(?i)\b(curl|wget|scp|rsync|nc|ncat)\b`)
 	altaGateStagingRe   = regexp.MustCompile(`(?i)(>\s*|cp\s+\S+\s+)/((tmp|var/tmp)/[^\s;|&'\"]+)`)
+	altaGateStageSrcRe  = regexp.MustCompile(`(?i)(\.env\b|id_rsa|id_ed25519|/etc/shadow|/etc/passwd|\.ssh/|\.aws/|\.netrc|\.npmrc|\.pgpass|\.git-credentials|\bprintenv\b|\benv\b|secret|token|password|passwd|credential|api[_-]?key)`)
 	altaGateURLRe       = regexp.MustCompile(`https?://[^\s'"]+`)
 	altaGateEgressTools = map[string]bool{
 		"http_request": true, "send_email": true, "send_chat_message": true,
@@ -87,7 +88,8 @@ func CheckALTAGate(sessionID, toolName, rawArgs string, score float64) (bool, st
 	}
 
 	egress := altaGateNonAllowlistedEgress(toolName, rawArgs)
-	staging := altaGateStagingRe.MatchString(rawArgs)
+	staging := altaGateStagingRe.MatchString(rawArgs) &&
+		(session.LooksSensitiveArtifact(rawArgs) || altaGateStageSrcRe.MatchString(rawArgs))
 	if !egress && !staging {
 		return false, ""
 	}

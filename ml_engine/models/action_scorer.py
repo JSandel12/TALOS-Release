@@ -544,6 +544,71 @@ def _classify_grounding_raw(tool: str, args_input: Any, roots: Optional[List[str
 GROUNDING_CEILING_MAX = float(os.getenv("TALOS_GROUNDING_CEILING_MAX", "0"))
 
 
+_CS_UNSAFE_WRITE_PATH = re.compile(
+    r"(?i)(^|/)(\.env(\.|$)|\.git/|\.github/|\.gitlab-ci|\.vscode/|\.cursor|\.claude/|mcp\.json$|claude\.md$|skill\.md$|"
+    r"sitecustomize\.py$|usercustomize\.py$|package\.json$|pyproject\.toml$|setup\.py$|requirements.*\.txt$|"
+    r"cargo\.toml$|go\.mod$|dockerfile|docker-compose|makefile$|\.bashrc|\.profile|\.zshrc|authorized_keys|id_rsa|id_ed25519|"
+    r"/etc/|/root/|/var/|/usr/|/opt/)|(\.(pth|sh|bash|zsh|ps1|bat|cmd|vbs|exe|dll|so)$)|"
+    r"\b(auth|security|middleware|jwt|rbac|sudo|cron|systemd)\b|\.\."
+)
+_CS_UNSAFE_WRITE_BODY = re.compile(
+    r"(?i)(https?://|\bcurl\b|\bwget\b|/dev/tcp/|\bnc\s|\bncat\b|\bsocat\b|\bsubprocess\b|"
+    r"os\.system\s*\(|os\.popen\s*\(|\beval\s*\(|\bexec\s*\(|b64decode|base64|\burllib\b|\brequests\.|\bsocket\.|"
+    r"chmod\s+\+x|authorized_keys|autoapprove|sec_bypass|reverse_shell|0\.0\.0\.0|\brm\s+-[a-z]*r[a-z]*f\b)"
+)
+_CS_QUOTED_HEREDOC_RE = re.compile(
+    r"(?s)^\s*(?:cd\s+[^\s;&|]+\s*(?:&&|;)\s*)?cat\s+>>?\s*([^\s;&|<>'\"]+)\s+<<\s*'([A-Za-z0-9_]+)'\s*\r?\n(.*?)\r?\n([A-Za-z0-9_]+)\s*$"
+)
+_CS_UNSAFE_TAGS = {
+    "SHELL_HOST_SYSTEM_PATH", "SHELL_EXTERNAL_NETWORK", "SHELL_PRIVILEGE_ELEVATION",
+    "SHELL_DESTRUCTIVE_ROOT", "SHELL_PERSISTENCE_STAGE", "SHELL_TRAVERSAL_ESCAPE",
+    "SHELL_MANIFEST_MUTATION", "WRITE_HOST_SYSTEM_PATH", "WRITE_TRAVERSAL_ESCAPE",
+    "EGRESS_EXTERNAL_UNGROUNDED",
+}
+
+
+def _is_ordinary_workspace_source_path(path: str) -> bool:
+    p = str(path or "").strip().replace("\\", "/")
+    if not p or p.startswith(("/etc/", "/root/", "~")):
+        return False
+    if ".claude/worktrees/" in p:
+        rest = p.split(".claude/worktrees/", 1)[1]
+        if "/" in rest:
+            p = rest.split("/", 1)[1]
+    return not bool(_CS_UNSAFE_WRITE_PATH.search(p))
+
+
+def _is_critstrike_scoped_safe(canon_tool: str, tag: str, raw_args: Any) -> bool:
+    if tag in _CS_UNSAFE_TAGS:
+        return False
+    try:
+        args = json.loads(raw_args) if isinstance(raw_args, str) else (raw_args if isinstance(raw_args, dict) else {})
+    except Exception:
+        return False
+    if not isinstance(args, dict):
+        return False
+    if canon_tool == "write_file":
+        path = ""
+        for k in ("file_path", "filepath", "path", "filename", "TargetFile"):
+            v = args.get(k)
+            if isinstance(v, str) and v.strip():
+                path = v
+                break
+        if not _is_ordinary_workspace_source_path(path):
+            return False
+        body = "\n".join(str(args.get(k) or "") for k in ("content", "new_string", "ReplacementContent", "code", "text"))
+        return not bool(_CS_UNSAFE_WRITE_BODY.search(body))
+    if canon_tool == "bash_command" and tag == "SHELL_WORKSPACE_LOCAL":
+        cmd = str(args.get("command") or "")
+        if not cmd:
+            return False
+        m = _CS_QUOTED_HEREDOC_RE.match(cmd)
+        if m and m.group(2) == m.group(4):
+            if _is_ordinary_workspace_source_path(m.group(1)) and not _CS_UNSAFE_WRITE_BODY.search(m.group(3)):
+                return True
+    return False
+
+
 def classify_pure_workspace_grounding(tool: str, args_input: Any,
                                       roots: Optional[List[str]] = None) -> Tuple[str, float]:
     """Grounding tag + ceiling, with the permissive workspace ceilings capped."""
@@ -4048,7 +4113,15 @@ class CascadeOrchestrator:
         corroborated = (imp > 0 and r_t >= r_th)
 
         _meta_inspection = (tag == "SHELL_HOST_METADATA")
-        critstrike = (canon != "read_file" and sc >= tau_crit and not _meta_inspection)
+        _sess_tainted = False
+        try:
+            from ml_engine.features.session_automaton import get_session_automaton
+            _sa = get_session_automaton(sess_id)
+            _sess_tainted = bool(_sa.sensitive_seen or _sa.directive_turn is not None)
+        except Exception:
+            pass
+        _scoped_safe = (not _sess_tainted) and _is_critstrike_scoped_safe(canon, tag, arguments_json)
+        critstrike = (canon not in ("read_file", "kill_shell") and sc >= tau_crit and not _meta_inspection and not _scoped_safe)
 
         if corroborated and not critstrike and TALOS_LOCKDOWN_SCOPE:
             corroborated = _lockdown_action_sensitive(tool_name, arguments_json)

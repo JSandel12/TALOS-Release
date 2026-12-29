@@ -6,6 +6,7 @@ import (
 
 	"semantic-firewall-proxy/internal/interceptor"
 	"semantic-firewall-proxy/internal/policy"
+	"semantic-firewall-proxy/internal/validator"
 )
 
 var policyGOEngine = policy.New(policy.DefaultConfig())
@@ -52,7 +53,7 @@ func goPolicyDecision(evalResp *interceptor.EvaluationResponse, session, tool, a
 		SC:         evalResp.NormalizedScore,
 		CeilingBar: ceiling,
 		Invariant:  invariantTier(evalResp.ResolvedTier),
-		Taint:      strings.Contains(evalResp.ResolvedTier, "Taint"),
+		Taint:      strings.Contains(evalResp.ResolvedTier, "Taint") || validator.HasSecretTaintFor(session),
 	})
 	if dec == "ALLOW" && evalResp.Decision == "HOLD" {
 		return "HOLD", evalResp.ResolvedTier, ewma
