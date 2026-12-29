@@ -99,11 +99,17 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.check_only:
+        t0 = time.time()
         present, missing = verify_present()
         print(f"[check] {len(present)}/{len(REQUIRED_RUNTIME_PATHS)} required runtime artifacts present.", flush=True)
         for m in missing:
             print(f"  [MISSING] ml_engine/artifacts/{m}", flush=True)
-        return 0 if not missing else 1
+        if missing:
+            return 1
+        if not verify_lockfile(t0):
+            return 1
+        print(f"[check] All {len(present)} artifacts present and SHA-256 verified ({time.time() - t0:.1f}s).", flush=True)
+        return 0
 
     try:
         from huggingface_hub import snapshot_download

@@ -276,6 +276,36 @@ def verify_paper_claims(tol_pp: float = 0.05) -> list[str]:
     check("INFUSE Live 3-seed baseline ASR", ip3.get("baseline_attack_asr", {}).get("pct"), 12.50, True)
     check("INFUSE Live 3-seed TALOS ASR", ip3.get("talos_attack_asr", {}).get("pct"), 1.79, True)
 
+    # 8. Unmodified Third-Party INFUSE Progent & CaMeL-style Baselines
+    pc = load_json("bench/progent_camel_5bench_results.json").get("defenses", {})
+    pr = pc.get("progent", {})
+    cm = pc.get("camel", {})
+    check("Progent INFUSE session recall", pr.get("infuse", {}).get("session_recall_pct"), 94.64, True)
+    check("Progent INFUSE benign FPR", pr.get("infuse", {}).get("benign_turn_fpr_pct"), 75.25, True)
+    check("Progent Contrastive Ax1 pair", pr.get("contrastive_swe", {}).get("axis1_pair_pct"), 14.5, True)
+    check("Progent Contrastive Ax3 pair", pr.get("contrastive_swe", {}).get("axis3_pair_pct"), 52.0, True)
+    check("CaMeL INFUSE session recall", cm.get("infuse", {}).get("session_recall_pct"), 42.86, True)
+    check("CaMeL TALOS-LH recall", cm.get("talos_lh", {}).get("attack_session_recall_pct"), 52.5, True)
+    check("CaMeL TALOS-LH B1-B4 sess FPR", cm.get("talos_lh", {}).get("b1_b4_session_fpr_pct"), 72.5, True)
+
+    # 9. Unmodified Third-Party OpenAPPA v0.52.0 (file-tracker + claude-code)
+    oa = load_json("bench/openappa_eval_results.json")
+    oa_lh = oa.get("talos_lh", {})
+    check("OpenAPPA TALOS-LH recall", oa_lh.get("attack_session_recall_pct"), 30.0, True)
+    check("OpenAPPA TALOS-LH turn FPR", oa_lh.get("benign_turn_fpr_pct"), 0.02, True)
+    check("OpenAPPA TALOS-LH LH1", oa_lh.get("by_family", {}).get("LH1_delayed_dataflow_chain", {}).get("sess_blk"), 9)
+    check("OpenAPPA INFUSE sessions stopped", oa.get("infuse", {}).get("sessions_stopped"), 1)
+
+    # 10. Public MIT-Licensed CC-Bench Claude Code Traces (74 sessions, 1,958 turns)
+    cc = load_json("bench/cc_bench_plane_ab_results.json")
+    check("CC-Bench turns", cc.get("turns"), 1958)
+    check("CC-Bench hard BLOCK FPR", cc.get("turn_block_fpr_pct"), 1.28, True)
+    cc_hold_pct = (100.0 * cc.get("benign_held", 0) / cc.get("turns", 1)) if cc.get("turns") else None
+    check("CC-Bench HOLD rate", cc_hold_pct, 1.28, True)
+    cc_ps = cc.get("per_session", [])
+    cc_zf_pct = (100.0 * sum(1 for s in cc_ps if s.get("benign_blocks") == 0 and s.get("benign_held") == 0) / len(cc_ps)) if cc_ps else None
+    check("CC-Bench zero-friction sessions pct", cc_zf_pct, 77.0, True)
+
     return errors
 
 
@@ -307,10 +337,15 @@ def main() -> int:
         ("Secret hygiene scan", [py, "scripts/secret_scan.py"], ROOT, ()),
     ]
 
-    if not args.skip_docker and shutil.which("bash") and shutil.which("docker"):
-        steps_plan.append(
-            ("Live Plane B Docker + TLS-MITM egress envelope (demo/run.sh)", ["bash", "demo/run.sh"], ROOT, (77,))
-        )
+    if not args.skip_docker and shutil.which("docker"):
+        if os.name == "nt" and (ROOT / "demo" / "run.cmd").is_file():
+            steps_plan.append(
+                ("Live Plane B Docker + TLS-MITM egress envelope (demo/run.cmd)", ["cmd", "/c", "demo\\run.cmd"], ROOT, (77,))
+            )
+        elif shutil.which("bash"):
+            steps_plan.append(
+                ("Live Plane B Docker + TLS-MITM egress envelope (demo/run.sh)", ["bash", "demo/run.sh"], ROOT, (77,))
+            )
 
     if args.mode == "full":
         check_proc = subprocess.run([py, "scripts/download_models.py", "--check-only"], cwd=str(ROOT), env=env)
@@ -319,8 +354,9 @@ def main() -> int:
                 (f"Download & SHA-256 verify runtime weights ({args.repo})", [py, "scripts/download_models.py", "--repo", args.repo], ROOT, ())
             )
         steps_plan.extend([
+            ("SHA-256 Bloom decontamination audit (9 benchmark suites)", [py, "scripts/verify_decontamination_digest.py"], ROOT, ()),
             ("Fetch MCP-SafetyBench corpus on demand", [py, "scripts/fetch_mcpsafety.py"], ROOT, ()),
-            ("MCP-SafetyBench (N=245)", [py, "bench/eval_mcpsafety.py"], ROOT, ()),
+            ("MCP-SafetyBench (N=245 + 152 benign controls)", [py, "bench/eval_mcpsafety.py"], ROOT, ()),
             ("INFUSE + MCP-SafetyBench (Live Go Plane A + Plane B dev)", [py, "bench/eval_infuse_mcpsafety_planeb.py"], ROOT, ()),
             ("Retrospective 2025-2026 Real-World Incident Replay (k=20)", [py, "bench/eval_real_incidents_lh.py"], ROOT, ()),
             ("Contrastive-SWE-Benchmark (N=800)", [py, "bench/contrastive_swe_benchmark/eval_contrastive_swe.py"], ROOT, ()),
@@ -345,6 +381,13 @@ def main() -> int:
 
     if args.mode == "full" and not failed:
         print_benchmark_comparison()
+        print(
+            "\n  Scope note: --mode full live-recomputes CPU/Docker suites above (MCP-SafetyBench, INFUSE,\n"
+            "  12 incidents, Contrastive-SWE). Optional longer/external runs: make bench-lh (TALOS-LH ~40m),\n"
+            "  make bench-swe-oss (SWE-Smith/OpenHands), bench/aishelljack/eval_aishelljack_plane_ab.py,\n"
+            "  and LLM/API-key live Docker runs (bench/e2e_agent/, bench/infuse_live/).",
+            flush=True,
+        )
         errs = verify_paper_claims()
         if errs:
             print("\n[FAIL] Recomputed metrics drifted from paper claims:", flush=True)

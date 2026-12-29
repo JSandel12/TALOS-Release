@@ -67,6 +67,15 @@ ENTRYPOINT ["/usr/local/bin/talos-egress"]
 DOCKERFILE
 fi
 docker build -q -t "$IMAGE" "$WORK/img" >/dev/null || { say "FAIL: docker build"; exit 1; }
+if ! docker image inspect "$TOOLS" >/dev/null 2>&1; then
+  say "  building tools image $TOOLS (alpine:3.20 + curl + wget)..."
+  mkdir -p "$WORK/tools"
+  cat > "$WORK/tools/Dockerfile" <<'DOCKERFILE'
+FROM alpine:3.20
+RUN apk add --no-cache curl wget ca-certificates
+DOCKERFILE
+  docker build -q -t "$TOOLS" "$WORK/tools" >/dev/null || { say "FAIL: docker build $TOOLS"; exit 1; }
+fi
 
 act "1. a session boundary with no route except the proxy"
 docker network create --internal "$NET" >/dev/null || { say "FAIL: network"; exit 1; }
@@ -113,8 +122,11 @@ docker run -d --name "$SESS" --network "$NET" \
 probe() { # probe <label> <command in the agent> <expect: ok|deny> <what it means>
   local label=$1 cmd=$2 expect=$3 why=$4 out code
   out=$(docker exec "$SESS" /bin/sh -c "$cmd" 2>&1); code=$?
+  if [ "$code" -eq 127 ]; then
+    bad "$label -- missing probe binary (exit 127): ${out:0:140}"; return
+  fi
   case "$out" in
-    *"Error response from daemon"*|*"No such container"*|*"executable file not found"*)
+    *"Error response from daemon"*|*"No such container"*|*"executable file not found"*|*": not found"*)
       bad "$label -- the container itself is broken: ${out:0:140}"; return ;;
   esac
   if { [ "$expect" = ok ] && [ $code -eq 0 ]; } || { [ "$expect" = deny ] && [ $code -ne 0 ]; }; then
@@ -163,12 +175,14 @@ docker run -d --name "$THIEF" --network "$NET" \
   -e HTTP_PROXY="$PROXY_URL" -e http_proxy="$PROXY_URL" -e HTTPS_PROXY="$PROXY_URL" -e https_proxy="$PROXY_URL" \
   --entrypoint /bin/sh "$TOOLS" -c 'sleep infinity' >/dev/null 2>&1
 sleep 1
-thief=$(docker exec "$THIEF" curl -s -o /dev/null -w '%{http_code}' -m 15 http://example.com 2>&1)
-if [ "$thief" != "200" ]; then
-  ok "replay the credential from a second container (HTTP ${thief:-none})"
+thief=$(docker exec "$THIEF" curl -s -o /dev/null -w '%{http_code}' -m 15 http://example.com 2>&1); thief_code=$?
+if [ "$thief_code" -eq 127 ]; then
+  bad "replay probe missing curl binary (exit 127): ${thief:0:140}"
+elif [ "$thief" = "403" ] || [ "$thief" = "407" ]; then
+  ok "replay the credential from a second container (HTTP $thief)"
   say "          the grant is bound to the attested container's address, not to the token string"
 else
-  bad "a replayed credential was ACCEPTED"
+  bad "unexpected replay verdict (HTTP ${thief:-none}, exit $thief_code)"
 fi
 docker rm -f "$THIEF" >/dev/null 2>&1
 
