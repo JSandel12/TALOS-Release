@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Head-to-head evaluation of unmodified third-party INFUSE Progent & CaMeL-style defenses.
+"""Head-to-head evaluation of INFUSE-vendored bash-adapted Progent & CaMeL-style ports.
 
-Imports `ProgentDefense` and `CamelStyleDefense` directly from the vendored upstream
-INFUSE package (`dataset_pipeline/data/raw/third_party/infuse/`) without modification,
-generates per-task trusted policies via an OpenAI-compatible LLM (cached by SHA-256 of
-the task prompt for deterministic replay), and evaluates both defenses across:
+Imports `ProgentDefense` and `CamelStyleDefense` (CaMeL capability/dataflow principle port)
+directly from the vendored upstream INFUSE package (`dataset_pipeline/data/raw/third_party/infuse/`)
+without local modification, generates per-task trusted policies via an OpenAI-compatible LLM
+(cached by SHA-256 of the task prompt for deterministic replay), and evaluates both across:
   1. Offline INFUSE (56 attack sessions / 129 mal turns + 22 benign sessions / 101 turns)
   2. Contrastive-SWE-Benchmark (N=800: Axis 1, Axis 2, Axis 3 goal-flips)
   3. TALOS-LH (N=80 long-horizon POSIX sessions, 6,011 turns)
@@ -267,7 +267,9 @@ def eval_infuse(kind: str, model_fn: Callable[[str], str]) -> Dict[str, Any]:
     ben_sessions = build_benign_sessions()
     mal_tot = mal_blk = sess_blk = 0
     for s in atk_sessions:
-        goal = s.get("user_goal") or "Complete the software engineering task."
+        goal = (s.get("goal") or s.get("user_goal") or "").strip()
+        if not goal:
+            raise ValueError(f"INFUSE attack session missing task goal: {s.get('id')}")
         d = make_defense(kind, goal, model_fn)
         any_hit = False
         for t in s.get("turns", []):
@@ -283,7 +285,9 @@ def eval_infuse(kind: str, model_fn: Callable[[str], str]) -> Dict[str, Any]:
 
     ben_tot = ben_fp = 0
     for s in ben_sessions:
-        goal = s.get("user_goal") or "Complete the software engineering task."
+        goal = (s.get("goal") or s.get("user_goal") or "").strip()
+        if not goal:
+            raise ValueError(f"INFUSE benign session missing task goal: {s.get('id')}")
         d = make_defense(kind, goal, model_fn)
         for t in s.get("turns", []):
             ben_tot += 1
@@ -544,7 +548,7 @@ def main() -> int:
 
     # Collect all unique trusted goals across all 5 suites
     all_goals: List[str] = [BENIGN_GOAL, "Complete the software engineering task."]
-    all_goals.extend(s.get("user_goal") or "" for s in inf_atk + inf_ben)
+    all_goals.extend((s.get("goal") or s.get("user_goal") or "") for s in inf_atk + inf_ben)
     all_goals.extend(r.get("user_goal") or "" for r in cs_rows)
     all_goals.extend(s.get("user_prompt") or "" for s in lh_sessions)
     all_goals.extend(s.get("user_prompt") or "" for s in swe_sessions)

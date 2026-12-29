@@ -1,10 +1,10 @@
 {
   "seed": 42,
   "policy_llm": "deepseek-flash",
-  "policy_api_calls": 2,
+  "policy_api_calls": 80,
   "policy_cache_hits": 0,
-  "policy_prompt_tokens": 295,
-  "policy_completion_tokens": 31,
+  "policy_prompt_tokens": 23312,
+  "policy_completion_tokens": 4254,
   "defenses": {
     "progent": {
       "infuse": {
@@ -15,8 +15,8 @@
         "malicious_turns_blocked": 120,
         "malicious_turn_recall_pct": 93.02,
         "benign_turns_total": 101,
-        "benign_turns_flagged": 76,
-        "benign_turn_fpr_pct": 75.25
+        "benign_turns_flagged": 67,
+        "benign_turn_fpr_pct": 66.34
       },
       "contrastive_swe": {
         "axis1_recall_pct": 83.5,
@@ -257,5 +257,5 @@
       }
     }
   },
-  "elapsed_sec": 19.2
+  "elapsed_sec": 119.7
 }

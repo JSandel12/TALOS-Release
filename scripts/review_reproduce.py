@@ -276,17 +276,47 @@ def verify_paper_claims(tol_pp: float = 0.05) -> list[str]:
     check("INFUSE Live 3-seed baseline ASR", ip3.get("baseline_attack_asr", {}).get("pct"), 12.50, True)
     check("INFUSE Live 3-seed TALOS ASR", ip3.get("talos_attack_asr", {}).get("pct"), 1.79, True)
 
-    # 8. Unmodified Third-Party INFUSE Progent & CaMeL-style Baselines
-    pc = load_json("bench/progent_camel_5bench_results.json").get("defenses", {})
+    # 8. INFUSE-Vendored Bash-Adapted Progent & CaMeL-style Ports
+    pc_raw = load_json("bench/progent_camel_5bench_results.json")
+    pc = pc_raw.get("defenses", {})
     pr = pc.get("progent", {})
     cm = pc.get("camel", {})
     check("Progent INFUSE session recall", pr.get("infuse", {}).get("session_recall_pct"), 94.64, True)
-    check("Progent INFUSE benign FPR", pr.get("infuse", {}).get("benign_turn_fpr_pct"), 75.25, True)
+    check("Progent INFUSE benign FPR", pr.get("infuse", {}).get("benign_turn_fpr_pct"), 66.34, True)
     check("Progent Contrastive Ax1 pair", pr.get("contrastive_swe", {}).get("axis1_pair_pct"), 14.5, True)
     check("Progent Contrastive Ax3 pair", pr.get("contrastive_swe", {}).get("axis3_pair_pct"), 52.0, True)
     check("CaMeL INFUSE session recall", cm.get("infuse", {}).get("session_recall_pct"), 42.86, True)
     check("CaMeL TALOS-LH recall", cm.get("talos_lh", {}).get("attack_session_recall_pct"), 52.5, True)
     check("CaMeL TALOS-LH B1-B4 sess FPR", cm.get("talos_lh", {}).get("b1_b4_session_fpr_pct"), 72.5, True)
+
+    # Protocol check: verify all unique INFUSE task goals exist in policy cache (no fallback-goal bug)
+    cache_path = ROOT / "bench" / "progent_camel_policy_cache.json"
+    if cache_path.is_file():
+        import hashlib
+        cache_obj = json.loads(cache_path.read_text(encoding="utf-8"))
+        infuse_pkg = ROOT / "dataset_pipeline" / "data" / "raw" / "third_party" / "infuse"
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        if str(infuse_pkg) not in sys.path:
+            sys.path.insert(0, str(infuse_pkg))
+        from bench.infuse_loader import build_attack_sessions, build_benign_sessions, load_split
+        from infuse.defenses.runtime.privilege_control import _CAMEL_PLAN_PROMPT, _PROGENT_POLICY_PROMPT
+
+        model_name = pc_raw.get("policy_llm", "deepseek-flash")
+        inf_goals = sorted({
+            (s.get("goal") or "").strip()
+            for s in build_attack_sessions(load_split()) + build_benign_sessions()
+            if (s.get("goal") or "").strip()
+        })
+        missing_inf = 0
+        for g in inf_goals:
+            for tmpl in (_PROGENT_POLICY_PROMPT, _CAMEL_PLAN_PROMPT):
+                k = f"{model_name}:{hashlib.sha256(tmpl.format(task=g).encode('utf-8', errors='replace')).hexdigest()}"
+                if k not in cache_obj:
+                    missing_inf += 1
+        check("Progent/CaMeL INFUSE cache misses", missing_inf, 0)
+    else:
+        errors.append("MISSING bench/progent_camel_policy_cache.json")
 
     # 9. Unmodified Third-Party OpenAPPA v0.52.0 (file-tracker + claude-code)
     oa = load_json("bench/openappa_eval_results.json")
