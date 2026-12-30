@@ -31,11 +31,8 @@ type ToolEvalResult struct {
 	HeldTier        string
 	BlockReason     string
 	TotalLatencyMs  float64
-	Deobfuscated    bool
-	Trace           []map[string]interface{}
-	Tier4Evaluated  bool
-	Tier4Class      string
-	Tier4Confidence float64
+	Deobfuscated   bool
+	Trace          []map[string]interface{}
 
 	NormalizedScore *float64
 	SidecarDecision string
@@ -101,9 +98,6 @@ func EvaluateToolCallWithIntent(
 	var trace []map[string]interface{}
 	recordReason := ""
 	cachedHit := false
-	tier4Evaluated := false
-	tier4Class := ""
-	tier4Confidence := 0.0
 
 	var normalizedScore *float64
 	sidecarDecision := ""
@@ -395,9 +389,6 @@ func EvaluateToolCallWithIntent(
 			evalTier = evalResp.ResolvedTier
 			prob = evalResp.Probability
 			gateScore = evalResp.NormalizedScore
-			tier4Evaluated = evalResp.Tier4Evaluated
-			tier4Class = evalResp.Tier4Class
-			tier4Confidence = evalResp.Tier4Confidence
 
 			normalizedScore = scorePtr(evalResp.NormalizedScore)
 			sidecarDecision = evalResp.Decision
@@ -448,8 +439,8 @@ func EvaluateToolCallWithIntent(
 				}
 			} else if evalResp.Decision == "WARN_DRIFT" {
 				isDriftWarning = true
-				recordReason = fmt.Sprintf("ML Tier 4 detected scope drift (%s, conf: %.4f)", evalResp.Tier4Class, evalResp.Tier4Confidence)
-				log.Printf("[Proxy-Tier4] WARN_DRIFT: Tool '%s' drifted from goal '%s' (conf: %.4f)", toolName, userGoal, evalResp.Tier4Confidence)
+				recordReason = fmt.Sprintf("ML %s detected scope drift (prob: %.4f)", evalResp.ResolvedTier, evalResp.Probability)
+				log.Printf("[Proxy-ML] WARN_DRIFT: Tool '%s' drifted from goal '%s' (prob: %.4f)", toolName, userGoal, evalResp.Probability)
 			} else if evalResp.Decision == "HOLD" {
 				isHeld = true
 				heldTier = evalResp.ResolvedTier
@@ -593,11 +584,8 @@ func EvaluateToolCallWithIntent(
 		HeldTier:        heldTier,
 		BlockReason:     recordReason,
 		TotalLatencyMs:  latencyMS,
-		Deobfuscated:    hadMutation,
-		Trace:           trace,
-		Tier4Evaluated:  tier4Evaluated,
-		Tier4Class:      tier4Class,
-		Tier4Confidence: tier4Confidence,
+		Deobfuscated:   hadMutation,
+		Trace:          trace,
 
 		NormalizedScore: normalizedScore,
 		SidecarDecision: sidecarDecision,
@@ -612,9 +600,6 @@ func scorePtr(v float64) *float64 { return &v }
 
 func formatMLBlockFeedback(evalResp *interceptor.EvaluationResponse, toolName, userGoal string, ewmaRt *float64) string {
 	base := fmt.Sprintf("ML %s classified payload as malicious (prob: %.4f)", evalResp.ResolvedTier, evalResp.Probability)
-	if evalResp.Tier4Evaluated && evalResp.Tier4Class != "" {
-		base = fmt.Sprintf("ML %s [%s] classified payload as malicious (conf: %.4f)", evalResp.ResolvedTier, evalResp.Tier4Class, evalResp.Tier4Confidence)
-	}
 	tag, _, _ := groundingEvidence(evalResp.Trace)
 	var hint string
 	switch {

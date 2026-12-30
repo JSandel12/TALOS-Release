@@ -194,4 +194,4 @@ def test_evaluate_is_strictly_stateless(client):
     assert r1.status_code == 200
     d1 = r1.json()
     assert d1.get("session_ewma_rt") is None
-    assert d1.get("tier4_evaluated") is False
+    assert "resolved_tier" in d1

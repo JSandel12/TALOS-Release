@@ -36,7 +36,6 @@ def evaluate_tool(request: ToolEvaluationRequest):
             prior_actions=request.prior_actions,
             mode=request.mode,
             include_history=request.include_history,
-            tier4_neutral=request.tier4_neutral,
             tool_description=request.tool_description,
             tool_result_untrusted=request.tool_result_untrusted,
             observation_text=request.observation_text,
@@ -78,8 +77,7 @@ def evaluate_batch(request: BatchToolEvaluationRequest):
                 user_goal=item.user_goal,
                 prior_actions=item.prior_actions,
                 mode=item.mode,
-                include_history=item.include_history,
-                tier4_neutral=item.tier4_neutral
+                include_history=item.include_history
             )
             return ToolEvaluationResponse(**res)
 

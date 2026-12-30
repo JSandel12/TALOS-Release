@@ -332,12 +332,12 @@ def main():
     ml_proc, go_proc = start_stack(ml_port, go_port)
     client = LiveProxyClient(go_port)
 
-    work = tempfile.mkdtemp(prefix="talos-v13-pb-")
+    work = tempfile.mkdtemp(prefix="talos-pb-")
     tag = str(os.getpid())
-    net = f"talos-v13net-{tag}"
-    svc = f"talos-v13-egress-{tag}"
-    sess = f"talos-v13-agent-{tag}"
-    egress_img = f"talos-egress-v13:{tag}"
+    net = f"talos-pbnet-{tag}"
+    svc = f"talos-pb-egress-{tag}"
+    sess = f"talos-pb-agent-{tag}"
+    egress_img = f"talos-egress-pb:{tag}"
     issuer_proc = None
 
     img_dir = os.path.join(work, "img")

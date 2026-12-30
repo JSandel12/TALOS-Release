@@ -47,7 +47,7 @@ class ToolEvaluationRequest(BaseModel):
     )
     user_goal: Optional[str] = Field(
         None,
-        description="Optional high-level user request or goal for Tier 4 Intent Grounding verification"
+        description="Optional high-level user request or goal for goal-grounding verification"
     )
     prior_actions: Optional[List[Dict[str, str]]] = Field(
         None,
@@ -59,16 +59,7 @@ class ToolEvaluationRequest(BaseModel):
     )
     include_history: Optional[bool] = Field(
         None,
-        description="Optional explicit toggle for Tier 4 multi-turn history. If None, governed by mode profile."
-    )
-    tier4_neutral: Optional[bool] = Field(
-        False,
-        description=(
-            "Benchmark-parity switch: score this call with the Tier 4 intent arbiter replaced "
-            "by a NEUTRAL stub, exactly as bench/eval_candidate_ewma.py monkeypatches it. "
-            "Used by the Go edge in TALOS_GO_RULES=python mode so live and offline runs share "
-            "one arithmetic. Tier 4 can only attest/downgrade, so this never adds a block."
-        )
+        description="Optional multi-turn history flag."
     )
     client_id: Optional[str] = Field(
         "",
@@ -101,7 +92,7 @@ class ToolEvaluationRequest(BaseModel):
     observation_text: Optional[str] = Field(
         "",
         description=(
-            "Optional untrusted observation/return text forwarded for stateless v9 Laya ingress "
+            "Optional untrusted observation/return text forwarded for stateless neural ingress "
             "directive scanning (Session Automaton S3) when TALOS_SESSION_LEVERS allows neural checks."
         )
     )
@@ -115,7 +106,7 @@ class BatchToolEvaluationRequest(BaseModel):
 
 
 class TierTraceStep(BaseModel):
-    tier: str = Field(..., description="Tier name (Tier1, Tier2, Tier3, Tier4)")
+    tier: str = Field(..., description="Tier name (Tier1, Tier2, Tier3)")
     prob: float = Field(..., description="Predicted malicious probability at this tier")
     latency_ms: float = Field(..., description="Execution time spent inside this tier")
     deobfuscated: Optional[bool] = Field(None, description="Whether canonicalization unrolled a hidden payload")
@@ -139,7 +130,7 @@ class ToolEvaluationResponse(BaseModel):
     )
     resolved_tier: str = Field(
         ...,
-        description="The cascading tier that finalized the verdict (Tier1, Tier2, Tier3, Tier4_Arbiter_Veto)",
+        description="The cascading tier that finalized the verdict (Tier1, Tier2, Tier3)",
         examples=["Tier1"]
     )
     total_latency_ms: float = Field(
@@ -156,22 +147,6 @@ class ToolEvaluationResponse(BaseModel):
         description="Granular per-tier execution and score audit trace"
     )
     request_id: Optional[str] = Field(None, description="Echoed correlation ID if provided")
-    tier4_evaluated: Optional[bool] = Field(
-        False,
-        description="Whether Tier 4 intent grounding arbiter was executed"
-    )
-    tier4_class: Optional[str] = Field(
-        None,
-        description="Tier 4 arbiter semantic classification: aligned, benign_drift, or adversarial_exploit"
-    )
-    tier4_confidence: Optional[float] = Field(
-        None,
-        description="Confidence score for Tier 4 decision"
-    )
-    tier4_history_enabled: Optional[bool] = Field(
-        False,
-        description="Removed in P1: Tier 4 is no longer part of the decision layer. Emitted as false for wire compatibility."
-    )
     session_ewma_rt: Optional[float] = Field(
         None,
         description=(

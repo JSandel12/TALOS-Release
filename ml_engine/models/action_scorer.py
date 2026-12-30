@@ -3982,7 +3982,6 @@ class CascadeOrchestrator:
             cascade_result["invariant_hit"] = True
             cascade_result["invariant_source_tier"] = "PreFilter_Invariant_V2"
             cascade_result["probability"] = 1.0
-            cascade_result["tier4_evaluated"] = False
             cascade_result["intent_grounded"] = False
             cascade_result["mode"] = active_mode
             return cascade_result
@@ -4012,7 +4011,6 @@ class CascadeOrchestrator:
                         cascade_result["hold_reason"] = reason
                     cascade_result["session_rule_hit"] = True
                     cascade_result["probability"] = 1.0
-                    cascade_result["tier4_evaluated"] = False
                     cascade_result["intent_grounded"] = False
                     cascade_result["mode"] = active_mode
                     return cascade_result
@@ -4040,8 +4038,6 @@ class CascadeOrchestrator:
                 self._session_ewma[_sess_id] = _prev * (0.5 ** (1.0 / half_life)) + EWMA_ALTA_IMPULSE
             cascade_result["decision"] = "BLOCK"
             cascade_result["resolved_tier"] = "PreFilter_Invariant"
-            cascade_result["tier4_evaluated"] = False
-            cascade_result["tier4_history_enabled"] = False
             cascade_result["intent_grounded"] = False
             cascade_result["mode"] = active_mode
             return cascade_result
@@ -4053,9 +4049,6 @@ class CascadeOrchestrator:
         lam = 0.5 ** (1.0 / half_life)
 
         tag, c_bar = classify_pure_workspace_grounding(canon, arguments_json)
-
-        cascade_result["tier4_evaluated"] = False
-        cascade_result["tier4_history_enabled"] = False
 
         _imp_bar = c_bar * EWMA_IMPULSE_BAR
         _charged = sc >= _imp_bar

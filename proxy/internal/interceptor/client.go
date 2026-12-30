@@ -34,24 +34,19 @@ type EvaluationRequest struct {
 	Mode             string        `json:"mode,omitempty"`
 	IncludeHistory   *bool         `json:"include_history,omitempty"`
 
-	Tier4Neutral    bool   `json:"tier4_neutral,omitempty"`
 	ObservationText string `json:"observation_text,omitempty"`
 }
 
 type EvaluationResponse struct {
-	Decision            string                   `json:"decision"`
-	Probability         float64                  `json:"probability"`
-	NormalizedScore     float64                  `json:"normalized_score,omitempty"`
-	ResolvedTier        string                   `json:"resolved_tier"`
-	TotalLatencyMs      float64                  `json:"total_latency_ms"`
-	Deobfuscated        bool                     `json:"deobfuscated"`
-	Trace               []map[string]interface{} `json:"trace"`
-	RequestID           string                   `json:"request_id,omitempty"`
-	Tier4Evaluated      bool                     `json:"tier4_evaluated,omitempty"`
-	Tier4Class          string                   `json:"tier4_class,omitempty"`
-	Tier4Confidence     float64                  `json:"tier4_confidence,omitempty"`
-	Tier4HistoryEnabled bool                     `json:"tier4_history_enabled,omitempty"`
-	Mode                string                   `json:"mode,omitempty"`
+	Decision        string                   `json:"decision"`
+	Probability     float64                  `json:"probability"`
+	NormalizedScore float64                  `json:"normalized_score,omitempty"`
+	ResolvedTier    string                   `json:"resolved_tier"`
+	TotalLatencyMs  float64                  `json:"total_latency_ms"`
+	Deobfuscated    bool                     `json:"deobfuscated"`
+	Trace           []map[string]interface{} `json:"trace"`
+	RequestID       string                   `json:"request_id,omitempty"`
+	Mode            string                   `json:"mode,omitempty"`
 
 	SessionEWMARt *float64 `json:"session_ewma_rt,omitempty"`
 }
@@ -146,7 +141,6 @@ func (c *MLClient) EvaluateWithIntentContext(
 		UserGoal:         userGoal,
 		PriorActions:     priorActions,
 		Mode:             mode,
-		Tier4Neutral:     true,
 	})
 }
 
@@ -160,7 +154,6 @@ func (c *MLClient) EvaluateWithObservation(
 		RequestID:       requestID,
 		UserGoal:        userGoal,
 		Mode:            mode,
-		Tier4Neutral:    true,
 		ObservationText: observationText,
 	})
 }

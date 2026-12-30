@@ -36,18 +36,13 @@ class SemanticSessionLevers:
         self.ingress_onnx = _ROOT / "ingress.int8.onnx"
         self.grounding_dir = _ROOT / "grounding"
         self.grounding_onnx = _ROOT / "grounding.int8.onnx"
-        self.effects_dir = _ROOT / "lever1_v6_w4"
-        self.effects_onnx = self.effects_dir / "lever1_v6.w4.onnx"
-        _default_mh = _ROOT / "lever1_modernbert_w4"
-        if not _default_mh.exists():
-            _default_mh = _ROOT / "lever1_v7_modernbert_base_w4"
-        if not _default_mh.exists():
-            _default_mh = _ROOT / "lever1_v6_multihead_w4"
+        self.effects_dir = _ROOT / "lever1_modernbert_w4"
+        self.effects_onnx = self.effects_dir / "model.onnx"
         self.multihead_dir = Path(
-            os.getenv("TALOS_LEVER1_MULTIHEAD_DIR", str(_default_mh))
+            os.getenv("TALOS_LEVER1_MULTIHEAD_DIR", str(_ROOT / "lever1_modernbert_w4"))
         )
-        self.scope_onnx = self.multihead_dir / "lever1_v6_multihead_effect_scope.w4.onnx"
-        self.class_onnx = self.multihead_dir / "lever1_v6_multihead_effect_class.w4.onnx"
+        self.scope_onnx = self.multihead_dir / "effect_scope.w4.onnx"
+        self.class_onnx = self.multihead_dir / "effect_class.w4.onnx"
 
         self._ingress_agent = None
         self._ingress_q = None

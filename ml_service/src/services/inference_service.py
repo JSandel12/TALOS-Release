@@ -14,18 +14,6 @@ from ml_service.src.core.config import settings
 logger = logging.getLogger("InferenceService")
 
 
-def neutral_tier4(self, goal, tool_name, arguments_json, prior_actions=None,
-                  include_history=False):
-    """Tier 4 arbiter stub, retained for the archived research harnesses that patch it in."""
-    return {"tier": "Tier4_IntentGrounding", "decision": "NEUTRAL",
-            "target_class": "disabled", "probability_exploit": 0.0,
-            "probability_aligned": 0.0, "probability_drift": 0.0,
-            "confidence": 0.0, "history_included": False, "latency_ms": 0.0}
-
-
-_TIER4_PATCH_LOCK = threading.Lock()
-
-
 class InferenceService:
     _instance: Optional["InferenceService"] = None
 
@@ -163,7 +151,6 @@ class InferenceService:
         prior_actions: Optional[List[Dict[str, str]]] = None,
         mode: Optional[str] = None,
         include_history: Optional[bool] = None,
-        tier4_neutral: Optional[bool] = False,
         tool_description: Optional[str] = None,
         tool_result_untrusted: Optional[bool] = False,
         observation_text: Optional[str] = None,
@@ -201,10 +188,6 @@ class InferenceService:
             "deobfuscated": was_deobfuscated,
             "trace": res["trace"],
             "request_id": corr_id,
-            "tier4_evaluated": False,
-            "tier4_class": None,
-            "tier4_confidence": None,
-            "tier4_history_enabled": False,
             "mode": mode or "aggressive_recall",
         }
 
