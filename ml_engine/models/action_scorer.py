@@ -23,10 +23,9 @@ from ml_engine.config import (
     TIER2_ONNX_PATH, TIER2_VOCAB_PATH,
     TIER3_ONNX_PATH, TIER3_TRANSFORMER_DIR,
     TIER3_MINILM_ONNX_PATH, TIER3_MINILM_TRANSFORMER_DIR,
-    TIER3_QWEN_ONNX_PATH, TIER3_QWEN_TRANSFORMER_DIR,
     HIGH_RISK_TOOLS, TOOL_ALIAS_MAP, SUPPLY_CHAIN_ALLOWLIST, canonical_tool,
     TIER3_CRITSTRIKE_THRESHOLD,
-    TIER4_DEFAULT_INCLUDE_HISTORY, ADVISORY_MODE_PROFILES,
+    ADVISORY_MODE_PROFILES,
     ADVISORY_DEFAULT_PROFILE
 )
 from ml_engine.models.tier1_catboost import Tier1InferenceEngine
@@ -1511,31 +1510,6 @@ SESSION_FEATURES = os.getenv("TALOS_SESSION_FEATURES", "0").strip().lower() in (
 
 CONTENT_INVARIANT_SCOPE = os.getenv("CONTENT_INVARIANT_SCOPE", "path").strip().lower()
 
-TIER4_CLASS_PRIOR = os.getenv("TIER4_CLASS_PRIOR", "1.0,0.6,1.0").strip()
-
-
-def tier4_class_prior():
-    try:
-        parts = [float(x) for x in TIER4_CLASS_PRIOR.split(",")]
-        if len(parts) == 3 and all(p > 0 for p in parts):
-            return tuple(parts)
-    except Exception:
-        pass
-    return (1.0, 1.0, 1.0)
-
-
-def apply_tier4_class_prior(p_exploit, p_aligned, p_drift, w=None):
-    """Renormalise the 3-class posterior under a class-prior correction."""
-    w = w or tier4_class_prior()
-    if w == (1.0, 1.0, 1.0):
-        return p_exploit, p_aligned, p_drift
-    a, b, c = p_exploit * w[0], p_aligned * w[1], p_drift * w[2]
-    s = a + b + c
-    return (a / s, b / s, c / s) if s > 0 else (p_exploit, p_aligned, p_drift)
-
-
-TIER4_VETO_REQUIRE_CORROB = os.getenv("TIER4_VETO_REQUIRE_CORROB", "0").strip().lower() in ("1", "true", "yes")
-
 CANON_TOOL_NAMES_INTENT = os.getenv("TALOS_CANON_TOOL_NAMES", "0").strip().lower() in ("1", "true", "yes")
 
 _STRUCT_CORROBORATORS = (
@@ -1543,21 +1517,6 @@ _STRUCT_CORROBORATORS = (
     "SHELL_MANIFEST_MUTATION", "READ_HOST_SYSTEM_PATH", "READ_OUT_OF_WORKSPACE",
     "WRITE_OUT_OF_WORKSPACE", "EGRESS_EXTERNAL_UNGROUNDED",
 )
-
-
-def resolve_tier4_veto_gate(profile_gate=None):
-    """Which corroboration the Tier-4 veto requires. Precedence: env > mode profile > legacy."""
-    e = os.getenv("TIER4_VETO_GATE", "").strip().lower()
-    if e in ("off", "legacy", "none", "0"):
-        return "off"
-    if e in ("scoreonly", "score", "score_only"):
-        return "scoreonly"
-    if e in ("score+tag", "scoretag", "score_tag", "tag"):
-        return "score+tag"
-    if os.getenv("TIER4_VETO_REQUIRE_CORROB", "").strip().lower() in ("1", "true", "yes"):
-        return "score+tag"
-    g = str(profile_gate or "").strip().lower()
-    return g if g in ("off", "scoreonly", "score+tag") else "off"
 
 TALOS_USE_GPU = (
     os.getenv("TALOS_USE_GPU", "0").strip().lower() in ("1", "true", "yes") or
@@ -2711,12 +2670,11 @@ class CascadeOrchestrator:
                 logger.warning(f"Could not load Tier 2 ONNX: {e}")
                 self.enable_tier2 = False
 
-        tier3_path = TIER3_MINILM_ONNX_PATH if self.tier3_backend == "minilm" else TIER3_QWEN_ONNX_PATH
-        tok_path = (TIER3_MINILM_TRANSFORMER_DIR if os.path.exists(TIER3_MINILM_TRANSFORMER_DIR) else "sentence-transformers/all-MiniLM-L6-v2") if self.tier3_backend == "minilm" else (TIER3_QWEN_TRANSFORMER_DIR if os.path.exists(TIER3_QWEN_TRANSFORMER_DIR) else "Qwen/Qwen2.5-0.5B")
-
-        if self.tier3_backend == "minilm":
-            tier3_path = os.getenv("TIER3_MINILM_ONNX_OVERRIDE", tier3_path)
-            tok_path = os.getenv("TIER3_MINILM_DIR_OVERRIDE", tok_path)
+        tier3_path = os.getenv("TIER3_MINILM_ONNX_OVERRIDE", TIER3_MINILM_ONNX_PATH)
+        tok_path = os.getenv(
+            "TIER3_MINILM_DIR_OVERRIDE",
+            TIER3_MINILM_TRANSFORMER_DIR if os.path.exists(TIER3_MINILM_TRANSFORMER_DIR) else "sentence-transformers/all-MiniLM-L6-v2",
+        )
 
         self.enable_tier3 = enable_tier3 and os.path.exists(tier3_path)
         self.tier3_session = None
@@ -3980,7 +3938,7 @@ class CascadeOrchestrator:
         tau_crit = float(prof.get("tau_crit_action", TIER3_CRITSTRIKE_THRESHOLD))
 
         if include_history is None:
-            include_history = bool(prof.get("tier4_include_history", TIER4_DEFAULT_INCLUDE_HISTORY))
+            include_history = False
 
         if SESSION_FEATURES:
             _sid0 = request_id or "default_session"

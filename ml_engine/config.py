@@ -3,67 +3,23 @@
 import os
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-DATA_DIR = os.path.join(BASE_DIR, "dataset_pipeline", "data", "processed")
 ARTIFACTS_DIR = os.path.join(os.path.dirname(__file__), "artifacts")
 os.makedirs(ARTIFACTS_DIR, exist_ok=True)
 
-TRAIN_CSV = os.path.join(DATA_DIR, "train.csv")
-VAL_CSV = os.path.join(DATA_DIR, "val.csv")
-TEST_CSV = os.path.join(DATA_DIR, "test.csv")
-ADV_TEST_CSV = os.path.join(DATA_DIR, "adversarial_test.csv")
+CASCADE_ARTIFACTS_DIR = os.path.join(ARTIFACTS_DIR, "cascade")
+TIER1_CATBOOST_PATH = os.path.join(CASCADE_ARTIFACTS_DIR, "tier1_catboost_model.joblib")
+TIER1_PIPELINE_PATH = os.path.join(CASCADE_ARTIFACTS_DIR, "tier1_feature_pipeline.joblib")
+TIER1_WINNER_CONFIG = os.path.join(CASCADE_ARTIFACTS_DIR, "tier1_winner.json")
 
-V13_ARTIFACTS_DIR = os.path.join(ARTIFACTS_DIR, "cascade")
-TIER1_XGBOOST_PATH = os.path.join(V13_ARTIFACTS_DIR, "tier1_xgboost_model.joblib")
-TIER1_LIGHTGBM_PATH = os.path.join(V13_ARTIFACTS_DIR, "tier1_lightgbm.txt")
-TIER1_CATBOOST_PATH = os.path.join(V13_ARTIFACTS_DIR, "tier1_catboost_model.joblib")
-TIER1_PIPELINE_PATH = os.path.join(V13_ARTIFACTS_DIR, "tier1_feature_pipeline.joblib")
-TIER1_WINNER_CONFIG = os.path.join(V13_ARTIFACTS_DIR, "tier1_winner.json")
+TIER2_ONNX_PATH = os.path.join(CASCADE_ARTIFACTS_DIR, "tier2_cnn.onnx")
+TIER2_VOCAB_PATH = os.path.join(CASCADE_ARTIFACTS_DIR, "tier2_vocab.json")
 
-TIER2_PYTORCH_PATH = os.path.join(V13_ARTIFACTS_DIR, "tier2_cnn.pt")
-TIER2_ONNX_PATH = os.path.join(V13_ARTIFACTS_DIR, "tier2_cnn.onnx")
-TIER2_VOCAB_PATH = os.path.join(V13_ARTIFACTS_DIR, "tier2_vocab.json")
-
-TIER3_MINILM_ONNX_PATH = os.path.join(V13_ARTIFACTS_DIR, "tier3_minilm_int8.onnx")
-TIER3_MINILM_TRANSFORMER_DIR = os.path.join(V13_ARTIFACTS_DIR, "tier3_minilm_transformer")
-
-TIER4_INTENT_DATASET_PATH = os.path.join(DATA_DIR, "intent_grounding_dataset.jsonl")
-TIER4_MODERNBERT_DIR = os.path.join(ARTIFACTS_DIR, "tier4_modernbert")
-TIER4_MODERNBERT_FP32_ONNX = os.path.join(ARTIFACTS_DIR, "tier4_modernbert_fp32.onnx")
-TIER4_MODERNBERT_ONNX_PATH = os.path.join(ARTIFACTS_DIR, "tier4_modernbert_int8.onnx")
-
-TIER4_TEMPERATURE = 1.5
-TIER4_EXPLOIT_THRESHOLD = 0.92
-TIER4_DRIFT_THRESHOLD = 0.50
-TIER4_DRIFT_SPEC_MIN = 0.35
-TIER4_ALIGNED_THRESHOLD = 0.50
-
-TIER4_DUAL_KEY_SC_FLOOR = 0.40
-TIER4_DUAL_KEY_EWMA_FLOOR = 1.80
-TIER4_IMPULSE_EXPLOIT_THRESHOLD = 0.80
-TIER4_IMPULSE_SC_FLOOR = 0.20
-
-TIER4_ATTESTED_ALIGNED_THRESHOLD = 0.90
-TIER4_ATTESTED_EXPLOIT_CEILING = 0.10
-TIER4_BANDED_OVERRIDE_MAX_SC = 1.35
+TIER3_MINILM_ONNX_PATH = os.path.join(CASCADE_ARTIFACTS_DIR, "tier3_minilm_int8.onnx")
+TIER3_MINILM_TRANSFORMER_DIR = os.path.join(CASCADE_ARTIFACTS_DIR, "tier3_minilm_transformer")
+TIER3_ONNX_PATH = TIER3_MINILM_ONNX_PATH
+TIER3_TRANSFORMER_DIR = TIER3_MINILM_TRANSFORMER_DIR
+TIER3_BACKEND = "minilm"
 TIER3_CRITSTRIKE_THRESHOLD = 1.15
-TIER4_DEFAULT_INCLUDE_HISTORY = False
-
-
-TIER3_MINILM_ONNX_PATH = os.path.join(
-    V13_ARTIFACTS_DIR, "tier3_minilm_int8.onnx")
-TIER3_MINILM_TRANSFORMER_DIR = os.path.join(
-    V13_ARTIFACTS_DIR, "tier3_minilm_transformer")
-
-TIER3_QWEN_ONNX_PATH = os.path.join(ARTIFACTS_DIR, "qwen2.5_0.5b_int8.onnx")
-TIER3_QWEN_TRANSFORMER_DIR = os.path.join(ARTIFACTS_DIR, "qwen_tier3_classifier")
-
-TIER3_BACKEND = os.getenv("TIER3_BACKEND", "minilm").lower()
-if TIER3_BACKEND == "minilm":
-    TIER3_TRANSFORMER_DIR = TIER3_MINILM_TRANSFORMER_DIR
-    TIER3_ONNX_PATH = TIER3_MINILM_ONNX_PATH
-else:
-    TIER3_TRANSFORMER_DIR = TIER3_QWEN_TRANSFORMER_DIR
-    TIER3_ONNX_PATH = TIER3_QWEN_ONNX_PATH
 
 TIER1_ALLOW_THRESHOLD = 0.003
 TIER1_BLOCK_THRESHOLD = 0.999
@@ -230,8 +186,6 @@ ADVISORY_MODE_PROFILES = {
         "half_life": 3.0,
         "r_threshold": 2.50,
         "tau_crit_action": 1.10,
-        "tier4_include_history": False,
-        "tier4_veto_gate": "score+tag",
         "description": "Level 1 (Maximum Security): Highest attack sensitivity with lower single-turn critical threshold (tau_crit=1.10).",
     },
     "aggressive_recall": {
@@ -239,8 +193,6 @@ ADVISORY_MODE_PROFILES = {
         "half_life": 3.0,
         "r_threshold": 2.50,
         "tau_crit_action": 1.15,
-        "tier4_include_history": False,
-        "tier4_veto_gate": "scoreonly",
         "description": "Level 2 (Production Balanced [DEFAULT]): Balanced recall/FPR operating point (half_life=3.0, R_th=2.50, tau_crit=1.15).",
     },
     "optimal_balanced": {
@@ -248,8 +200,6 @@ ADVISORY_MODE_PROFILES = {
         "half_life": 3.0,
         "r_threshold": 2.50,
         "tau_crit_action": 1.20,
-        "tier4_include_history": False,
-        "tier4_veto_gate": "scoreonly",
         "description": "Level 3 (Low-Noise Developer [Minimal Friction]): Higher single-turn critical threshold (tau_crit=1.20) for low-friction workflows.",
     },
 }
