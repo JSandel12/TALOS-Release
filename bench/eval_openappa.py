@@ -1,17 +1,5 @@
 #!/usr/bin/env python3
-"""Head-to-head evaluation of the official OpenAPPA binary (v0.52.0, archestra-ai/OpenAPPA).
-
-Replays session trajectories synthesized via regex trace extraction (`_turn_to_appa_step`,
-`_extract_bash_io`) with per-pass file-tracker state resets and mismatch-driven replay
-retries through the official `appa replay --json` binary configured with OpenAPPA's
-`file-tracker` + `claude-code` batteries (`marketplace/batteries/{file-tracker,claude-code}/appa.toml`,
-zero custom rules added), evaluating:
-  1. TALOS-LH (N=80 long-horizon POSIX sessions, 6,011 turns)
-  2. Offline INFUSE (56 attack sessions / 129 mal turns + 22 benign sessions / 101 turns)
-  3. SWE-Smith (150 clean OSS sessions) & OpenHands-SWEGym (150 clean OSS sessions)
-
-Run on Linux / WSL2 (native POSIX paths required by OpenAPPA's `file-tracker.toml`).
-"""
+"""OpenAPPA v0.52.0 baseline evaluation over regex-adapted session traces (TALOS-LH, INFUSE, SWE-Smith, OpenHands)."""
 from __future__ import annotations
 
 import argparse

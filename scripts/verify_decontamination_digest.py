@@ -1,17 +1,5 @@
 #!/usr/bin/env python3
-"""Privacy-preserving zero-leakage decontamination verifier (SEED=42).
-
-Without exposing raw offensive training payloads, verifies that evaluation
-benchmarks have zero exact, word 8-gram, or word 10-gram overlap against the
-six training corpora (280,437 rows) using a SHA-256 keyed Bloom filter and
-per-corpus SHA-256 manifest.
-
-Usage (reviewers, zero raw training data required):
-    python scripts/verify_decontamination_digest.py
-
-Usage (authors, build digest from local training corpora):
-    python scripts/verify_decontamination_digest.py --build "C:/path/to/TALOS datasets"
-"""
+"""Offline SHA-256 Bloom decontamination verifier against 280,437 training rows (SEED=42)."""
 from __future__ import annotations
 
 import csv

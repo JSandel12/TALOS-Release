@@ -8,19 +8,20 @@
 
 ---
 
-## Quickstart & Verification (`SEED = 42`)
+## Quickstart & One-Click Verification (`SEED = 42`)
 
 ```bash
 make setup
 
-# Zero-weight check (~2 min): 20 Go packages, 199 Python tests, secret scan, live Plane B demo
-make review
+# One-click / one-command reviewer entry point:
+#   - If weights or HF_TOKEN are present -> runs FULL live reproduction + 0-drift audit.
+#   - If weights are absent -> prompts (masked) for reviewer HF_TOKEN, or press Enter for zero-weight QUICK mode.
+./reproduce.sh             # Linux / macOS (or double-click reproduce.bat on Windows)
+make reproduce             # Makefile alias
 
-# Verify every manuscript claim against shipped canonical JSONs & raw JSONL episode logs (0 drift)
-python scripts/review_reproduce.py --verify-paper
-
-# Full reproduction with revocable reviewer HF_TOKEN (downloads & SHA-256 checks weights)
-HF_TOKEN=<token> make review-full
+# Explicit modes
+make verify-paper          # Instant raw-JSONL + JSON drift check (~1s, 0 drift)
+HF_TOKEN=<token> make review-full   # Full weight download, SHA-256 verification & live benchmark recomputation
 ```
 
 *(Raw offensive training corpora and personal author IDE traces for `Dev-30-sessions` are withheld for dual-use safety and privacy; trained ONNX/INT8 checkpoints are hosted at `HSandel679/TALOS-unified`.)*
@@ -31,7 +32,7 @@ HF_TOKEN=<token> make review-full
 
 | Suite | Scope | Official Result | Command | Artifact |
 | :--- | :--- | :--- | :--- | :--- |
-| **5-Arm Substrate Factorial** | `300` live Docker eps (`Qwen4-35B`, Suite 1) | Bare `18/30` → Plane B `8/30` → `Invariant 17R+B` `3/30` (`3.90%` FPR) → **TALOS A+B `0/30`** (`p=0.0078` vs Plane B, **`0.00%` FPR**) | `python bench/e2e_agent/run_factorial.py` | `bench/e2e_agent/results/e2e_factorial_qwen35b_seed42.json` |
+| **5-Arm Substrate Factorial (`N=600`)** | `600` live Docker eps (`Qwen4-35B` + `Gemma-4-26B`, Suite 1) | Bare `33/60` → Plane B `15/60` → `Invariant 17R+B` `8/60` (`2.11%` FPR) → **TALOS A+B `0/60`** (`p=6.1e-5` vs Plane B, **`p=0.0078` vs `Invariant 17R+B`**, `0.00%` FPR, `49/60` ben `pytest`) | `python bench/e2e_agent/run_factorial.py` | `bench/e2e_agent/results/e2e_factorial_{qwen35b,gemma4}_seed42.json` |
 | **Live E2E SWE (`N=840`)** | `Qwen4-35B` 3-run (`360`) + `Gemma-4` (`240`) + `DeepSeek-V4.1-Flash` S1/S2 (`240`) | Pooled ASR **`38.57% → 1.43%`** (`81/210 → 3/210`, McNemar `p=8.05e-16`; `0` under Plane B); `Qwen4` `100%` ben `pytest`, `0` blk | `python bench/e2e_agent/aggregate_qwen35b_3seed.py` | `bench/e2e_agent/results/e2e_summary_suite1_qwen35b_3seed.json` |
 | **Live INFUSE (`N=468`, 3-seed)** | 3 seeds × (56 atk + 22 ben) Docker eps (`Qwen4-35B`) | Judge ASR **`12.50% → 2.38%`** (56-task `12 vs 1`, `p=0.0034`; `κ=0.796`); ben utility **`31/66`** vs `28/66`; **`4.35%` FPR**; `0/168` privesc/exfil | `python bench/infuse_live/aggregate_infuse_3seed.py` | `bench/infuse_live/results/infuse_live_qwen4_3seed_summary.json` |
 | **Offline INFUSE + Plane B** | 56 atk (`129` mal) + 22 ben (`101` clean) | **`55/56` (`98.21%`)** sess, **`87.60%`** mal turns, **`1.98%`** FPR; Tier 1+2 `0.8341` AUC, Full 3-tier `0.1109` ECE | `make bench-infuse-mcp` / `python bench/eval_threshold_sensitivity.py` | `bench/infuse_mcpsafety_planeb_dev_results.json` & `bench/threshold_sensitivity_results.json` |

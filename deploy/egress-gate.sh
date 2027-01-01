@@ -1,14 +1,6 @@
 #!/usr/bin/env bash
-# deploy/egress-gate.sh -- start talos-egress with the supply-chain gate ON.
-#
-# Why a launcher: the supply-chain gate inside talos-egress is opt-in via flags so local development
-# binaries can run standalone, whereas production deployments invoke this wrapper to verify all pinned
-# model and MCP manifest SHA-256 digests in spec/supply_chain.lock.json prior to opening listeners.
-#
-# It refuses instead of warning. If this host does not have the pinned artefacts, run the binary
-# directly and say so -- the launcher is the safe path, not the only path.
-#
-# Usage:  deploy/egress-gate.sh [-h] [normal talos-egress flags]
+# Production launcher for talos-egress with SHA-256 supply-chain verification enforced against spec/supply_chain.lock.json.
+# Usage: deploy/egress-gate.sh [-h] [talos-egress flags]
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

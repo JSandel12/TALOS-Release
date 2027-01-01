@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Eval_invariant_infuse_mcpsafety.py — Head-to-Head Evaluation of Invariant Labs Guardrails DSL."""
+"""Universal 8-rule Invariant Guardrails baseline evaluation on INFUSE and MCP-SafetyBench (SEED=42)."""
 from __future__ import annotations
 
 import collections

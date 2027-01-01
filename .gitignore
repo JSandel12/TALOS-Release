@@ -42,8 +42,8 @@ ml_engine/artifacts/SHA256SUMS.txt
 dataset_pipeline/data/raw/swe_oss/
 *.log
 bench/_*.log
-bench/e2e_agent/results/go_telemetry.jsonl
-bench/e2e_agent/results/go_events.jsonl
+bench/e2e_agent/results/go_telemetry*.jsonl
+bench/e2e_agent/results/go_events*.jsonl
 catboost_info/
 
 # OS & IDE noise
@@ -63,3 +63,7 @@ dataset_pipeline/data/processed/dev_30_sessions.json
 
 # Third-party benchmark fetched on demand via scripts/fetch_mcpsafety.py
 bench/MCPSafety/
+
+# Generated reviewer verification report
+reproduction_report.json
+

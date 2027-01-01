@@ -1,17 +1,6 @@
 #!/usr/bin/env bash
-# demo/run.sh -- the envelope, told as a story instead of a test matrix.
-#
-# What it does: mints a session grant, starts the chokepoint and an agent container whose only route
-# out is that chokepoint, then walks the agent through six actions. Each action has an expected
-# verdict; the script prints what happened and why, using the proxy's own audit lines.
-#
-# It is the integration test with a narrator -- same topology, same assertions -- so a demo failure is
-# a real failure, not a stage trick.
-#
-# Requirements: Docker (running), Go, curl, Git Bash on Windows (WSL bash cannot reach Docker).
-# Exit codes: 0 every act held, 1 an act failed, 77 no Docker.
-#
-# Usage:  demo/run.sh          (or demo\run.cmd on Windows)
+# End-to-end Plane B Docker + TLS-MITM egress envelope demonstration (6 assertions).
+# Exit codes: 0 pass, 1 fail, 77 skipped (Docker unavailable). Usage: demo/run.sh (or demo\run.cmd).
 set -uo pipefail
 export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
 

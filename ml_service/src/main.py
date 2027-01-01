@@ -35,15 +35,7 @@ def create_application() -> FastAPI:
     app = FastAPI(
         title=settings.PROJECT_NAME,
         version=settings.VERSION,
-        description="""
-        ### TALOS Semantic Firewall ML Engine
-        Provides ultra-low latency (< 1ms) cascading inference for detecting and blocking
-        malicious AI tool calls (RCE, SQLi, LFI, SSRF, PrivEsc, and Prompt Injections).
-        
-        * **Tier 1:** Fast-Path CatBoost (< 0.5ms CPU)
-        * **Tier 2:** Multi-Scale 1D-CNN Masked ONNX (< 3.2ms)
-        * **Tier 3:** all-MiniLM-L6-v2 INT8 ONNX (< 12ms GPU/CPU)
-        """,
+        description="TALOS Plane A CPU ML sidecar: 3-tier ONNX/CatBoost action cascade and ALTA-S content-sensitivity oracle.",
         lifespan=lifespan,
         docs_url="/docs",
         redoc_url="/redoc"

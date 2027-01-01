@@ -1,22 +1,8 @@
 #!/usr/bin/env bash
-# egress_integration.sh — proves the envelope with real containers, not with a proxy test in isolation.
-#
-# Topology it builds:
-#
-#     [session container] --(talos-egress: --internal, no gateway)--> [talos-egress-svc] --(bridge)--> internet
-#
-# and then asserts four things:
-#   1. a granted destination is reachable *through* the chokepoint;
-#   2. an ungranted destination is refused by the chokepoint (403, with a session-attributed log line);
-#   3. without the proxy environment there is no route at all (the boundary still holds);
-#   4. nothing else on the internal network is reachable.
-#
-# Exit codes: 0 all assertions held, 1 an assertion failed, 77 skipped (no Docker) — never a silent pass.
+# Containerized Plane B egress integration test (granted vs denied host, direct route, internal isolation).
+# Exit codes: 0 pass, 1 fail, 77 skipped (Docker unavailable).
 set -uo pipefail
 
-# Git Bash rewrites POSIX paths in arguments, turning `/bin/sh` into `C:/Program Files/Git/usr/bin/sh` and making
-# every container fail to start. That failure is indistinguishable from a denial unless the probe checks for it
-# (see probe()), and a denial is a PASS — which is how a broken test silently "proves" the envelope.
 export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
 
 NET=${NET:-talos-egress}
@@ -26,9 +12,6 @@ GRANT_HOST=${GRANT_TTL:-600}
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PROXY="$ROOT/proxy"
 WORK="$(mktemp -d)"
-# One path that both worlds understand. `mktemp -d` returns an MSYS path (/tmp/...) that Git Bash resolves but the
-# Windows-native binaries (go, docker) read literally as C:\tmp\... — so the binary landed somewhere Docker's build
-# context could not see it. cygpath -m gives C:/Users/.../tmp.XXX, which is valid for the shell and for both tools.
 if command -v cygpath >/dev/null 2>&1; then WORK="$(cygpath -m "$WORK")"; fi
 GRANTS="$WORK/grants.json"
 LOG="$WORK/egress.log"

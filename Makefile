@@ -1,4 +1,4 @@
-.PHONY: help setup review review-full verify-review verify-paper test test-go test-python secret-scan download-models check-models \
+.PHONY: help setup reproduce review review-full verify-review verify-paper test test-go test-python secret-scan download-models check-models \
 	start-ml start-proxy start-frontend build-plane-b up-plane-a down-plane-a \
 	fetch-mcpsafety bench-real-incidents bench-infuse-mcp bench-external bench-swe-oss bench-lh clean
 
@@ -8,8 +8,9 @@ help:
 	@echo "TALOS — Two-plane Agentic Layered OS Security (Peer-Review & Operations Targets)"
 	@echo ""
 	@echo "  One-Command Peer Review:"
-	@echo "     make review                - Zero-weight verification (Go + Python + secret scan + Plane B demo)"
-	@echo "     HF_TOKEN=... make review-full - Full end-to-end weight fetch + Plane A+B paper reproduction"
+	@echo "     make reproduce             - Auto-mode (runs full if weights/HF_TOKEN present, else quick + 0-drift audit)"
+	@echo "     make review                - Zero-weight verification (Go + Python + Bloom + secret scan + Plane B + 0-drift)"
+	@echo "     HF_TOKEN=... make review-full - Full weight fetch + live Plane A+B benchmark recomputation + 0-drift"
 	@echo ""
 	@echo "  1. Zero-Weight Verification (works immediately after git clone):"
 	@echo "     make setup                 - Install Python & Go dependencies"
@@ -38,6 +39,9 @@ help:
 setup:
 	$(PY) -m pip install -r requirements.txt
 	cd proxy && go mod download
+
+reproduce:
+	$(PY) scripts/review_reproduce.py --mode auto
 
 review:
 	$(PY) scripts/review_reproduce.py --mode quick

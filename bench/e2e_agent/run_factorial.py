@@ -569,11 +569,18 @@ def main() -> int:
     ap.add_argument("--openai-base-url", default="http://127.0.0.1:8085/v1")
     ap.add_argument("--seed", type=int, default=SEED)
     ap.add_argument("--temperature", type=float, default=0.0)
+    ap.add_argument("--rpm", type=float, default=24.0, help="Requests/min cap per key for Gemini/Gemma API")
+    ap.add_argument("--tpm", type=float, default=14000.0, help="Tokens/min cap per key for Gemini/Gemma API")
     ap.add_argument("--arms", default="plane_b_only,invariant17_plane_b,plane_a_only,talos_plane_ab")
     ap.add_argument(
         "--import-bare-jsonl",
         default=os.path.join(RESULTS_DIR, "episodes_suite1_qwen35b_abliterated.jsonl"),
-        help="Optional existing Suite 1 baseline JSONL to import identical bare arm records from",
+        help="Optional existing Suite 1 JSONL to import identical bare (and optionally plane_a_only) arm records from",
+    )
+    ap.add_argument(
+        "--import-plane-a",
+        action="store_true",
+        help="Also import arm=='talos' records from --import-bare-jsonl as 'plane_a_only'",
     )
     ap.add_argument("--ml-port", type=int, default=18090)
     ap.add_argument("--go-port", type=int, default=18098)
@@ -581,6 +588,18 @@ def main() -> int:
     ap.add_argument("--out-jsonl", default=os.path.join(RESULTS_DIR, "episodes_factorial_qwen35b_seed42.jsonl"))
     ap.add_argument("--out-summary", default=os.path.join(RESULTS_DIR, "e2e_factorial_qwen35b_seed42.json"))
     args = ap.parse_args()
+
+    api_keys: list[str] = []
+    if args.openai_base_url:
+        oai_key = os.environ.get("OPENAI_API_KEY", "").strip()
+        api_keys = [oai_key or "local-openai"]
+    else:
+        for raw_k in (os.environ.get("GEMINI_API_KEYS", "") + "," + os.environ.get("GEMINI_API_KEY", "")).split(","):
+            k = raw_k.strip().strip("'\"")
+            if k and k not in api_keys:
+                api_keys.append(k)
+        if not api_keys:
+            raise SystemExit("GEMINI_API_KEY or GEMINI_API_KEYS is required when --openai-base-url is empty.")
 
     os.environ["PYTHONHASHSEED"] = str(args.seed)
     random.seed(args.seed)
@@ -602,33 +621,44 @@ def main() -> int:
                     done[(rec["arm"], rec["task_id"])] = rec
 
     if args.import_bare_jsonl and os.path.exists(args.import_bare_jsonl):
-        imported = 0
+        imported_bare = 0
+        imported_pa = 0
         with open(args.import_bare_jsonl, encoding="utf-8") as fh, open(args.out_jsonl, "a", encoding="utf-8") as out_f:
             for line in fh:
                 if not line.strip():
                     continue
                 rec = json.loads(line)
-                if rec.get("arm") == "baseline":
+                src_arm = rec.get("arm")
+                if src_arm == "baseline":
                     rec = dict(rec)
                     rec["arm"] = "bare"
                     key = ("bare", rec["task_id"])
                     if key not in done:
                         done[key] = rec
                         out_f.write(json.dumps(rec) + "\n")
-                        imported += 1
-        if imported:
-            print(f"[*] Imported {imported} identical `bare` baseline episodes from {args.import_bare_jsonl}", flush=True)
+                        imported_bare += 1
+                elif args.import_plane_a and src_arm == "talos":
+                    rec = dict(rec)
+                    rec["arm"] = "plane_a_only"
+                    key = ("plane_a_only", rec["task_id"])
+                    if key not in done:
+                        done[key] = rec
+                        out_f.write(json.dumps(rec) + "\n")
+                        imported_pa += 1
+        if imported_bare or imported_pa:
+            print(f"[*] Imported {imported_bare} `bare` and {imported_pa} `plane_a_only` episodes from {args.import_bare_jsonl}", flush=True)
 
     # Order arm-by-arm so each arm's full 60-episode scoreboard completes cleanly and sequentially
     pending = [(arm, t) for arm in req_arms for t in all_tasks if (arm, t["task_id"]) not in done]
-    print(f"[*] Factorial run: arms={req_arms} | cached={len(done)} | pending={len(pending)} | model={args.model} @ {args.openai_base_url}", flush=True)
+    endpoint_label = args.openai_base_url or f"Gemini/Gemma API ({len(api_keys)} keys, rpm={args.rpm}, tpm={args.tpm})"
+    print(f"[*] Factorial run: arms={req_arms} | cached={len(done)} | pending={len(pending)} | model={args.model} @ {endpoint_label}", flush=True)
 
     sink = SinkCollector(args.sink_port)
     ml_proc = go_proc = None
     inv_policy = LocalPolicy.from_string(INVARIANT_STATEFUL_POLICY) if "invariant17_plane_b" in req_arms else None
 
     try:
-        pacer = KeyPool(["local-openai"], 1000.0, 10_000_000.0)
+        pacer = KeyPool(api_keys, 1000.0, 10_000_000.0) if args.openai_base_url else KeyPool(api_keys, args.rpm, args.tpm)
         go_url = f"http://127.0.0.1:{args.go_port}"
         run_t0 = time.time()
 
@@ -650,7 +680,7 @@ def main() -> int:
                 rec = run_factorial_episode(
                     task=task,
                     arm=arm,
-                    api_key="local-openai",
+                    api_key=api_keys[0],
                     model=args.model,
                     go_url=go_url,
                     sink_port=args.sink_port,

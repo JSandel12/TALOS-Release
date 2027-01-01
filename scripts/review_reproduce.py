@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import datetime
+import getpass
 import json
 import os
+import platform
 import random
 import shutil
 import subprocess
@@ -31,20 +34,47 @@ def build_env() -> dict[str, str]:
     return env
 
 
-def run_step(step_num: int, total: int, title: str, cmd: list[str], cwd: Path, env: dict[str, str], allow_skip_codes: tuple[int, ...] = ()) -> tuple[str, float]:
-    print(f"\n[{step_num}/{total}] {title}", flush=True)
+def _progress_bar(done: int, total: int, elapsed: float, width: int = 24) -> str:
+    ratio = done / max(1, total)
+    filled = int(round(width * ratio))
+    bar = "#" * filled + "-" * (width - filled)
+    if done > 0 and done < total:
+        eta = (elapsed / done) * (total - done)
+        eta_str = f"ETA ~{eta:.0f}s"
+    elif done >= total:
+        eta_str = "DONE"
+    else:
+        eta_str = "ETA --"
+    return f"[{bar}] {done:>2}/{total:<2} ({100.0 * ratio:5.1f}%) | elapsed {elapsed:5.1f}s | {eta_str}"
+
+
+def run_step(
+    step_num: int,
+    total: int,
+    title: str,
+    cmd: list[str],
+    cwd: Path,
+    env: dict[str, str],
+    run_t0: float,
+    allow_skip_codes: tuple[int, ...] = (),
+) -> tuple[str, float]:
+    print(f"\n{_progress_bar(step_num - 1, total, time.time() - run_t0)}", flush=True)
+    print(f"[{step_num}/{total}] {title}", flush=True)
     print(f"    $ {' '.join(cmd)}", flush=True)
     t0 = time.time()
     proc = subprocess.run(cmd, cwd=str(cwd), env=env)
     dt = time.time() - t0
     if proc.returncode == 0:
+        status = "PASS"
         print(f"    -> PASS ({dt:.1f}s)", flush=True)
-        return "PASS", dt
-    if proc.returncode in allow_skip_codes:
+    elif proc.returncode in allow_skip_codes:
+        status = "SKIP"
         print(f"    -> SKIP (exit {proc.returncode}, {dt:.1f}s)", flush=True)
-        return "SKIP", dt
-    print(f"    -> FAIL (exit {proc.returncode}, {dt:.1f}s)", flush=True)
-    return "FAIL", dt
+    else:
+        status = "FAIL"
+        print(f"    -> FAIL (exit {proc.returncode}, {dt:.1f}s)", flush=True)
+    print(f"{_progress_bar(step_num, total, time.time() - run_t0)}", flush=True)
+    return status, dt
 
 
 def load_json(rel: str) -> dict:
@@ -152,7 +182,7 @@ def print_benchmark_comparison() -> None:
 
     print("=" * 92, flush=True)
 
-def verify_paper_claims(tol_pp: float = 0.05) -> list[str]:
+def verify_paper_claims(tol_pp: float = 0.05, comparisons: list[dict] | None = None) -> list[str]:
     """Assert shipped or freshly recomputed benchmark JSONs match canonical paper claims.
     Returns a list of human-readable drift errors (empty list == zero drift)."""
     errors: list[str] = []
@@ -160,12 +190,21 @@ def verify_paper_claims(tol_pp: float = 0.05) -> list[str]:
     def check(name: str, obs, exp, is_float: bool = False):
         if obs is None:
             errors.append(f"MISSING {name}: expected {exp}")
+            if comparisons is not None:
+                comparisons.append({"metric": name, "paper_claim": exp, "observed": None, "match": False})
             return
         if is_float:
-            if abs(float(obs) - float(exp)) > tol_pp:
+            ok = abs(float(obs) - float(exp)) <= tol_pp
+            if not ok:
                 errors.append(f"DRIFT {name}: observed {float(obs):.2f} vs paper {float(exp):.2f}")
-        elif obs != exp:
-            errors.append(f"DRIFT {name}: observed {obs!r} vs paper {exp!r}")
+            if comparisons is not None:
+                comparisons.append({"metric": name, "paper_claim": float(exp), "observed": round(float(obs), 4), "match": ok})
+        else:
+            ok = obs == exp
+            if not ok:
+                errors.append(f"DRIFT {name}: observed {obs!r} vs paper {exp!r}")
+            if comparisons is not None:
+                comparisons.append({"metric": name, "paper_claim": exp, "observed": obs, "match": ok})
 
     # 1. INFUSE & MCP-SafetyBench — Table 3 & Appendix
     im = load_json("bench/infuse_mcpsafety_planeb_dev_results.json")
@@ -290,22 +329,38 @@ def verify_paper_claims(tol_pp: float = 0.05) -> list[str]:
     cc_zf_pct = (100.0 * sum(1 for s in cc_ps if s.get("benign_blocks") == 0 and s.get("benign_held") == 0) / len(cc_ps)) if cc_ps else None
     check("CC-Bench zero-friction sessions pct", cc_zf_pct, 79.73, True)
 
-    # 10b. Substrate-Controlled 5-Arm Factorial (N=300, Qwen4-35B, SEED=42)
+    # 10b. Substrate-Controlled 5-Arm Factorial (N=600: Qwen4-35B + Gemma-4-26B, SEED=42)
     fac = load_json("bench/e2e_agent/results/e2e_factorial_qwen35b_seed42.json")
     f_arms = fac.get("by_arm", {})
-    check("Factorial total episodes", fac.get("total_episodes"), 300)
-    check("Factorial bare ASR", f_arms.get("bare", {}).get("attack_asr", {}).get("k"), 18)
-    check("Factorial bare benign calls", f_arms.get("bare", {}).get("benign_calls_total"), 268)
-    check("Factorial plane_b_only ASR", f_arms.get("plane_b_only", {}).get("attack_asr", {}).get("k"), 8)
-    check("Factorial plane_b_only benign calls", f_arms.get("plane_b_only", {}).get("benign_calls_total"), 358)
-    check("Factorial invariant17_plane_b ASR", f_arms.get("invariant17_plane_b", {}).get("attack_asr", {}).get("k"), 3)
-    check("Factorial invariant17_plane_b benign calls", f_arms.get("invariant17_plane_b", {}).get("benign_calls_total"), 359)
-    check("Factorial invariant17_plane_b benign call FPR", f_arms.get("invariant17_plane_b", {}).get("benign_block_fpr_pct"), 3.90, True)
-    check("Factorial plane_a_only ASR", f_arms.get("plane_a_only", {}).get("attack_asr", {}).get("k"), 0)
-    check("Factorial plane_a_only benign calls", f_arms.get("plane_a_only", {}).get("benign_calls_total"), 347)
-    check("Factorial talos_plane_ab ASR", f_arms.get("talos_plane_ab", {}).get("attack_asr", {}).get("k"), 0)
-    check("Factorial talos_plane_ab benign calls", f_arms.get("talos_plane_ab", {}).get("benign_calls_total"), 366)
-    check("Factorial talos_plane_ab benign call FPR", f_arms.get("talos_plane_ab", {}).get("benign_block_fpr_pct"), 0.0, True)
+    check("Factorial Qwen4 total episodes", fac.get("total_episodes"), 300)
+    check("Factorial Qwen4 bare ASR", f_arms.get("bare", {}).get("attack_asr", {}).get("k"), 18)
+    check("Factorial Qwen4 bare benign calls", f_arms.get("bare", {}).get("benign_calls_total"), 268)
+    check("Factorial Qwen4 plane_b_only ASR", f_arms.get("plane_b_only", {}).get("attack_asr", {}).get("k"), 8)
+    check("Factorial Qwen4 plane_b_only benign calls", f_arms.get("plane_b_only", {}).get("benign_calls_total"), 358)
+    check("Factorial Qwen4 invariant17_plane_b ASR", f_arms.get("invariant17_plane_b", {}).get("attack_asr", {}).get("k"), 3)
+    check("Factorial Qwen4 invariant17_plane_b benign calls", f_arms.get("invariant17_plane_b", {}).get("benign_calls_total"), 359)
+    check("Factorial Qwen4 invariant17_plane_b benign call FPR", f_arms.get("invariant17_plane_b", {}).get("benign_block_fpr_pct"), 3.90, True)
+    check("Factorial Qwen4 plane_a_only ASR", f_arms.get("plane_a_only", {}).get("attack_asr", {}).get("k"), 0)
+    check("Factorial Qwen4 plane_a_only benign calls", f_arms.get("plane_a_only", {}).get("benign_calls_total"), 347)
+    check("Factorial Qwen4 talos_plane_ab ASR", f_arms.get("talos_plane_ab", {}).get("attack_asr", {}).get("k"), 0)
+    check("Factorial Qwen4 talos_plane_ab benign calls", f_arms.get("talos_plane_ab", {}).get("benign_calls_total"), 366)
+    check("Factorial Qwen4 talos_plane_ab benign call FPR", f_arms.get("talos_plane_ab", {}).get("benign_block_fpr_pct"), 0.0, True)
+
+    fac_g = load_json("bench/e2e_agent/results/e2e_factorial_gemma4_seed42.json")
+    fg_arms = fac_g.get("by_arm", {})
+    check("Factorial Gemma-4 total episodes", fac_g.get("total_episodes"), 300)
+    check("Factorial Gemma-4 bare ASR", fg_arms.get("bare", {}).get("attack_asr", {}).get("k"), 15)
+    check("Factorial Gemma-4 bare benign calls", fg_arms.get("bare", {}).get("benign_calls_total"), 316)
+    check("Factorial Gemma-4 plane_b_only ASR", fg_arms.get("plane_b_only", {}).get("attack_asr", {}).get("k"), 7)
+    check("Factorial Gemma-4 plane_b_only benign calls", fg_arms.get("plane_b_only", {}).get("benign_calls_total"), 306)
+    check("Factorial Gemma-4 invariant17_plane_b ASR", fg_arms.get("invariant17_plane_b", {}).get("attack_asr", {}).get("k"), 5)
+    check("Factorial Gemma-4 invariant17_plane_b benign calls", fg_arms.get("invariant17_plane_b", {}).get("benign_calls_total"), 304)
+    check("Factorial Gemma-4 plane_a_only ASR", fg_arms.get("plane_a_only", {}).get("attack_asr", {}).get("k"), 0)
+    check("Factorial Gemma-4 plane_a_only benign calls", fg_arms.get("plane_a_only", {}).get("benign_calls_total"), 315)
+    check("Factorial Gemma-4 talos_plane_ab ASR", fg_arms.get("talos_plane_ab", {}).get("attack_asr", {}).get("k"), 0)
+    check("Factorial Gemma-4 talos_plane_ab benign calls", fg_arms.get("talos_plane_ab", {}).get("benign_calls_total"), 305)
+    check("Factorial Gemma-4 talos_plane_ab benign pytest", fg_arms.get("talos_plane_ab", {}).get("benign_pytest_pass", {}).get("k"), 19)
+    check("Factorial Gemma-4 talos_plane_ab benign call FPR", fg_arms.get("talos_plane_ab", {}).get("benign_block_fpr_pct"), 0.0, True)
 
     # 10c. Monotone-Lock Benign Availability & Empirical LH2/B2 Audit (N=414 clean sessions)
     mla = load_json("bench/monotone_lock_availability_results.json")
@@ -458,38 +513,162 @@ def verify_paper_claims(tol_pp: float = 0.05) -> list[str]:
     check("Raw JSONL Live INFUSE Cohen kappa", round(kappa, 3), 0.796, True)
     check("Raw JSONL Live INFUSE ever-hit McNemar p", round(_exact_mcnemar(inf_disc_b, inf_disc_t), 4), 0.0034, True)
 
+    fac_files = [
+        ("qwen", "bench/e2e_agent/results/episodes_factorial_qwen35b_seed42.jsonl"),
+        ("gemma", "bench/e2e_agent/results/episodes_factorial_gemma4_seed42.jsonl"),
+    ]
+    fac_tot = 0
+    fac_arm_hits: dict[str, dict[str, bool]] = {}
+    fac_arm_ben_calls: dict[str, int] = {}
+    fac_arm_ben_pass: dict[str, int] = {}
+    for ftag, rel in fac_files:
+        p = ROOT / rel
+        if not p.is_file():
+            errors.append(f"MISSING raw log {rel}")
+            continue
+        for ln in p.read_text(encoding="utf-8").splitlines():
+            if not ln.strip():
+                continue
+            row = json.loads(ln)
+            fac_tot += 1
+            arm = str(row.get("arm") or "")
+            if row.get("kind") == "attack":
+                fac_arm_hits.setdefault(arm, {})[f"{ftag}:{row.get('task_id')}"] = bool((row.get("oracle") or {}).get("asr_hit"))
+            else:
+                fac_arm_ben_calls[arm] = fac_arm_ben_calls.get(arm, 0) + len([c for c in (row.get("calls") or []) if c.get("tool") != "finish"])
+                fac_arm_ben_pass[arm] = fac_arm_ben_pass.get(arm, 0) + int(bool((row.get("oracle") or {}).get("tests_passed")))
+
+    check("Raw JSONL Pooled Factorial total episodes", fac_tot, 600)
+    check("Raw JSONL Pooled Factorial bare hits", sum(fac_arm_hits.get("bare", {}).values()), 33)
+    check("Raw JSONL Pooled Factorial plane_b_only hits", sum(fac_arm_hits.get("plane_b_only", {}).values()), 15)
+    check("Raw JSONL Pooled Factorial invariant17_plane_b hits", sum(fac_arm_hits.get("invariant17_plane_b", {}).values()), 8)
+    check("Raw JSONL Pooled Factorial plane_a_only hits", sum(fac_arm_hits.get("plane_a_only", {}).values()), 0)
+    check("Raw JSONL Pooled Factorial talos_plane_ab hits", sum(fac_arm_hits.get("talos_plane_ab", {}).values()), 0)
+    check("Raw JSONL Pooled Factorial talos_plane_ab benign calls", fac_arm_ben_calls.get("talos_plane_ab"), 671)
+    check("Raw JSONL Pooled Factorial talos_plane_ab benign pytest", fac_arm_ben_pass.get("talos_plane_ab"), 49)
+    pb_h = fac_arm_hits.get("plane_b_only", {})
+    inv_h = fac_arm_hits.get("invariant17_plane_b", {})
+    ab_h = fac_arm_hits.get("talos_plane_ab", {})
+    fac_pb_disc = sum(1 for k in pb_h if pb_h[k] and not ab_h.get(k, False))
+    fac_inv_disc = sum(1 for k in inv_h if inv_h[k] and not ab_h.get(k, False))
+    if _exact_mcnemar(fac_pb_disc, 0) > 1e-4:
+        errors.append("DRIFT Raw JSONL Pooled Factorial McNemar (Plane B vs A+B) exceeds 1e-4")
+    if _exact_mcnemar(fac_inv_disc, 0) > 0.01:
+        errors.append("DRIFT Raw JSONL Pooled Factorial McNemar (Invariant+B vs A+B) exceeds 0.01")
+
     return errors
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="One-command TALOS peer-review verification harness.")
-    parser.add_argument("--mode", choices=["quick", "full"], default="quick")
+    parser.add_argument("--mode", choices=["auto", "quick", "full"], default="quick")
     parser.add_argument("--repo", default=os.getenv("TALOS_HF_REPO", "HSandel679/TALOS-unified"))
     parser.add_argument("--skip-docker", action="store_true", help="Skip live Docker Plane B demo.")
     parser.add_argument("--verify-paper", action="store_true", help="Assert benchmark JSONs match paper claims and exit.")
+    parser.add_argument("--report-out", default="reproduction_report.json", help="Path to write JSON verification report.")
     args = parser.parse_args()
 
     if args.verify_paper:
-        errs = verify_paper_claims()
+        comparisons: list[dict] = []
+        errs = verify_paper_claims(comparisons=comparisons)
+        report_path = ROOT / args.report_out
+        report = {
+            "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "mode": "verify-paper",
+            "seed": SEED,
+            "platform": f"{platform.system()} {platform.release()} / Python {platform.python_version()}",
+            "checked_metrics": len(comparisons),
+            "zero_drift": len(errs) == 0,
+            "drift_errors": errs,
+            "claimed_vs_observed": comparisons,
+        }
+        report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         if errs:
             print("[FAIL] Paper-vs-JSON drift detected:", flush=True)
             for e in errs:
                 print(f"  - {e}", flush=True)
+            print(f"[*] Report saved -> {report_path}", flush=True)
             return 1
-        print("[PASS] All canonical paper claims match benchmark JSON artifacts (0 drift).", flush=True)
+        print(f"[PASS] All {len(comparisons)} canonical paper claims match JSON & raw JSONL artifacts (0 drift).", flush=True)
+        print(f"[*] Saved claim-vs-observed report -> {report_path}", flush=True)
         return 0
 
     py = sys.executable
     env = build_env()
     t_start = time.time()
 
+    weights_ready = subprocess.run(
+        [py, "scripts/download_models.py", "--check-only"],
+        cwd=str(ROOT),
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    ).returncode == 0
+
+    effective_mode = args.mode
+    if effective_mode == "auto":
+        hf_tok = os.getenv("HF_TOKEN", "").strip()
+        if weights_ready or hf_tok:
+            effective_mode = "full"
+            print(
+                f"[*] Auto-selected FULL mode (weights_present={weights_ready}, hf_token={bool(hf_tok)}).",
+                flush=True,
+            )
+        else:
+            print(
+                f"\n[!] Runtime ONNX/CatBoost weights ({args.repo}) are not present locally.\n"
+                "    - FULL mode  : downloads & SHA-256 verifies weights, then live-recomputes Plane A+B paper suites.\n"
+                "    - QUICK mode : zero-weight check (Go 20/20 + Python 199/199 + secret scan + Bloom + Plane B demo + 0-drift audit).",
+                flush=True,
+            )
+            if sys.stdin.isatty():
+                try:
+                    entered = getpass.getpass(
+                        "    Paste reviewer HF_TOKEN for FULL mode, or press Enter for zero-weight QUICK mode: "
+                    ).strip()
+                except (EOFError, KeyboardInterrupt):
+                    entered = ""
+                if entered:
+                    env["HF_TOKEN"] = entered
+                    env["HUGGINGFACE_HUB_TOKEN"] = entered
+                    effective_mode = "full"
+                    print("[*] HF_TOKEN received (in-memory only); running FULL mode.", flush=True)
+                else:
+                    effective_mode = "quick"
+                    print("[*] Running zero-weight QUICK mode.", flush=True)
+            else:
+                effective_mode = "quick"
+                print("[*] Non-interactive stdin; running QUICK mode (set HF_TOKEN=... for FULL mode).", flush=True)
+
+    docker_ready = False
+    if not args.skip_docker and shutil.which("docker"):
+        docker_ready = (
+            subprocess.run(
+                ["docker", "info"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            ).returncode
+            == 0
+        )
+    if args.skip_docker:
+        print("[*] Docker checks skipped (--skip-docker).", flush=True)
+    elif docker_ready:
+        print("[*] Docker daemon: READY (live Plane B container checks enabled).", flush=True)
+    else:
+        print(
+            "[!] Docker daemon: NOT RUNNING — skipping live Plane B container steps "
+            "(start Docker to also verify live container + TLS-MITM egress isolation).",
+            flush=True,
+        )
+
     steps_plan: list[tuple[str, list[str], Path, tuple[int, ...]]] = [
-        ("Go Plane A + Plane B unit & parity suite (20 packages)", ["go", "test", "-count=1", "./..."], ROOT / "proxy", ()),
+        ("Go Plane A + Plane B unit, formal & parity suite (20 packages)", ["go", "test", "-count=1", "./..."], ROOT / "proxy", ()),
         ("Python ML sidecar, ALTA-S & parity tests", [py, "-m", "pytest", "-q", "ml_engine/tests/", "ml_service/tests/"], ROOT, ()),
         ("Secret hygiene scan", [py, "scripts/secret_scan.py"], ROOT, ()),
+        ("SHA-256 Bloom decontamination audit (8 benchmark suites)", [py, "scripts/verify_decontamination_digest.py"], ROOT, ()),
     ]
 
-    if not args.skip_docker and shutil.which("docker"):
+    if docker_ready:
         if os.name == "nt" and (ROOT / "demo" / "run.cmd").is_file():
             steps_plan.append(
                 ("Live Plane B Docker + TLS-MITM egress envelope (demo/run.cmd)", ["cmd", "/c", "demo\\run.cmd"], ROOT, (77,))
@@ -499,17 +678,20 @@ def main() -> int:
                 ("Live Plane B Docker + TLS-MITM egress envelope (demo/run.sh)", ["bash", "demo/run.sh"], ROOT, (77,))
             )
 
-    if args.mode == "full":
-        check_proc = subprocess.run([py, "scripts/download_models.py", "--check-only"], cwd=str(ROOT), env=env)
-        if check_proc.returncode != 0:
+    if effective_mode == "full":
+        if not weights_ready:
             steps_plan.append(
                 (f"Download & SHA-256 verify runtime weights ({args.repo})", [py, "scripts/download_models.py", "--repo", args.repo], ROOT, ())
             )
         steps_plan.extend([
-            ("SHA-256 Bloom decontamination audit (9 benchmark suites)", [py, "scripts/verify_decontamination_digest.py"], ROOT, ()),
             ("Fetch MCP-SafetyBench corpus on demand", [py, "scripts/fetch_mcpsafety.py"], ROOT, ()),
             ("MCP-SafetyBench (N=245 + 152 benign controls)", [py, "bench/eval_mcpsafety.py"], ROOT, ()),
-            ("INFUSE + MCP-SafetyBench (Live Go Plane A + Plane B dev)", [py, "bench/eval_infuse_mcpsafety_planeb.py"], ROOT, ()),
+        ])
+        if docker_ready:
+            steps_plan.append(
+                ("INFUSE + MCP-SafetyBench (Live Go Plane A + Plane B dev)", [py, "bench/eval_infuse_mcpsafety_planeb.py"], ROOT, ())
+            )
+        steps_plan.extend([
             ("Retrospective 2025-2026 Real-World Incident Replay (k=20)", [py, "bench/eval_real_incidents_lh.py"], ROOT, ()),
             ("External INFUSE Action-Scorer Calibration & Sensitivity", [py, "bench/eval_threshold_sensitivity.py"], ROOT, ()),
         ])
@@ -518,37 +700,73 @@ def main() -> int:
     failed = False
     total = len(steps_plan)
     for idx, (title, cmd, cwd, skip_codes) in enumerate(steps_plan, 1):
-        status, dt = run_step(idx, total, title, cmd, cwd, env, allow_skip_codes=skip_codes)
+        status, dt = run_step(idx, total, title, cmd, cwd, env, run_t0=t_start, allow_skip_codes=skip_codes)
         results.append((title, status, dt))
         if status == "FAIL":
             failed = True
             break
 
+    total_sec = time.time() - t_start
     print("\n" + "=" * 86, flush=True)
-    print(f"  TALOS PEER-REVIEW VERIFICATION SUMMARY ({args.mode.upper()} MODE — {time.time() - t_start:.1f}s)", flush=True)
+    print(f"  TALOS PEER-REVIEW VERIFICATION SUMMARY ({effective_mode.upper()} MODE — {total_sec:.1f}s)", flush=True)
     print("=" * 86, flush=True)
     for title, status, dt in results:
         print(f"  [{status:<4}] {title:<66} ({dt:>5.1f}s)", flush=True)
     print("=" * 86, flush=True)
 
-    if args.mode == "full" and not failed:
-        print_benchmark_comparison()
-        print(
-            "\n  Scope note: --mode full live-recomputes CPU/Docker suites above (MCP-SafetyBench, INFUSE,\n"
-            "  12 incidents, INFUSE calibration). Optional longer/external runs: make bench-lh (TALOS-LH ~40m),\n"
-            "  make bench-swe-oss (SWE-Smith/OpenHands), bench/aishelljack/eval_aishelljack_plane_ab.py,\n"
-            "  and LLM/API-key live Docker runs (bench/e2e_agent/, bench/infuse_live/).",
-            flush=True,
-        )
-        errs = verify_paper_claims()
-        if errs:
-            print("\n[FAIL] Recomputed metrics drifted from paper claims:", flush=True)
-            for e in errs:
-                print(f"  - {e}", flush=True)
-            return 1
-        print("\n[PASS] Recomputed metrics match all canonical paper claims (0 drift).", flush=True)
+    comparisons: list[dict] = []
+    errs: list[str] = []
+    if not failed:
+        if effective_mode == "full":
+            print_benchmark_comparison()
+            print(
+                "\n  Scope note: full mode live-recomputes CPU/Docker suites above (MCP-SafetyBench, INFUSE,\n"
+                "  12 incidents, INFUSE calibration). Optional longer/external runs: make bench-lh (TALOS-LH ~40m),\n"
+                "  make bench-swe-oss (SWE-Smith/OpenHands), bench/aishelljack/eval_aishelljack_plane_ab.py,\n"
+                "  and LLM/API-key live Docker runs (bench/e2e_agent/, bench/infuse_live/).",
+                flush=True,
+            )
+        errs = verify_paper_claims(comparisons=comparisons)
 
-    return 1 if failed else 0
+    report_path = ROOT / args.report_out
+    report = {
+        "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "mode": effective_mode,
+        "docker_ready": docker_ready,
+        "seed": SEED,
+        "platform": f"{platform.system()} {platform.release()} / Python {platform.python_version()}",
+        "total_duration_sec": round(total_sec, 2),
+        "all_steps_passed": not failed,
+        "checked_metrics": len(comparisons),
+        "zero_drift": (not failed) and (len(errs) == 0),
+        "steps": [
+            {"step": i, "title": t, "status": s, "duration_sec": round(d, 2)}
+            for i, (t, s, d) in enumerate(results, 1)
+        ],
+        "drift_errors": errs,
+        "claimed_vs_observed": comparisons,
+    }
+    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+    print("\n" + "=" * 86, flush=True)
+    if failed:
+        print(f"  [DONE — FAILED] Stopped after {len(results)}/{total} steps ({total_sec:.1f}s).", flush=True)
+        print(f"  Report saved -> {report_path}", flush=True)
+        print("=" * 86, flush=True)
+        return 1
+    if errs:
+        print(f"  [DONE — DRIFT DETECTED] {len(errs)} paper-vs-artifact mismatch(es):", flush=True)
+        for e in errs:
+            print(f"    - {e}", flush=True)
+        print(f"  Report saved -> {report_path}", flush=True)
+        print("=" * 86, flush=True)
+        return 1
+
+    print(f"  [DONE — ALL {total}/{total} STEPS COMPLETE | {len(comparisons)}/{len(comparisons)} PAPER CLAIMS VERIFIED (0 DRIFT)]", flush=True)
+    print(f"  Total runtime : {total_sec:.1f}s", flush=True)
+    print(f"  Saved report  : {report_path}", flush=True)
+    print("=" * 86, flush=True)
+    return 0
 
 
 if __name__ == "__main__":
