@@ -12,7 +12,8 @@ PATTERNS = [
     ("github_token", r"gh[pousr]_[A-Za-z0-9]{30,}"),
     ("slack_token", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
     ("telegram_bot", r"\b[0-9]{8,10}:AA[A-Za-z0-9_-]{30,}"),
-    ("openai_key", r"sk-[A-Za-z0-9]{32,}"),
+    ("openrouter_key", r"sk-or-v1-[0-9a-fA-F]{32,}"),
+    ("openai_key", r"sk-(?:proj-|ant-|live-|test-)?[A-Za-z0-9_-]{32,}"),
     ("google_api", r"AIza[0-9A-Za-z_-]{35}"),
     ("service_role_jwt", r"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}"),
     ("private_key", r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
@@ -41,7 +42,7 @@ ALLOWLIST = [
 
 LIVE_FORMATS = {
     "supabase_pat", "github_token", "telegram_bot", "aws_access_key",
-    "service_role_jwt", "slack_token", "openai_key", "google_api", "private_key",
+    "service_role_jwt", "slack_token", "openrouter_key", "openai_key", "google_api", "private_key",
 }
 
 EXAMPLE_VALUES = {
@@ -58,8 +59,12 @@ def _mask(value: str) -> str:
 
 
 def tracked_files():
-    out = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout
-    return [f for f in out.splitlines() if f.strip()]
+    tracked = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.splitlines()
+    untracked = subprocess.run(
+        ["git", "ls-files", "--others", "--exclude-standard"],
+        capture_output=True, text=True, check=True,
+    ).stdout.splitlines()
+    return sorted({f for f in tracked + untracked if f.strip()})
 
 
 def main():

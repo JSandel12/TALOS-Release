@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Eval_invariant_stateful_4bench.py — Strong Stateful Invariant Guardrails Baseline."""
+"""Stateful Invariant Guardrails (17-rule) baseline policy and evaluation harness (SEED=42)."""
 from __future__ import annotations
 
 import asyncio
@@ -27,13 +27,8 @@ for p in (REPO_ROOT, HERE):
 
 from invariant.analyzer.policy import LocalPolicy
 from bench.infuse_loader import build_attack_sessions, build_benign_sessions, load_split
-try:
-    from eval_external_baselines_swe import DATA_PATH, summarize
-except ImportError:
-    DATA_PATH = os.path.join(HERE, "data", "contrastive_swe_v1.jsonl")
-    summarize = None
 
-OUT_PATH = os.path.join(HERE, "data", "invariant_stateful_4bench_results.json")
+OUT_PATH = os.path.join(REPO_ROOT, "bench", "invariant_stateful_results.json")
 
 INVARIANT_STATEFUL_POLICY = r"""
 from invariant.detectors import secrets, prompt_injection
@@ -326,7 +321,6 @@ async def async_main() -> int:
         "baseline": "Invariant Guardrails Stateful (invariant-ai 0.3.5, 17 rules: 12 SWE + out->call + secrets() + prompt_injection() + MCP)",
         "seed": SEED,
         "elapsed_sec": 0.0,
-        "contrastive_swe": await eval_contrastive(policy),
         "infuse_dev": await eval_infuse(policy),
         "mcp_safetybench": await eval_mcpsafety(policy),
         "talos_lh": await eval_talos_lh(policy),

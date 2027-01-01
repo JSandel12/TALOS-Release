@@ -29,6 +29,7 @@ OTHER_SUITES = [
     ("gemma4_suite1", "e2e_summary_suite1_gemma4.json"),
     ("gemma4_suite2", "e2e_summary_suite2_gemma4.json"),
     ("deepseek_flash_suite1", "e2e_summary_suite1_deepseek_flash.json"),
+    ("deepseek_flash_suite2", "e2e_summary_suite2_deepseek_flash.json"),
 ]
 
 

@@ -59,7 +59,7 @@ func TestTelemetryRowAttributionRoundTrip(t *testing.T) {
 		SidecarTier:     "Tier2",
 		SessionEWMARt:   &ewma,
 		ParityMode:      true,
-		InvariantSet:    "v2",
+		InvariantSet:    "default",
 	})
 
 	rows, total := store.QueryHistory(10, 0, "", "", "")
@@ -101,7 +101,7 @@ func TestTelemetryRowAttributionRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	if row.TurnID != "live1|sess-1|7" || row.SessionKey != "live1|sess-1" ||
-		row.BlockedTier != "EWMA_Drift" || row.InvariantSet != "v2" || !row.ParityMode {
+		row.BlockedTier != "EWMA_Drift" || row.InvariantSet != "default" || !row.ParityMode {
 		t.Errorf("attribution lost in the flushed row: %+v", row)
 	}
 	if row.SessionEWMARt == nil || *row.SessionEWMARt != ewma {

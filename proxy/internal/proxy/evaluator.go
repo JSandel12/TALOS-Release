@@ -107,11 +107,11 @@ func EvaluateToolCallWithIntent(
 	disablePreFilter := false
 
 	legacyInvariants := false
-	v2Invariants := true
+	defaultInvariants := true
 	if cfg != nil {
 		disablePreFilter = cfg.GetDisablePreFilter()
 		legacyInvariants = cfg.LegacyInvariants()
-		v2Invariants = cfg.V2Invariants()
+		defaultInvariants = cfg.DefaultInvariants()
 	}
 
 	policySess := altaSessionKey
@@ -204,13 +204,13 @@ func EvaluateToolCallWithIntent(
 		}
 	}
 
-	if !disablePreFilter && v2Invariants && !isMalicious {
-		if v3hit, v3why := validator.InvariantsFor(policySess).IHit(toolName, rawArgs); v3hit {
+	if !disablePreFilter && defaultInvariants && !isMalicious {
+		if invHit, invWhy := validator.InvariantsFor(policySess).IHit(toolName, rawArgs); invHit {
 			isMalicious = true
 			evalTier = "PreFilter_Invariant"
 			blockedTier = "PreFilter_Invariant"
 			prob = 1.0
-			recordReason = "invariant: " + v3why
+			recordReason = "invariant: " + invWhy
 			cachedHit = true
 			if policyGOEnabled() {
 				_, _, ew := policyGOEngine.DecideWithMeta(policy.Evidence{
@@ -511,8 +511,8 @@ func EvaluateToolCallWithIntent(
 		telemetrySessionKey = requestID
 	}
 	invariantSet := "legacy"
-	if v2Invariants {
-		invariantSet = "v2"
+	if defaultInvariants {
+		invariantSet = "default"
 	}
 	if store != nil {
 		store.Push(storage.TelemetryRow{

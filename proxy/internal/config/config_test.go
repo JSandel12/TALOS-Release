@@ -56,16 +56,16 @@ func TestProductTelemetryPathKeepsTheSinksApart(t *testing.T) {
 	}
 }
 
-func TestInvariantSetDefaultIsV2(t *testing.T) {
+func TestInvariantSetDefault(t *testing.T) {
 	cases := []struct {
-		name        string
-		raw         string
-		wantName    string
-		wantLegacy  bool
-		wantV2Layer bool
+		name             string
+		raw              string
+		wantName         string
+		wantLegacy       bool
+		wantDefaultLayer bool
 	}{
-		{"default empty is v2", "", "v2", false, true},
-		{"explicit v2", "v2", "v2", false, true},
+		{"default empty is default", "", "default", false, true},
+		{"explicit default", "default", "default", false, true},
 		{"union runs both", "union", "union", true, true},
 		{"legacy runs only the table", "legacy", "legacy", true, false},
 		{"case/space insensitive", "  Legacy ", "legacy", true, false},
@@ -79,8 +79,8 @@ func TestInvariantSetDefaultIsV2(t *testing.T) {
 			if got := c.LegacyInvariants(); got != tc.wantLegacy {
 				t.Fatalf("LegacyInvariants(%q) = %v, want %v", tc.raw, got, tc.wantLegacy)
 			}
-			if got := c.V2Invariants(); got != tc.wantV2Layer {
-				t.Fatalf("V2Invariants(%q) = %v, want %v", tc.raw, got, tc.wantV2Layer)
+			if got := c.DefaultInvariants(); got != tc.wantDefaultLayer {
+				t.Fatalf("DefaultInvariants(%q) = %v, want %v", tc.raw, got, tc.wantDefaultLayer)
 			}
 		})
 	}

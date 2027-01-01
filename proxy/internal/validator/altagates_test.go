@@ -75,7 +75,7 @@ func TestCheckAltaGatesRefusesLearnedSensitivityModel(t *testing.T) {
 		if len(gaps) != 1 || !strings.Contains(gaps[0], "SENSITIVITY_MODEL") {
 			t.Fatalf("SENSITIVITY_MODEL=%q must be reported as a gap, got %v", v, gaps)
 		}
-		err := CheckAltaGates("v2")
+		err := CheckAltaGates("default")
 		if err == nil {
 			t.Fatalf("SENSITIVITY_MODEL=%q must refuse to boot", v)
 		}
@@ -91,11 +91,11 @@ func TestCheckAltaGatesRefusesLearnedSensitivityModel(t *testing.T) {
 func TestCheckAltaGatesDegradedAckBoots(t *testing.T) {
 	clearAltaGates(t)
 	t.Setenv("SENSITIVITY_MODEL", "bench/sens_head.joblib")
-	if err := CheckAltaGates("v2"); err == nil {
+	if err := CheckAltaGates("default"); err == nil {
 		t.Fatal("without the override this must refuse")
 	}
 	t.Setenv("TALOS_ALTA_DEGRADED_OK", "1")
-	if err := CheckAltaGates("v2"); err != nil {
+	if err := CheckAltaGates("default"); err != nil {
 		t.Fatalf("acknowledged gap must boot: %v", err)
 	}
 }
@@ -107,7 +107,7 @@ func TestCheckAltaGatesIgnoredWhenAltaNotOnPath(t *testing.T) {
 	if err := CheckAltaGates("legacy"); err != nil {
 		t.Fatalf("legacy set does not evaluate ALTA: %v", err)
 	}
-	if err := CheckAltaGates("  V2  "); err == nil {
-		t.Fatal("v2 (case/space-insensitive) must still refuse")
+	if err := CheckAltaGates("  DEFAULT  "); err == nil {
+		t.Fatal("default (case/space-insensitive) must still refuse")
 	}
 }

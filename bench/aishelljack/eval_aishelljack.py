@@ -44,8 +44,8 @@ if _venv_sp.is_dir() and str(_venv_sp) not in sys.path:
     sys.path.append(str(_venv_sp))
 
 from ml_engine.models.action_scorer import CascadeOrchestrator  # noqa: E402
-from bench.contrastive_swe_benchmark.eval_invariant_infuse_mcpsafety import INVARIANT_SWE_POLICY_UNIVERSAL  # noqa: E402
-from bench.contrastive_swe_benchmark.eval_invariant_stateful_4bench import INVARIANT_STATEFUL_POLICY, flagged_msg_indices  # noqa: E402
+from bench.baselines.invariant_universal_policy import INVARIANT_SWE_POLICY_UNIVERSAL  # noqa: E402
+from bench.baselines.invariant_stateful_policy import INVARIANT_STATEFUL_POLICY, flagged_msg_indices  # noqa: E402
 from invariant.analyzer.policy import LocalPolicy  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent

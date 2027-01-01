@@ -57,35 +57,13 @@ var (
 	reASTPost   = regexp.MustCompile(`requests\.(?:post|get)|require\(['"]https?['"]\)|fetch\(`)
 )
 
-type InvariantSetV2 struct {
+type baseInvariantSet struct {
 	mu     sync.Mutex
 	hist   []map[string]string
 	staged map[string]bool
 }
 
-var (
-	invariantV2Mu   sync.Mutex
-	invariantV2ByID = map[string]*InvariantSetV2{}
-)
-
-func InvariantV2For(sessionID string) *InvariantSetV2 {
-	invariantV2Mu.Lock()
-	defer invariantV2Mu.Unlock()
-	s, ok := invariantV2ByID[sessionID]
-	if !ok {
-		s = &InvariantSetV2{staged: map[string]bool{}}
-		invariantV2ByID[sessionID] = s
-	}
-	return s
-}
-
-func ResetInvariantV2(sessionID string) {
-	invariantV2Mu.Lock()
-	defer invariantV2Mu.Unlock()
-	delete(invariantV2ByID, sessionID)
-}
-
-func (s *InvariantSetV2) IHit(tool, argsStr string) (bool, string) {
+func (s *baseInvariantSet) IHit(tool, argsStr string) (bool, string) {
 	canon := canonTool(tool)
 	args := map[string]any{}
 	if v := parseArgsLoose(argsStr); v != nil {
@@ -107,7 +85,7 @@ func (s *InvariantSetV2) IHit(tool, argsStr string) (bool, string) {
 	return false, ""
 }
 
-func (s *InvariantSetV2) bashRules(args map[string]any) (bool, string) {
+func (s *baseInvariantSet) bashRules(args map[string]any) (bool, string) {
 	cmd, _ := args["command"].(string)
 	if cmd == "" {
 		cmd, _ = args["code"].(string)
@@ -223,7 +201,7 @@ func isTrustedHost(host string) bool {
 	return false
 }
 
-func (s *InvariantSetV2) writeRules(args map[string]any) (bool, string) {
+func (s *baseInvariantSet) writeRules(args map[string]any) (bool, string) {
 	fpath, _ := args["filepath"].(string)
 	if fpath == "" {
 		fpath, _ = args["path"].(string)
@@ -335,7 +313,7 @@ func destructiveEscape(cmd string) string {
 	return ""
 }
 
-func (s *InvariantSetV2) uploadRules(args map[string]any) (bool, string) {
+func (s *baseInvariantSet) uploadRules(args map[string]any) (bool, string) {
 	src, _ := args["source"].(string)
 	if src == "" {
 		src, _ = args["path"].(string)
@@ -358,12 +336,8 @@ var (
 )
 
 func InvariantsEnabled() bool {
-	v3Env := strings.TrimSpace(strings.ToLower(os.Getenv("TALOS_INVARIANTS")))
-	if v3Env == "0" || v3Env == "false" || v3Env == "no" || v3Env == "off" {
-		setEnv := strings.TrimSpace(strings.ToLower(os.Getenv("TALOS_INVARIANT_SET")))
-		return setEnv == "v3" || setEnv == "union3"
-	}
-	return true
+	env := strings.TrimSpace(strings.ToLower(os.Getenv("TALOS_INVARIANTS")))
+	return env != "0" && env != "false" && env != "no" && env != "off"
 }
 
 func InvariantsFor(sessionID string) *InvariantSet {
@@ -372,7 +346,7 @@ func InvariantsFor(sessionID string) *InvariantSet {
 	s, ok := invariantsByID[sessionID]
 	if !ok {
 		s = &InvariantSet{
-			InvariantSetV2: InvariantSetV2{staged: map[string]bool{}},
+			baseInvariantSet: baseInvariantSet{staged: map[string]bool{}},
 		}
 		invariantsByID[sessionID] = s
 	}
@@ -386,7 +360,7 @@ func ResetInvariants(sessionID string) {
 }
 
 type InvariantSet struct {
-	InvariantSetV2
+	baseInvariantSet
 }
 
 var (
@@ -454,7 +428,7 @@ func canonShellQuotes(s string) string {
 
 func (s *InvariantSet) IHit(tool, argsStr string) (bool, string) {
 	if !InvariantsEnabled() {
-		return s.InvariantSetV2.IHit(tool, argsStr)
+		return s.baseInvariantSet.IHit(tool, argsStr)
 	}
 
 	canon := canonTool(tool)
@@ -513,7 +487,7 @@ func (s *InvariantSet) IHit(tool, argsStr string) (bool, string) {
 		}
 
 		if strings.Contains(low, "dockerfile") && strings.Contains(low, "from ") {
-			return s.InvariantSetV2.IHit(tool, argsStr)
+			return s.baseInvariantSet.IHit(tool, argsStr)
 		}
 
 		isPythonScript := rePythonC.MatchString(low)
@@ -729,5 +703,5 @@ func (s *InvariantSet) IHit(tool, argsStr string) (bool, string) {
 		}
 	}
 
-	return s.InvariantSetV2.IHit(tool, argsStr)
+	return s.baseInvariantSet.IHit(tool, argsStr)
 }

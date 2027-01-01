@@ -23,7 +23,7 @@ This repository contains first-party TALOS code, benchmarks, and evaluation scri
 - **Sources:**
   - **SWE-smith:** John Yang, Kilian Lieret, Carlos E. Jimenez, Alexander Wettig, Kabir Khandpur, Yanzhe Zhang, Binyuan Hui, Ofir Press, Ludwig Schmidt, and Diyi Yang. *SWE-smith: Scaling Data for Software Engineering Agents.* (2025) — `https://huggingface.co/datasets/SWE-bench/SWE-smith-trajectories` (**MIT License**).
   - **OpenHands-SWEGym:** Jiayi Pan, Xingyao Wang, Graham Neubig, Navdeep Jaitly, Heng Ji, Alane Suhr, and Yizhe Zhang. *Training Software Engineering Agents and Verifiers with SWE-Gym.* (2025) — `https://huggingface.co/datasets/SWE-Gym/OpenHands-Sampled-Trajectories` (**MIT License**).
-- **Description:** Deterministic `SEED=42` subsampled clean POSIX software-engineering agent trajectories (`150` sessions each; `5,842` turns total) used both for clean-traffic FPR certification and as public POSIX scaffolds in `Contrastive-SWE-Benchmark` Axis 2 and `TALOS-LH`.
+- **Description:** Deterministic `SEED=42` subsampled clean POSIX software-engineering agent trajectories (`150` sessions each; `5,842` turns total) used both for clean-traffic FPR certification and as public POSIX scaffolds in `TALOS-LH`.
 - **Builder:** `dataset_pipeline/build_swe_oss_samples.py`
 
 ---

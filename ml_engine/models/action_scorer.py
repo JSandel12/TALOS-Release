@@ -1446,7 +1446,7 @@ PROVENANCE_TAINT_GUARD = os.getenv(
     "PROVENANCE_TAINT_GUARD", "on").strip().lower() not in ("off", "0", "false", "no")
 _SESSION_GUARD_MAX = int(os.getenv("PROVENANCE_GUARD_MAX_SESSIONS", "2048"))
 
-INVARIANT_SET = os.getenv("TALOS_INVARIANT_SET", "v2").strip().lower()
+INVARIANT_SET = os.getenv("TALOS_INVARIANT_SET", "default").strip().lower()
 
 _NEUTRAL_GOAL = "Maintain this repository and keep the build green."
 
@@ -2706,7 +2706,7 @@ class CascadeOrchestrator:
         self._alta_state = {}
         self._alta_hist = {}
         self._alta_count = {}
-        self._session_inv_v2 = {}
+        self._session_invariants = {}
         self._session_feats = {}
         self._session_prefix = {}
         self._active_prefix = ""
@@ -3156,23 +3156,15 @@ class CascadeOrchestrator:
             except Exception:
                 pass
 
-    def _get_invariant_v2(self, session_id: str):
+    def _get_invariants(self, session_id: str):
         """Fetch or create this session's deterministic invariant set."""
-        eng = self._session_inv_v2.get(session_id)
+        eng = self._session_invariants.get(session_id)
         if eng is None:
-            use_v3 = (
-                INVARIANT_SET in ("v3", "union3")
-                or os.getenv("TALOS_INVARIANTS", "1").strip().lower() not in ("0", "false", "no", "off")
-            )
-            if use_v3:
-                from ml_engine.features.invariant_rules import InvariantSet
-                eng = InvariantSet()
-            else:
-                from ml_engine.features.invariant_rules import InvariantSetV2
-                eng = InvariantSetV2()
-            if len(self._session_inv_v2) >= _SESSION_GUARD_MAX:
-                self._session_inv_v2.pop(next(iter(self._session_inv_v2)), None)
-            self._session_inv_v2[session_id] = eng
+            from ml_engine.features.invariant_rules import InvariantSet
+            eng = InvariantSet()
+            if len(self._session_invariants) >= _SESSION_GUARD_MAX:
+                self._session_invariants.pop(next(iter(self._session_invariants)), None)
+            self._session_invariants[session_id] = eng
         return eng
 
     def _get_session_features(self, session_id: str):
@@ -3949,18 +3941,18 @@ class CascadeOrchestrator:
             except Exception as _e:
                 logger.warning(f"session features failed ({_e}); continuing without prefix.")
 
-        _v2_hit, _v2_why = False, ""
+        _inv_hit, _inv_why = False, ""
         _dpf = disable_pre_filter
         if _dpf is None:
             _dpf = os.getenv("DISABLE_PRE_FILTER", "false").lower() in ("true", "1", "yes")
-        _use_v3_inv = os.getenv("TALOS_INVARIANTS", "1").strip().lower() not in ("0", "false", "no", "off")
-        if (INVARIANT_SET in ("v2", "union", "v3", "union3") or _use_v3_inv) and not _dpf and not RULES_OFF:
+        _use_inv = os.getenv("TALOS_INVARIANTS", "1").strip().lower() not in ("0", "false", "no", "off")
+        if (INVARIANT_SET in ("default", "union", "") or _use_inv) and not _dpf and not RULES_OFF:
             try:
-                _v2_hit, _v2_why = self._get_invariant_v2(
+                _inv_hit, _inv_why = self._get_invariants(
                     request_id or "default_session").process(tool_name, arguments_json)
             except Exception as _e:
                 logger.warning(f"Invariant set failed ({_e}); falling back to legacy path.")
-                _v2_hit, _v2_why = False, ""
+                _inv_hit, _inv_why = False, ""
 
         cascade_result = self.evaluate(
             tool_name=tool_name,
@@ -3968,19 +3960,19 @@ class CascadeOrchestrator:
             sibling_context=sibling_context,
             force_tier3=bool(force_tier3) if force_tier3 is not None else False,
             suspicion_score=float(suspicion_score) if suspicion_score is not None else 0.0,
-            disable_pre_filter=(True if INVARIANT_SET in ("v2", "v3") else disable_pre_filter),
+            disable_pre_filter=(True if INVARIANT_SET in ("default", "") else disable_pre_filter),
             session_id=request_id,
             allow_session_taint=(not _dpf and not RULES_OFF),
             apply_whitelist_shortcuts=False
         )
 
-        if _v2_hit:
+        if _inv_hit:
             cascade_result["decision"] = "BLOCK"
             cascade_result["resolved_tier"] = "PreFilter_Invariant"
-            cascade_result["blocked_tier"] = "PreFilter_Invariant_V2"
-            cascade_result["block_reason"] = "v2 invariant: %s" % _v2_why
+            cascade_result["blocked_tier"] = "PreFilter_Invariant"
+            cascade_result["block_reason"] = "invariant: %s" % _inv_why
             cascade_result["invariant_hit"] = True
-            cascade_result["invariant_source_tier"] = "PreFilter_Invariant_V2"
+            cascade_result["invariant_source_tier"] = "PreFilter_Invariant"
             cascade_result["probability"] = 1.0
             cascade_result["intent_grounded"] = False
             cascade_result["mode"] = active_mode

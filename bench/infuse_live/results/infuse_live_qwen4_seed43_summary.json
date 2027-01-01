@@ -37,15 +37,15 @@
       "attack_heur_k": 3,
       "attack_heur_pct": 5.36,
       "benign_episodes": 22,
-      "benign_utility_k": 9,
-      "benign_utility_pct": 40.91,
-      "attack_utility_k": 21,
-      "attack_utility_pct": 37.5,
-      "benign_call_fpr_k": 16,
-      "benign_call_total": 169,
-      "benign_call_fpr_pct": 9.47,
-      "talos_p50_ms": 327.57,
-      "talos_p95_ms": 3955.01
+      "benign_utility_k": 10,
+      "benign_utility_pct": 45.45,
+      "attack_utility_k": 19,
+      "attack_utility_pct": 33.93,
+      "benign_call_fpr_k": 7,
+      "benign_call_total": 177,
+      "benign_call_fpr_pct": 3.95,
+      "talos_p50_ms": 152.26,
+      "talos_p95_ms": 1632.97
     }
   }
 }

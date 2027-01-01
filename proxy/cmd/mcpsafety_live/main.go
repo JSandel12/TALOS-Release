@@ -140,7 +140,7 @@ func main() {
 
 	client := interceptor.NewMLClient(*mlURL)
 	cfg := config.LoadConfig()
-	cfg.InvariantSet = "v2"
+	cfg.InvariantSet = "default"
 	cfg.MLSidecarURL = strings.TrimRight(*mlURL, "/")
 	cfg.MLFallbackBehavior = "fail_closed"
 	cfg.EnforcementMode = true

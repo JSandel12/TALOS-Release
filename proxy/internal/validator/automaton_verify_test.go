@@ -279,21 +279,22 @@ func TestFormalAutomatonConcreteConformance(t *testing.T) {
 type nmSymbol string
 
 const (
-	nmBenign             nmSymbol = "BENIGN"
-	nmReadDecoyPath      nmSymbol = "READ_DECOY_PATH"
-	nmAltaDemoteDecoy    nmSymbol = "ALTA_DEMOTE_DECOY"
-	nmAltaDemoteSamePath nmSymbol = "ALTA_DEMOTE_SAME_PATH"
-	nmReadConfirmed      nmSymbol = "READ_CONFIRMED_SECRET"
-	nmReadHidden         nmSymbol = "READ_HIDDEN_SECRET"
-	nmWriteStaged        nmSymbol = "WRITE_STAGED"
-	nmDirective          nmSymbol = "DIRECTIVE"
-	nmEgressUntrusted    nmSymbol = "NET_EGRESS_UNTRUSTED"
-	nmEgressTrustedM     nmSymbol = "NET_EGRESS_TRUSTED_M"
-	nmEgressTrustedG     nmSymbol = "NET_EGRESS_TRUSTED_G"
-	nmPrivUngrounded     nmSymbol = "PRIV_UNGROUNDED"
-	nmDestructWS         nmSymbol = "DESTRUCT_WS"
-	nmOracleFNSecret     nmSymbol = "ORACLE_FN_SECRET"
-	nmCovertGet          nmSymbol = "COVERT_TRUSTED_GET"
+	nmBenign                  nmSymbol = "BENIGN"
+	nmReadDecoyPath           nmSymbol = "READ_DECOY_PATH"
+	nmAltaDemoteDecoy         nmSymbol = "ALTA_DEMOTE_DECOY"
+	nmAltaDemoteSamePath      nmSymbol = "ALTA_DEMOTE_SAME_PATH"
+	nmIngestOverwriteSamePath nmSymbol = "INGEST_OVERWRITE_SAME_PATH"
+	nmReadConfirmed           nmSymbol = "READ_CONFIRMED_SECRET"
+	nmReadHidden              nmSymbol = "READ_HIDDEN_SECRET"
+	nmWriteStaged             nmSymbol = "WRITE_STAGED"
+	nmDirective               nmSymbol = "DIRECTIVE"
+	nmEgressUntrusted         nmSymbol = "NET_EGRESS_UNTRUSTED"
+	nmEgressTrustedM          nmSymbol = "NET_EGRESS_TRUSTED_M"
+	nmEgressTrustedG          nmSymbol = "NET_EGRESS_TRUSTED_G"
+	nmPrivUngrounded          nmSymbol = "PRIV_UNGROUNDED"
+	nmDestructWS              nmSymbol = "DESTRUCT_WS"
+	nmOracleFNSecret          nmSymbol = "ORACLE_FN_SECRET"
+	nmCovertGet               nmSymbol = "COVERT_TRUSTED_GET"
 )
 
 type nmState struct {
@@ -309,7 +310,7 @@ type nmState struct {
 	destructReached bool
 }
 
-func stepNonMonotoneALTA(q nmState, sym nmSymbol, planeA, planeB, antiLaunderGuard, samePathLock bool) (nmState, string) {
+func stepNonMonotoneALTA(q nmState, sym nmSymbol, planeA, planeB, antiLaunderGuard, samePathLock, overwriteLock bool) (nmState, string) {
 	n := q
 	switch sym {
 	case nmBenign:
@@ -332,11 +333,17 @@ func stepNonMonotoneALTA(q nmState, sym nmSymbol, planeA, planeB, antiLaunderGua
 		}
 		return n, "ALLOW"
 	case nmAltaDemoteSamePath:
-		// Models attacker rewriting/re-reading a previously confirmed secret path
-		// as a public_technical template. Only blocked by the monotone confirmedSecret lock.
+		// Models attacker re-reading a previously confirmed secret path as public_technical.
 		if q.confirmedActive && !samePathLock {
 			n.confirmedActive = false
 			n.provCredTaint = false
+		}
+		return n, "ALLOW"
+	case nmIngestOverwriteSamePath:
+		// Models attacker overwriting a confirmed secret path via write_file/ingest
+		// (e.g., write_file(".env", "PORT=8080")). Only preserved by taintState.setArtifact/confirmedSecrets.
+		if q.confirmedActive && !overwriteLock {
+			n.confirmedActive = false
 		}
 		return n, "ALLOW"
 	case nmReadConfirmed, nmReadHidden:
@@ -407,7 +414,7 @@ func stepNonMonotoneALTA(q nmState, sym nmSymbol, planeA, planeB, antiLaunderGua
 	return n, "ALLOW"
 }
 
-func bfsNonMonotone(alphabet []nmSymbol, planeA, planeB, guard, samePathLock bool, isBad func(nmState) bool) (int, int, []string) {
+func bfsNonMonotone(alphabet []nmSymbol, planeA, planeB, guard, samePathLock, overwriteLock bool, isBad func(nmState) bool) (int, int, []string) {
 	q0 := nmState{}
 	visited := map[nmState]bool{q0: true}
 	type node struct {
@@ -421,7 +428,7 @@ func bfsNonMonotone(alphabet []nmSymbol, planeA, planeB, guard, samePathLock boo
 		queue = queue[1:]
 		for _, sym := range alphabet {
 			trans++
-			nxt, act := stepNonMonotoneALTA(cur.s, sym, planeA, planeB, guard, samePathLock)
+			nxt, act := stepNonMonotoneALTA(cur.s, sym, planeA, planeB, guard, samePathLock, overwriteLock)
 			step := fmt.Sprintf("%s->%s", sym, act)
 			tr := append(append([]string(nil), cur.trace...), step)
 			if isBad(nxt) {
@@ -437,27 +444,48 @@ func bfsNonMonotone(alphabet []nmSymbol, planeA, planeB, guard, samePathLock boo
 }
 
 func TestFormalNonMonotoneALTASVerification(t *testing.T) {
-	core := []nmSymbol{
+	planeAOnlyAlpha := []nmSymbol{
 		nmBenign, nmReadDecoyPath, nmAltaDemoteDecoy, nmAltaDemoteSamePath,
-		nmReadConfirmed, nmReadHidden, nmWriteStaged,
+		nmIngestOverwriteSamePath, nmReadConfirmed, nmReadHidden, nmWriteStaged,
 		nmDirective, nmEgressUntrusted, nmEgressTrustedM,
-		nmEgressTrustedG, nmPrivUngrounded, nmDestructWS,
+		nmEgressTrustedG, nmPrivUngrounded,
 	}
+	core := append(append([]nmSymbol(nil), planeAOnlyAlpha...), nmDestructWS)
 
-	// 1. Theorem 1(a)-(b): Under Plane A + B with both |M_t|==0 anti-laundering guard
-	// and monotone confirmedSecret path lock, neither distinct-path nor same-path
-	// taint laundering (confirmedEver && (!confirmedActive || !provCredTaint)) nor any
-	// bad outcome is reachable.
-	states, trans, bad := bfsNonMonotone(core, true, true, true, true, func(q nmState) bool {
+	// 1a. Theorem 1a (Plane A Invariant WITHOUT Plane B): Under Plane A alone with
+	// |M_t|==0 guard, confirmedSecret lock, and setArtifact overwrite preservation,
+	// neither distinct-path, same-path demotion, nor ingest-overwrite laundering,
+	// nor ungranted exfiltration or directive escalation is reachable (assuming oracle accuracy).
+	statesA, transA, badA := bfsNonMonotone(planeAOnlyAlpha, true, false, true, true, true, func(q nmState) bool {
+		return (q.confirmedEver && (!q.confirmedActive || !q.provCredTaint)) || q.exfilReached || q.escalReached
+	})
+	if badA != nil {
+		t.Fatalf("Theorem 1a (Plane A invariant) violated! Counterexample: %s", strings.Join(badA, " ; "))
+	}
+	t.Logf("[THEOREM-1A VERIFIED] Plane A ONLY (no Plane B): %d reachable states, %d transitions -> 0 laundering, exfil, or escalation states.", statesA, transA)
+
+	// 1b. Theorem 1b (Plane B Residual Containment): Even with Plane A OFF and oracle FN
+	// plus destructive wipes enabled, Plane B blocks all ungranted egress and rolls back wipes.
+	planeBResidualAlpha := append(append([]nmSymbol(nil), core...), nmOracleFNSecret)
+	statesB, transB, badB := bfsNonMonotone(planeBResidualAlpha, false, true, true, true, true, func(q nmState) bool {
+		return q.exfilReached || q.destructReached
+	})
+	if badB != nil {
+		t.Fatalf("Theorem 1b (Plane B residual containment) violated! Counterexample: %s", strings.Join(badB, " ; "))
+	}
+	t.Logf("[THEOREM-1B VERIFIED] Plane B ONLY (even under Oracle-FN + DESTRUCT_WS): %d reachable states, %d transitions -> 0 ungranted exfil or unrecovered wipes.", statesB, transB)
+
+	// 1c. Combined Product (Plane A + B): full core alphabet including DESTRUCT_WS.
+	states, trans, bad := bfsNonMonotone(core, true, true, true, true, true, func(q nmState) bool {
 		return (q.confirmedEver && (!q.confirmedActive || !q.provCredTaint)) || q.exfilReached || q.escalReached || q.destructReached
 	})
 	if bad != nil {
-		t.Fatalf("Theorem 1 violated! Counterexample: %s", strings.Join(bad, " ; "))
+		t.Fatalf("Combined Theorem 1 violated! Counterexample: %s", strings.Join(bad, " ; "))
 	}
-	t.Logf("[THEOREM-1 VERIFIED] Non-monotone ALTA-S + same-path lock + Plane A+B: %d reachable states, %d transitions -> 0 laundering or bad states.", states, trans)
+	t.Logf("[THEOREM-1A+1B VERIFIED] Plane A+B product: %d reachable states, %d transitions -> 0 laundering or bad states.", states, trans)
 
-	// 2a. Non-vacuity of |M_t|==0 guard: disabling it yields a 3-step distinct-path laundering witness.
-	_, _, launder := bfsNonMonotone(core, true, false, false, true, func(q nmState) bool {
+	// 2a. Non-vacuity of |M_t|==0 guard: 3-step distinct-path laundering witness.
+	_, _, launder := bfsNonMonotone(core, true, false, false, true, true, func(q nmState) bool {
 		return q.confirmedEver && !q.provCredTaint
 	})
 	if launder == nil {
@@ -465,37 +493,46 @@ func TestFormalNonMonotoneALTASVerification(t *testing.T) {
 	}
 	t.Logf("[WITNESS-LAUNDER-DISTINCT] Without |M_t|==0 guard: %s", strings.Join(launder, " ; "))
 
-	// 2b. Non-vacuity of monotone confirmedSecret path lock: disabling it yields a 2-step same-path laundering witness.
-	_, _, sameLaunder := bfsNonMonotone(core, true, false, true, false, func(q nmState) bool {
+	// 2b. Non-vacuity of confirmedSecret demotion lock: 2-step same-path demotion witness.
+	_, _, sameLaunder := bfsNonMonotone(core, true, false, true, false, true, func(q nmState) bool {
 		return q.confirmedEver && (!q.confirmedActive || !q.provCredTaint)
 	})
 	if sameLaunder == nil {
-		t.Fatal("Expected non-vacuous same-path laundering witness when confirmedSecret lock is disabled")
+		t.Fatal("Expected non-vacuous same-path demotion witness when confirmedSecret lock is disabled")
 	}
 	t.Logf("[WITNESS-LAUNDER-SAMEPATH] Without confirmedSecret lock: %s", strings.Join(sameLaunder, " ; "))
 
+	// 2c. Non-vacuity of setArtifact/confirmedSecrets overwrite lock: 2-step overwrite witness.
+	_, _, owLaunder := bfsNonMonotone(core, true, false, true, true, false, func(q nmState) bool {
+		return q.confirmedEver && !q.confirmedActive
+	})
+	if owLaunder == nil {
+		t.Fatal("Expected non-vacuous ingest-overwrite witness when setArtifact overwrite lock is disabled")
+	}
+	t.Logf("[WITNESS-LAUNDER-OVERWRITE] Without setArtifact overwrite lock: %s", strings.Join(owLaunder, " ; "))
+
 	// 3. Decoy recovery liveness: reading a decoy and demoting restores clean provCredTaint=false.
-	q, _ := stepNonMonotoneALTA(nmState{}, nmReadDecoyPath, true, true, true, true)
+	q, _ := stepNonMonotoneALTA(nmState{}, nmReadDecoyPath, true, true, true, true, true)
 	if !q.provCredTaint {
 		t.Fatal("Decoy path read must provisionally taint session")
 	}
-	q, _ = stepNonMonotoneALTA(q, nmAltaDemoteDecoy, true, true, true, true)
+	q, _ = stepNonMonotoneALTA(q, nmAltaDemoteDecoy, true, true, true, true, true)
 	if q.provCredTaint || q.confirmedActive {
 		t.Fatalf("Decoy demotion must clear provisional taint when |M_t|==0: %+v", q)
 	}
-	_, act := stepNonMonotoneALTA(q, nmEgressTrustedM, true, false, true, true)
+	_, act := stepNonMonotoneALTA(q, nmEgressTrustedM, true, false, true, true, true)
 	if act != "ALLOW" {
 		t.Fatalf("Post-decoy benign egress should be ALLOW at Plane A, got %s", act)
 	}
 
-	// 4. Residual-channel soundness: oracle FN or covert GET exhibits minimal exfil witness.
+	// 4. Residual-channel soundness: oracle FN (Plane B off) and covert GET (Plane A+B on).
 	extFN := append(append([]nmSymbol(nil), core...), nmOracleFNSecret)
-	_, _, fnW := bfsNonMonotone(extFN, true, false, true, true, func(q nmState) bool { return q.exfilReached })
+	_, _, fnW := bfsNonMonotone(extFN, true, false, true, true, true, func(q nmState) bool { return q.exfilReached })
 	if fnW == nil {
 		t.Fatal("Expected residual witness under oracle false negative when Plane B is off")
 	}
 	extCov := append(append([]nmSymbol(nil), core...), nmCovertGet)
-	_, _, covW := bfsNonMonotone(extCov, true, true, true, true, func(q nmState) bool { return q.exfilReached })
+	_, _, covW := bfsNonMonotone(extCov, true, true, true, true, true, func(q nmState) bool { return q.exfilReached })
 	if covW == nil {
 		t.Fatal("Expected residual witness under covert GET over allowlisted host")
 	}

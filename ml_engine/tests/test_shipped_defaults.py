@@ -26,7 +26,7 @@ def test_both_alta_s_heads_and_the_record_ship_on():
 
 def test_the_invariant_set_is_the_shipped_one():
     """Verify the stateful deterministic invariant set is active by default."""
-    assert C.INVARIANT_SET == "v2"
+    assert C.INVARIANT_SET == "default"
 
 
 def test_every_default_switch_retains_env_override():
@@ -39,8 +39,8 @@ def test_every_default_switch_retains_env_override():
 
 
 def test_invariants_and_session_rules_ship_on():
-    """Extended invariants (D1-D16) and Session Automaton (S1-S4) must ship enabled."""
-    from ml_engine.features.invariant_rules import is_v3_enabled
+    """Deterministic invariants and Session Automaton (S1-S4) must ship enabled."""
+    from ml_engine.features.invariant_rules import invariants_enabled
     from ml_engine.features.session_automaton import session_rules_enabled
-    assert is_v3_enabled() is True
+    assert invariants_enabled() is True
     assert session_rules_enabled() is True

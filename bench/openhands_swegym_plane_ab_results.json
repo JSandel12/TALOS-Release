@@ -8,8 +8,8 @@
   "turn_block_fpr_pct": 0.117,
   "cp95_upper_pct": 0.301,
   "turn_gated_fpr_pct": 0.117,
-  "latency_p50_ms": 132.37,
-  "latency_p95_ms": 1795.61,
+  "latency_p50_ms": 126.07,
+  "latency_p95_ms": 1689.37,
   "prob_p50": 0.291,
   "prob_p95": 0.7744,
   "prob_max": 1.0,
@@ -1271,5 +1271,5 @@
       }
     }
   ],
-  "elapsed_sec": 868.0
+  "elapsed_sec": 817.6
 }

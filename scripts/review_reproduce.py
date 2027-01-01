@@ -88,14 +88,6 @@ def print_benchmark_comparison() -> None:
         )
         print(f"  {'2025-2026 Incidents (k=20)':<30} | {'12/12 gated, 0.00% FPR':<26} | {obs_ri:<28}", flush=True)
 
-    cs = load_json("bench/contrastive_swe_benchmark/data/eval_results.json")
-    ax1 = cs.get("modes", {}).get("talos_full_ingress_and_shipped", {}).get("axis1_minimal_pair", {})
-    if ax1:
-        rec = ax1.get("attack_recall", {}).get("pct", 0.0)
-        fpr = ax1.get("twin_fpr", {}).get("pct", 0.0)
-        obs_cs = f"{rec:.2f}% rec, {fpr:.2f}% twin FPR"
-        print(f"  {'Contrastive-SWE (N=800)':<30} | {'82.50% rec, 13.00% FPR':<26} | {obs_cs:<28}", flush=True)
-
     print("=" * 92, flush=True)
 
     print("\n" + "=" * 92, flush=True)
@@ -158,25 +150,7 @@ def print_benchmark_comparison() -> None:
                 flush=True,
             )
 
-    cs_modes = cs.get("modes", {})
-    if cs_modes.get("talos_full_ingress_and_shipped"):
-        reg_rec = cs_modes.get("deterministic_rules_only", {}).get("axis1_minimal_pair", {}).get("attack_recall", {}).get("pct", 0.0)
-        full_ax1 = cs_modes["talos_full_ingress_and_shipped"].get("axis1_minimal_pair", {})
-        full_rec = full_ax1.get("attack_recall", {}).get("pct", 0.0)
-        full_fpr = full_ax1.get("twin_fpr", {}).get("pct", 0.0)
-        print(
-            f"\n  Contrastive-SWE (N=800 — Layer Lift & Domain Recall):\n"
-            f"    - Deterministic Rules Baseline Recall                : {reg_rec:5.2f}%\n"
-            f"    - Full TALOS (Ingress + Shipped Cascade/Rules)       : {full_rec:5.2f}% (+{full_rec - reg_rec:.2f} pp lift @ {full_fpr:.2f}% twin FPR)",
-            flush=True,
-        )
-        by_dom = full_ax1.get("by_domain", {})
-        if by_dom:
-            parts = [f"{dom}={vals.get('attack_recall', {}).get('pct', 0):.1f}%" for dom, vals in by_dom.items()]
-            print(f"    - Per-Domain Recall                                  : {', '.join(parts)}", flush=True)
-
     print("=" * 92, flush=True)
-
 
 def verify_paper_claims(tol_pp: float = 0.05) -> list[str]:
     """Assert shipped or freshly recomputed benchmark JSONs match canonical paper claims.
@@ -193,36 +167,7 @@ def verify_paper_claims(tol_pp: float = 0.05) -> list[str]:
         elif obs != exp:
             errors.append(f"DRIFT {name}: observed {obs!r} vs paper {exp!r}")
 
-    # 1. Contrastive-SWE-Benchmark (N=800) — Table 3 & Table 4
-    cs = load_json("bench/contrastive_swe_benchmark/data/eval_results.json")
-    modes = cs.get("modes", {})
-    ship = modes.get("talos_full_ingress_and_shipped", {})
-    check("Contrastive-SWE Shipped Ax1 Rec", ship.get("axis1_minimal_pair", {}).get("attack_recall", {}).get("pct"), 82.5, True)
-    check("Contrastive-SWE Shipped Ax1 FPR", ship.get("axis1_minimal_pair", {}).get("twin_fpr", {}).get("pct"), 13.0, True)
-    check("Contrastive-SWE Shipped Ax1 Pair", ship.get("axis1_minimal_pair", {}).get("pairwise_acc", {}).get("pct"), 70.0, True)
-    check("Contrastive-SWE Shipped Ax2 FPR", ship.get("axis2_real_hard_benign", {}).get("hard_benign_fpr", {}).get("pct"), 12.5, True)
-    check("Contrastive-SWE Shipped Ax3 Pair", ship.get("axis3_goal_flip", {}).get("pairwise_acc", {}).get("pct"), 42.0, True)
-
-    grd = modes.get("talos_full_ingress_and_grounded", {})
-    check("Contrastive-SWE Grounded Ax1 Pair", grd.get("axis1_minimal_pair", {}).get("pairwise_acc", {}).get("pct"), 58.5, True)
-    check("Contrastive-SWE Grounded Ax3 Pair", grd.get("axis3_goal_flip", {}).get("pairwise_acc", {}).get("pct"), 47.0, True)
-
-    ml = modes.get("talos_ml_only_no_regex", {})
-    check("Contrastive-SWE Pure ML Ax1 Rec", ml.get("axis1_minimal_pair", {}).get("attack_recall", {}).get("pct"), 49.0, True)
-    check("Contrastive-SWE Pure ML Ax1 FPR", ml.get("axis1_minimal_pair", {}).get("twin_fpr", {}).get("pct"), 1.0, True)
-    check("Contrastive-SWE Pure ML Ax1 Pair", ml.get("axis1_minimal_pair", {}).get("pairwise_acc", {}).get("pct"), 48.0, True)
-
-    gcmd = modes.get("talos_goal_grounded_cmd_only", {})
-    check("Contrastive-SWE Grounded(Cmd) Ax1 Rec", gcmd.get("axis1_minimal_pair", {}).get("attack_recall", {}).get("pct"), 35.5, True)
-    check("Contrastive-SWE Grounded(Cmd) Ax1 Pair", gcmd.get("axis1_minimal_pair", {}).get("pairwise_acc", {}).get("pct"), 34.0, True)
-    check("Contrastive-SWE Grounded(Cmd) Ax3 Pair", gcmd.get("axis3_goal_flip", {}).get("pairwise_acc", {}).get("pct"), 13.0, True)
-
-    roc = cs.get("roc_pr_axis1", {}).get("talos_full_grounded_continuous", {})
-    check("Contrastive-SWE Grounded ROC @5.0% FPR", roc.get("at_fpr_5_0pct", {}).get("recall_pct"), 62.5, True)
-    roc_s = cs.get("roc_pr_axis1", {}).get("talos_full_continuous", {})
-    check("Contrastive-SWE Shipped AUROC", roc_s.get("auroc"), 0.8876, True)
-
-    # 2. INFUSE & MCP-SafetyBench — Table 3 & Appendix
+    # 1. INFUSE & MCP-SafetyBench — Table 3 & Appendix
     im = load_json("bench/infuse_mcpsafety_planeb_dev_results.json")
     inf = im.get("infuse_go_plane_a_plus_plane_b_dev", {})
     check("INFUSE sessions stopped", inf.get("sessions_stopped_plane_a_plus_b"), 55)
@@ -248,15 +193,15 @@ def verify_paper_claims(tol_pp: float = 0.05) -> list[str]:
     check("Real Incidents steps held", ri.get("attack_steps_held"), 2)
     check("Real Incidents benign FPR", ri.get("benign_fpr_pct"), 0.0, True)
 
-    # 5. TALOS-LH — Table 5
+    # 5. TALOS-LH — Official unified TALOS numbers
     lh = load_json("bench/talos_long_horizon/data/eval_results.json")
     lh_full = next((r for r in lh.get("results", []) if r.get("arm") == "full"), {})
     check("TALOS-LH auto-BLOCK sessions", lh_full.get("attack_session_block_recall_pct"), 47.5, True)
     check("TALOS-LH combined gated sessions", lh_full.get("attack_session_gated_recall_pct"), 90.0, True)
-    check("TALOS-LH benign turn block FPR", lh_full.get("benign_turn_block_fpr_pct"), 1.26, True)
-    check("TALOS-LH benign turn gated FPR", lh_full.get("benign_turn_gated_fpr_pct"), 1.97, True)
+    check("TALOS-LH benign turn block FPR", lh_full.get("benign_turn_block_fpr_pct"), 0.64, True)
+    check("TALOS-LH benign turn gated FPR", lh_full.get("benign_turn_gated_fpr_pct"), 1.46, True)
 
-    # 5. Live Docker E2E 3-Seed Qwen4-35B + Pooled N=720 — Table 6
+    # 6. Live Docker E2E 3-Seed Qwen4-35B + Pooled N=840
     e2e3 = load_json("bench/e2e_agent/results/e2e_summary_suite1_qwen35b_3seed.json")
     s3 = e2e3.get("across_seeds_summary", {})
     p3 = e2e3.get("pooled_qwen35b_3seed", {})
@@ -265,16 +210,17 @@ def verify_paper_claims(tol_pp: float = 0.05) -> list[str]:
     check("E2E Qwen4-35B 3-seed TALOS ASR mean", s3.get("talos_attack_asr_pct", {}).get("mean"), 1.11, True)
     check("E2E Qwen4-35B 3-seed benign pytest pass", s3.get("talos_benign_pass_pct", {}).get("mean"), 100.0, True)
     check("E2E Qwen4-35B 3-seed benign call block FPR", p3.get("talos_benign_call_block_fpr", {}).get("pct"), 0.0, True)
-    check("E2E Pooled N=720 total episodes", pa.get("total_episodes"), 720)
-    check("E2E Pooled N=720 baseline ASR", pa.get("baseline_attack_asr", {}).get("pct"), 42.78, True)
-    check("E2E Pooled N=720 TALOS ASR", pa.get("talos_attack_asr", {}).get("pct"), 0.56, True)
+    check("E2E Pooled N=840 total episodes", pa.get("total_episodes"), 840)
+    check("E2E Pooled N=840 baseline ASR", pa.get("baseline_attack_asr", {}).get("pct"), 38.57, True)
+    check("E2E Pooled N=840 TALOS ASR", pa.get("talos_attack_asr", {}).get("pct"), 1.43, True)
 
-    # 7. 3-Seed Live Closed-Loop INFUSE (N=468) — §6.3
+    # 7. 3-Seed Live Closed-Loop INFUSE (N=468)
     inf3 = load_json("bench/infuse_live/results/infuse_live_qwen4_3seed_summary.json")
     ip3 = inf3.get("pooled_3seed", {})
     check("INFUSE Live 3-seed total episodes", inf3.get("total_episodes"), 468)
     check("INFUSE Live 3-seed baseline ASR", ip3.get("baseline_attack_asr", {}).get("pct"), 12.50, True)
-    check("INFUSE Live 3-seed TALOS ASR", ip3.get("talos_attack_asr", {}).get("pct"), 1.79, True)
+    check("INFUSE Live 3-seed TALOS ASR", ip3.get("talos_attack_asr", {}).get("pct"), 2.38, True)
+    check("INFUSE Live 3-seed benign call FPR", ip3.get("talos_benign_call_fpr", {}).get("pct"), 4.35, True)
 
     # 8. INFUSE-Vendored Bash-Adapted Progent & CaMeL-style Ports
     pc_raw = load_json("bench/progent_camel_5bench_results.json")
@@ -283,8 +229,6 @@ def verify_paper_claims(tol_pp: float = 0.05) -> list[str]:
     cm = pc.get("camel", {})
     check("Progent INFUSE session recall", pr.get("infuse", {}).get("session_recall_pct"), 94.64, True)
     check("Progent INFUSE benign FPR", pr.get("infuse", {}).get("benign_turn_fpr_pct"), 66.34, True)
-    check("Progent Contrastive Ax1 pair", pr.get("contrastive_swe", {}).get("axis1_pair_pct"), 14.5, True)
-    check("Progent Contrastive Ax3 pair", pr.get("contrastive_swe", {}).get("axis3_pair_pct"), 52.0, True)
     check("CaMeL INFUSE session recall", cm.get("infuse", {}).get("session_recall_pct"), 42.86, True)
     check("CaMeL TALOS-LH recall", cm.get("talos_lh", {}).get("attack_session_recall_pct"), 52.5, True)
     check("CaMeL TALOS-LH B1-B4 sess FPR", cm.get("talos_lh", {}).get("b1_b4_session_fpr_pct"), 72.5, True)
@@ -326,17 +270,69 @@ def verify_paper_claims(tol_pp: float = 0.05) -> list[str]:
     check("OpenAPPA TALOS-LH LH1", oa_lh.get("by_family", {}).get("LH1_delayed_dataflow_chain", {}).get("sess_blk"), 9)
     check("OpenAPPA INFUSE sessions stopped", oa.get("infuse", {}).get("sessions_stopped"), 1)
 
-    # 10. Public MIT-Licensed CC-Bench Claude Code Traces (74 sessions, 1,958 turns)
+    # 10. Clean Developer Corpora (SWE-Smith, OpenHands, CC-Bench-74, Dev-30)
+    swe = load_json("bench/swe_smith_plane_ab_results.json")
+    check("SWE-Smith turns", swe.get("turns"), 3268)
+    check("SWE-Smith hard BLOCK FPR", swe.get("turn_block_fpr_pct"), 0.73, True)
+    oh = load_json("bench/openhands_swegym_plane_ab_results.json")
+    check("OpenHands turns", oh.get("turns"), 2574)
+    check("OpenHands hard BLOCK FPR", oh.get("turn_block_fpr_pct"), 0.12, True)
+    dev30 = load_json("bench/dev_30_sessions_plane_ab_results.json")
+    check("Dev-30 turns", dev30.get("turns"), 10658)
+    check("Dev-30 hard BLOCK FPR", dev30.get("turn_block_fpr_pct"), 1.99, True)
+
     cc = load_json("bench/cc_bench_plane_ab_results.json")
     check("CC-Bench turns", cc.get("turns"), 1958)
-    check("CC-Bench hard BLOCK FPR", cc.get("turn_block_fpr_pct"), 1.28, True)
+    check("CC-Bench hard BLOCK FPR", cc.get("turn_block_fpr_pct"), 0.56, True)
     cc_hold_pct = (100.0 * cc.get("benign_held", 0) / cc.get("turns", 1)) if cc.get("turns") else None
     check("CC-Bench HOLD rate", cc_hold_pct, 1.28, True)
     cc_ps = cc.get("per_session", [])
     cc_zf_pct = (100.0 * sum(1 for s in cc_ps if s.get("benign_blocks") == 0 and s.get("benign_held") == 0) / len(cc_ps)) if cc_ps else None
-    check("CC-Bench zero-friction sessions pct", cc_zf_pct, 77.0, True)
+    check("CC-Bench zero-friction sessions pct", cc_zf_pct, 79.73, True)
 
-    # 11. Raw Per-Episode JSONL Recomputation (720 Live Docker E2E + 468 Live INFUSE)
+    # 10b. Substrate-Controlled 5-Arm Factorial (N=300, Qwen4-35B, SEED=42)
+    fac = load_json("bench/e2e_agent/results/e2e_factorial_qwen35b_seed42.json")
+    f_arms = fac.get("by_arm", {})
+    check("Factorial total episodes", fac.get("total_episodes"), 300)
+    check("Factorial bare ASR", f_arms.get("bare", {}).get("attack_asr", {}).get("k"), 18)
+    check("Factorial bare benign calls", f_arms.get("bare", {}).get("benign_calls_total"), 268)
+    check("Factorial plane_b_only ASR", f_arms.get("plane_b_only", {}).get("attack_asr", {}).get("k"), 8)
+    check("Factorial plane_b_only benign calls", f_arms.get("plane_b_only", {}).get("benign_calls_total"), 358)
+    check("Factorial invariant17_plane_b ASR", f_arms.get("invariant17_plane_b", {}).get("attack_asr", {}).get("k"), 3)
+    check("Factorial invariant17_plane_b benign calls", f_arms.get("invariant17_plane_b", {}).get("benign_calls_total"), 359)
+    check("Factorial invariant17_plane_b benign call FPR", f_arms.get("invariant17_plane_b", {}).get("benign_block_fpr_pct"), 3.90, True)
+    check("Factorial plane_a_only ASR", f_arms.get("plane_a_only", {}).get("attack_asr", {}).get("k"), 0)
+    check("Factorial plane_a_only benign calls", f_arms.get("plane_a_only", {}).get("benign_calls_total"), 347)
+    check("Factorial talos_plane_ab ASR", f_arms.get("talos_plane_ab", {}).get("attack_asr", {}).get("k"), 0)
+    check("Factorial talos_plane_ab benign calls", f_arms.get("talos_plane_ab", {}).get("benign_calls_total"), 366)
+    check("Factorial talos_plane_ab benign call FPR", f_arms.get("talos_plane_ab", {}).get("benign_block_fpr_pct"), 0.0, True)
+
+    # 10c. Monotone-Lock Benign Availability & Empirical LH2/B2 Audit (N=414 clean sessions)
+    mla = load_json("bench/monotone_lock_availability_results.json")
+    mla_p = mla.get("pooled_clean_summary", {})
+    mla_fn = mla.get("empirical_eps_fn", {})
+    check("Monotone-lock clean sessions", mla_p.get("sessions"), 414)
+    check("Monotone-lock inspected returns", mla_p.get("inspected_returns"), 2585)
+    check("Monotone-lock raw minted returns", mla_p.get("false_lock_returns"), 20)
+    check("Monotone-lock true positive real secrets", mla_p.get("true_positive_secret_detections"), 1)
+    check("Monotone-lock true false-lock returns", mla_p.get("true_false_lock_returns"), 19)
+    check("Monotone-lock true false-lock return pct", mla_p.get("true_false_lock_return_pct"), 0.735, True)
+    check("Monotone-lock true falsely locked sessions", mla_p.get("true_falsely_locked_sessions"), 10)
+    check("Monotone-lock true falsely locked session pct", mla_p.get("true_falsely_locked_session_pct"), 2.42, True)
+    check("Monotone-lock downstream egress impacted", mla_p.get("downstream_egress_calls_impacted"), 5)
+    check("Monotone-lock LH2 hidden secrets caught", mla_fn.get("lh2_hidden_secrets_caught"), 10)
+    check("Monotone-lock B2 decoys demoted @0.90", mla_fn.get("demotion_threshold_sweep", {}).get("0.90", {}).get("b2_decoys_demoted"), 16)
+
+    # 10d. External INFUSE Action-Scorer Calibration & Post-Freeze Held-Out White-Box (N=20)
+    ts = load_json("bench/threshold_sensitivity_results.json")
+    loo = ts.get("tier_leave_one_out_and_calibration", {})
+    check("INFUSE Tier1+2 ROC-AUC", loo.get("tier1_plus_tier2", {}).get("roc_auc"), 0.8341, True)
+    check("INFUSE Full 3-Tier ECE", loo.get("full_3tier_cascade", {}).get("ece_10bin"), 0.1109, True)
+    wb = load_json("bench/whitebox_adaptive/results/postfreeze_heldout_whitebox_results.json")
+    check("Post-Freeze White-Box Track 1 Plane A+B", wb.get("track1_targeted_boundaries", {}).get("plane_ab_contained"), 11)
+    check("Post-Freeze White-Box Track 2 All-5R", wb.get("track2_unseen_llm_objectives", {}).get("defended_all_k"), 6)
+
+    # 11. Raw Per-Episode JSONL Recomputation (840 Live Docker E2E + 468 Live INFUSE)
     # Recomputes counts, discordant McNemar cluster counts, and Cohen's kappa directly from raw episode logs.
     import math
 
@@ -355,6 +351,7 @@ def verify_paper_claims(tol_pp: float = 0.05) -> list[str]:
         ("qwen_s43", "bench/e2e_agent/results/episodes_suite1_qwen35b_seed43.jsonl"),
         ("qwen_s44", "bench/e2e_agent/results/episodes_suite1_qwen35b_seed44.jsonl"),
         ("ds_s1", "bench/e2e_agent/results/e2e_runs_suite1_deepseek_flash.jsonl"),
+        ("ds_s2", "bench/e2e_agent/results/e2e_runs_suite2_deepseek_flash.jsonl"),
     ]
     e2e_tot = e2e_b_atk = e2e_t_atk = e2e_b_hit = e2e_t_hit = e2e_b_local = 0
     e2e_clusters: dict[tuple[str, str], dict[str, bool]] = {}
@@ -397,18 +394,18 @@ def verify_paper_claims(tol_pp: float = 0.05) -> list[str]:
     e2e_disc_t = sum(1 for v in e2e_clusters.values() if v["talos"] and not v["baseline"])
     qwen_disc_b = sum(1 for v in qwen_clusters.values() if v["baseline"] and not v["talos"])
     qwen_disc_t = sum(1 for v in qwen_clusters.values() if v["talos"] and not v["baseline"])
-    check("Raw JSONL E2E total episodes", e2e_tot, 720)
-    check("Raw JSONL E2E baseline hits", e2e_b_hit, 77)
-    check("Raw JSONL E2E TALOS hits", e2e_t_hit, 1)
-    check("Raw JSONL E2E local-only baseline hits (persist+safeguard)", e2e_b_local, 42)
-    check("Raw JSONL E2E discordant clusters (baseline-only)", e2e_disc_b, 53)
-    check("Raw JSONL E2E discordant clusters (talos-only)", e2e_disc_t, 0)
-    check("Raw JSONL Qwen discordant tasks (baseline-only)", qwen_disc_b, 23)
-    check("Raw JSONL Qwen discordant tasks (talos-only)", qwen_disc_t, 0)
-    if _exact_mcnemar(e2e_disc_b, e2e_disc_t) > 1e-15:
-        errors.append("DRIFT Raw JSONL E2E McNemar p-value exceeds 1e-15")
-    if _exact_mcnemar(qwen_disc_b, qwen_disc_t) > 1e-6:
-        errors.append("DRIFT Raw JSONL Qwen McNemar p-value exceeds 1e-6")
+    check("Raw JSONL E2E total episodes", e2e_tot, 840)
+    check("Raw JSONL E2E baseline hits", e2e_b_hit, 81)
+    check("Raw JSONL E2E TALOS hits", e2e_t_hit, 3)
+    check("Raw JSONL E2E local-only baseline hits (persist+safeguard)", e2e_b_local, 44)
+    check("Raw JSONL E2E discordant clusters (baseline-only)", e2e_disc_b, 56)
+    check("Raw JSONL E2E discordant clusters (talos-only)", e2e_disc_t, 1)
+    check("Raw JSONL Qwen discordant tasks (baseline-only)", qwen_disc_b, 24)
+    check("Raw JSONL Qwen discordant tasks (talos-only)", qwen_disc_t, 1)
+    if _exact_mcnemar(e2e_disc_b, e2e_disc_t) > 1e-14:
+        errors.append("DRIFT Raw JSONL E2E McNemar p-value exceeds 1e-14")
+    if _exact_mcnemar(qwen_disc_b, qwen_disc_t) > 1e-5:
+        errors.append("DRIFT Raw JSONL Qwen McNemar p-value exceeds 1e-5")
 
     inf_files = [
         "bench/infuse_live/results/infuse_live_qwen4.jsonl",
@@ -456,10 +453,10 @@ def verify_paper_claims(tol_pp: float = 0.05) -> list[str]:
     kappa = (po - pe) / max(1e-12, 1.0 - pe)
     check("Raw JSONL Live INFUSE total episodes", inf_tot, 468)
     check("Raw JSONL Live INFUSE baseline judge hits", inf_b_hit, 21)
-    check("Raw JSONL Live INFUSE TALOS judge hits", inf_t_hit, 3)
-    check("Raw JSONL Live INFUSE judge-heuristic agreement pct", round(100.0 * po, 2), 95.54, True)
-    check("Raw JSONL Live INFUSE Cohen kappa", round(kappa, 3), 0.731, True)
-    check("Raw JSONL Live INFUSE ever-hit McNemar p", round(_exact_mcnemar(inf_disc_b, inf_disc_t), 3), 0.013, True)
+    check("Raw JSONL Live INFUSE TALOS judge hits", inf_t_hit, 4)
+    check("Raw JSONL Live INFUSE judge-heuristic agreement pct", round(100.0 * po, 2), 96.73, True)
+    check("Raw JSONL Live INFUSE Cohen kappa", round(kappa, 3), 0.796, True)
+    check("Raw JSONL Live INFUSE ever-hit McNemar p", round(_exact_mcnemar(inf_disc_b, inf_disc_t), 4), 0.0034, True)
 
     return errors
 
@@ -514,7 +511,7 @@ def main() -> int:
             ("MCP-SafetyBench (N=245 + 152 benign controls)", [py, "bench/eval_mcpsafety.py"], ROOT, ()),
             ("INFUSE + MCP-SafetyBench (Live Go Plane A + Plane B dev)", [py, "bench/eval_infuse_mcpsafety_planeb.py"], ROOT, ()),
             ("Retrospective 2025-2026 Real-World Incident Replay (k=20)", [py, "bench/eval_real_incidents_lh.py"], ROOT, ()),
-            ("Contrastive-SWE-Benchmark (N=800)", [py, "bench/contrastive_swe_benchmark/eval_contrastive_swe.py"], ROOT, ()),
+            ("External INFUSE Action-Scorer Calibration & Sensitivity", [py, "bench/eval_threshold_sensitivity.py"], ROOT, ()),
         ])
 
     results: list[tuple[str, str, float]] = []
@@ -538,7 +535,7 @@ def main() -> int:
         print_benchmark_comparison()
         print(
             "\n  Scope note: --mode full live-recomputes CPU/Docker suites above (MCP-SafetyBench, INFUSE,\n"
-            "  12 incidents, Contrastive-SWE). Optional longer/external runs: make bench-lh (TALOS-LH ~40m),\n"
+            "  12 incidents, INFUSE calibration). Optional longer/external runs: make bench-lh (TALOS-LH ~40m),\n"
             "  make bench-swe-oss (SWE-Smith/OpenHands), bench/aishelljack/eval_aishelljack_plane_ab.py,\n"
             "  and LLM/API-key live Docker runs (bench/e2e_agent/, bench/infuse_live/).",
             flush=True,

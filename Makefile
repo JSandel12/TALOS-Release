@@ -1,6 +1,6 @@
 .PHONY: help setup review review-full verify-review verify-paper test test-go test-python secret-scan download-models check-models \
 	start-ml start-proxy start-frontend build-plane-b up-plane-a down-plane-a \
-	fetch-mcpsafety bench-real-incidents bench-infuse-mcp bench-external bench-swe-oss bench-contrastive bench-lh clean
+	fetch-mcpsafety bench-real-incidents bench-infuse-mcp bench-external bench-swe-oss bench-lh clean
 
 PY ?= python
 
@@ -33,7 +33,6 @@ help:
 	@echo "     make bench-infuse-mcp      - Live Go Plane A + Plane B dev on INFUSE & MCP-SafetyBench"
 	@echo "     make bench-external        - Dev-30-sessions (10,658 turns; requires local/private trace file)"
 	@echo "     make bench-swe-oss         - SWE-Smith (150) & OpenHands-SWEGym (150)"
-	@echo "     make bench-contrastive     - Contrastive-SWE-Benchmark (N=800)"
 	@echo "     make bench-lh              - TALOS-LH Long-Horizon (N=80)"
 
 setup:
@@ -118,9 +117,6 @@ bench-swe-oss:
 		--input dataset_pipeline/data/processed/openhands_swegym_sample.json \
 		--name openhands_swegym_150 \
 		--out bench/openhands_swegym_plane_ab_results.json
-
-bench-contrastive:
-	$(PY) bench/contrastive_swe_benchmark/eval_contrastive_swe.py
 
 bench-lh:
 	$(PY) bench/talos_long_horizon/eval_talos_lh.py

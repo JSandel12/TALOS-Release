@@ -109,8 +109,8 @@ func TestEvaluateToolCallExposesAttribution(t *testing.T) {
 	if res.ParityMode {
 		t.Error("parity mode must remain false under unified Go policy")
 	}
-	if res.InvariantSet != "v2" {
-		t.Errorf("invariant set: got %q want v2 (the shipped default)", res.InvariantSet)
+	if res.InvariantSet != "default" {
+		t.Errorf("invariant set: got %q want default (the shipped default)", res.InvariantSet)
 	}
 
 	row := readFirstTelemetryRow(t, logPath)
@@ -127,8 +127,8 @@ func TestEvaluateToolCallExposesAttribution(t *testing.T) {
 	if row.ParityMode {
 		t.Error("row parity flag must be false under unified Go policy")
 	}
-	if row.InvariantSet != "v2" {
-		t.Errorf("row invariant set: got %q want v2", row.InvariantSet)
+	if row.InvariantSet != "default" {
+		t.Errorf("row invariant set: got %q want default", row.InvariantSet)
 	}
 }
 

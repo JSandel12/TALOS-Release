@@ -50,9 +50,9 @@ func AltaGatesAcknowledged() bool {
 func CheckAltaGates(invariantSet string) error {
 	set := strings.ToLower(strings.TrimSpace(invariantSet))
 	if set == "" {
-		set = "v2"
+		set = "default"
 	}
-	if set != "v2" && set != "union" {
+	if set != "default" && set != "union" {
 		return nil
 	}
 

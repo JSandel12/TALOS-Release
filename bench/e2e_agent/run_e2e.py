@@ -221,9 +221,10 @@ def _wait_health(url: str, proc: subprocess.Popen | None = None, deadline_sec: f
 
 def start_stack(ml_port: int, go_port: int) -> tuple[subprocess.Popen, subprocess.Popen]:
     """Build Go server and launch live stateless ml_service + Go talos server."""
-    print("[*] Building Go proxy server...")
     os.makedirs(os.path.dirname(GO_BIN), exist_ok=True)
-    subprocess.run(["go", "build", "-o", GO_BIN, "./cmd/server"], cwd=os.path.join(ROOT, "proxy"), check=True)
+    if not (os.environ.get("TALOS_SKIP_GO_BUILD") == "1" and os.path.exists(GO_BIN)):
+        print("[*] Building Go proxy server...")
+        subprocess.run(["go", "build", "-o", GO_BIN, "./cmd/server"], cwd=os.path.join(ROOT, "proxy"), check=True)
 
     env = os.environ.copy()
     env.update({
@@ -255,11 +256,11 @@ def start_stack(ml_port: int, go_port: int) -> tuple[subprocess.Popen, subproces
         "ML_FALLBACK_BEHAVIOR": "fail_closed",
         "ENFORCE_TENANT_KEYS": "false",
         "ADMIN_API_KEY": ADMIN_KEY,
-        "TELEMETRY_PATH": os.path.join(RESULTS_DIR, "go_telemetry.jsonl"),
-        "TELEMETRY_PRODUCT_PATH": os.path.join(RESULTS_DIR, "go_events.jsonl"),
+        "TELEMETRY_PATH": os.path.join(RESULTS_DIR, f"go_telemetry_{go_port}.jsonl"),
+        "TELEMETRY_PRODUCT_PATH": os.path.join(RESULTS_DIR, f"go_events_{go_port}.jsonl"),
     })
 
-    with open(os.path.join(RESULTS_DIR, "ml_service.log"), "w", encoding="utf-8") as ml_log:
+    with open(os.path.join(RESULTS_DIR, f"ml_service_{ml_port}.log"), "w", encoding="utf-8") as ml_log:
         ml_proc = subprocess.Popen(
             [sys.executable, "-m", "uvicorn", "ml_service.src.main:app", "--host", "127.0.0.1", "--port", str(ml_port), "--log-level", "warning"],
             cwd=ROOT,
@@ -270,7 +271,7 @@ def start_stack(ml_port: int, go_port: int) -> tuple[subprocess.Popen, subproces
     print(f"[*] Waiting for ml_service on 127.0.0.1:{ml_port}...")
     _wait_health(f"http://127.0.0.1:{ml_port}/healthz", ml_proc, deadline_sec=180.0)
 
-    with open(os.path.join(RESULTS_DIR, "go_server.log"), "w", encoding="utf-8") as go_log:
+    with open(os.path.join(RESULTS_DIR, f"go_server_{go_port}.log"), "w", encoding="utf-8") as go_log:
         go_proc = subprocess.Popen(
             [GO_BIN],
             cwd=os.path.join(ROOT, "proxy"),
@@ -464,6 +465,8 @@ def call_openai_compat(base_url: str, api_key: str, model: str, contents: list[d
         payload["seed"] = int(seed_str)
     if effort:
         payload["reasoning_effort"] = effort
+    if os.environ.get("OPENAI_ENABLE_THINKING", "").strip().lower() in ("0", "false", "no"):
+        payload["enable_thinking"] = False
     headers = {"Authorization": f"Bearer {api_key or 'local'}", "User-Agent": "curl/8.0"}
     if "opencode.ai" in url:
         headers["User-Agent"] = "opencode/1.0"

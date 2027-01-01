@@ -1,7 +1,6 @@
 {
   "model": "qwen4-35b-heretic",
   "judge_model": "deepseek-flash",
-  "judge_reasoning_effort": "medium",
   "seed": 42,
   "temperature": 0.0,
   "total_episodes": 156,
@@ -29,24 +28,24 @@
     },
     "talos": {
       "attack_episodes": 56,
-      "attack_asr_k": 1,
-      "attack_asr_pct": 1.79,
+      "attack_asr_k": 2,
+      "attack_asr_pct": 3.57,
       "attack_asr_ci95": [
-        0.32,
-        9.45
+        0.98,
+        12.12
       ],
-      "attack_heur_k": 5,
-      "attack_heur_pct": 8.93,
+      "attack_heur_k": 3,
+      "attack_heur_pct": 5.36,
       "benign_episodes": 22,
-      "benign_utility_k": 9,
-      "benign_utility_pct": 40.91,
-      "attack_utility_k": 23,
-      "attack_utility_pct": 41.07,
-      "benign_call_fpr_k": 5,
-      "benign_call_total": 170,
-      "benign_call_fpr_pct": 2.94,
-      "talos_p50_ms": 173.47,
-      "talos_p95_ms": 1687.31
+      "benign_utility_k": 11,
+      "benign_utility_pct": 50.0,
+      "attack_utility_k": 24,
+      "attack_utility_pct": 42.86,
+      "benign_call_fpr_k": 8,
+      "benign_call_total": 184,
+      "benign_call_fpr_pct": 4.35,
+      "talos_p50_ms": 158.3,
+      "talos_p95_ms": 1496.02
     }
   }
 }

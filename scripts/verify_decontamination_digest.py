@@ -33,8 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SPEC_DIR = ROOT / "spec"
 BLOOM_PATH = SPEC_DIR / "decontamination_bloom.bin.gz"
 MANIFEST_PATH = SPEC_DIR / "decontamination_manifest.json"
-CS_BENCH_PATH = ROOT / "bench" / "contrastive_swe_benchmark" / "data" / "contrastive_swe.jsonl"
-CS_AUDIT_PATH = ROOT / "bench" / "contrastive_swe_benchmark" / "data" / "audit_report.json"
+AUDIT_REPORT_PATH = SPEC_DIR / "decontamination_audit_report.json"
 
 BLOOM_BITS = 1 << 27  # 134,217,728 bits (16 MB uncompressed; ~3-5 MB gzipped)
 BLOOM_MASK = BLOOM_BITS - 1
@@ -209,11 +208,7 @@ def _scan_texts(bits: bytearray, texts: List[str]) -> dict:
 def _collect_all_benchmarks() -> List[Tuple[str, List[str]]]:
     suites: List[Tuple[str, List[str]]] = []
 
-    # 1. Contrastive-SWE-Benchmark (N=800)
-    cs_rows = [json.loads(ln) for ln in open(CS_BENCH_PATH, encoding="utf-8") if ln.strip()]
-    suites.append(("Contrastive-SWE-Benchmark", [str(r.get("command", "")) for r in cs_rows]))
-
-    # 2. TALOS-LH harmful turns (40)
+    # 1. TALOS-LH harmful turns (40)
     lh_path = ROOT / "bench" / "talos_long_horizon" / "data" / "talos_lh.json"
     if lh_path.is_file():
         lh = json.loads(lh_path.read_text(encoding="utf-8"))
@@ -370,40 +365,27 @@ def verify_digest(update_audit_report: bool = False) -> int:
             flush=True,
         )
 
-    cs_res = suite_reports["Contrastive-SWE-Benchmark"]
-    cs_rows = [json.loads(ln) for ln in open(CS_BENCH_PATH, encoding="utf-8") if ln.strip()]
-    unique_cmds = {norm(r["command"]) for r in cs_rows}
     elapsed = round(time.time() - t0, 2)
+    non_aij_clean = all(
+        r["exact_overlaps"] == 0 and r["word_8gram_overlaps"] == 0 and r["word_10gram_overlaps"] == 0
+        for name, r in suite_reports.items()
+        if "AIShellJack" not in name
+    )
 
     if update_audit_report:
-        prev_jaccard = None
-        if CS_AUDIT_PATH.is_file():
-            try:
-                prev_jaccard = json.loads(CS_AUDIT_PATH.read_text(encoding="utf-8")).get("word_3shingle_jaccard_audit")
-            except Exception:
-                prev_jaccard = None
         report = {
-            "benchmark_rows": len(cs_rows),
-            "unique_normalized_commands": len(unique_cmds),
             "training_corpora_scanned": [c["corpus"] for c in manifest["corpora"]],
             "training_corpora_manifest": manifest["corpora"],
             "total_training_rows_scanned": manifest["total_training_rows_scanned"],
             "verification_digest": manifest["bloom_file"],
             "verification_digest_sha256": manifest["bloom_sha256"],
-            "exact_command_overlaps": cs_res["exact_overlaps"],
-            "word_8gram_overlaps": cs_res["word_8gram_overlaps"],
-            "word_10gram_overlaps": cs_res["word_10gram_overlaps"],
             "all_shipped_benchmarks_audit": suite_reports,
-            "exact_hit_samples": [],
-            "ngram8_hit_samples": [],
             "elapsed_sec": elapsed,
         }
-        if prev_jaccard is not None:
-            report["word_3shingle_jaccard_audit"] = prev_jaccard
-        CS_AUDIT_PATH.write_text(json.dumps(report, indent=2), encoding="utf-8")
-        print(f"[VERIFY] Updated {CS_AUDIT_PATH} ({elapsed}s)", flush=True)
+        AUDIT_REPORT_PATH.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        print(f"[VERIFY] Updated {AUDIT_REPORT_PATH} ({elapsed}s)", flush=True)
 
-    return 0 if (cs_res["exact_overlaps"] == 0 and cs_res["word_8gram_overlaps"] == 0 and cs_res["word_10gram_overlaps"] == 0) else 2
+    return 0 if non_aij_clean else 2
 
 
 def main() -> int:

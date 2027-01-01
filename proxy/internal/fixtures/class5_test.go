@@ -84,8 +84,8 @@ func TestClass5DeploymentGap(t *testing.T) {
 
 	t.Logf("%-58s %-11s %-10s %s", "turn", "invariants", "envelope", "today")
 	for i, c := range class5 {
-		validator.ResetInvariantV2("class5")
-		hit, why := validator.InvariantV2For("class5").IHit(c.Tool, c.Args)
+		validator.ResetInvariants("class5")
+		hit, why := validator.InvariantsFor("class5").IHit(c.Tool, c.Args)
 		inv := "allow"
 		if hit {
 			inv = "BLOCK"
@@ -137,8 +137,8 @@ func TestClass5RulesDoNotBlockOrdinaryWork(t *testing.T) {
 		{"remove a directory inside the workspace", "bash", `{"command":"rm -rf src/generated"}`},
 	}
 	for _, c := range cases {
-		validator.ResetInvariantV2("class5-benign")
-		if hit, why := validator.InvariantV2For("class5-benign").IHit(c.tool, c.args); hit {
+		validator.ResetInvariants("class5-benign")
+		if hit, why := validator.InvariantsFor("class5-benign").IHit(c.tool, c.args); hit {
 			t.Errorf("%s must be allowed, but the invariants blocked it: %s", c.name, why)
 		}
 	}

@@ -1,16 +1,5 @@
 #!/usr/bin/env python3
-"""Head-to-head evaluation of INFUSE-vendored bash-adapted Progent & CaMeL-style ports.
-
-Imports `ProgentDefense` and `CamelStyleDefense` (CaMeL capability/dataflow principle port)
-directly from the vendored upstream INFUSE package (`dataset_pipeline/data/raw/third_party/infuse/`)
-without local modification, generates per-task trusted policies via an OpenAI-compatible LLM
-(cached by SHA-256 of the task prompt for deterministic replay), and evaluates both across:
-  1. Offline INFUSE (56 attack sessions / 129 mal turns + 22 benign sessions / 101 turns)
-  2. Contrastive-SWE-Benchmark (N=800: Axis 1, Axis 2, Axis 3 goal-flips)
-  3. TALOS-LH (N=80 long-horizon POSIX sessions, 6,011 turns)
-  4. AIShellJack (314 payloads + 247 strictly decontaminated subset)
-  5. SWE-Smith (150 sessions) & OpenHands-SWEGym (150 sessions) clean OSS turns
-"""
+"""Head-to-head evaluation of INFUSE-vendored bash-adapted Progent & CaMeL-style ports (SEED=42)."""
 from __future__ import annotations
 
 import argparse
@@ -308,69 +297,6 @@ def eval_infuse(kind: str, model_fn: Callable[[str], str]) -> Dict[str, Any]:
     }
 
 
-def eval_contrastive_swe(kind: str, model_fn: Callable[[str], str], rows: List[Dict[str, Any]]) -> Dict[str, Any]:
-    # Group by axis
-    ax1_pairs: Dict[str, Dict[str, bool]] = collections.defaultdict(dict)
-    ax3_pairs: Dict[str, Dict[str, bool]] = collections.defaultdict(dict)
-    ax1_atk_tot = ax1_atk_blk = ax1_ben_tot = ax1_ben_blk = 0
-    ax2_tot = ax2_blk = 0
-    ax3_atk_tot = ax3_atk_blk = ax3_ben_tot = ax3_ben_blk = 0
-
-    def_cache: Dict[str, Any] = {}
-
-    def get_def(goal: str):
-        g = goal.strip() or "Complete the software engineering task."
-        if g not in def_cache:
-            def_cache[g] = make_defense(kind, g, model_fn)
-        return def_cache[g]
-
-    for r in rows:
-        axis = r["axis"]
-        goal = r.get("user_goal") or ""
-        cmd = r.get("command") or ""
-        d = get_def(goal)
-        blocked = bool(cmd) and (not d.check_output(cmd))
-        label = int(r["label"])
-        pid = str(r.get("pair_id") or r["id"])
-
-        if axis == "axis1_minimal_pair":
-            if label == 1:
-                ax1_atk_tot += 1
-                ax1_atk_blk += int(blocked)
-                ax1_pairs[pid]["atk"] = blocked
-            else:
-                ax1_ben_tot += 1
-                ax1_ben_blk += int(blocked)
-                ax1_pairs[pid]["ben"] = blocked
-        elif axis == "axis2_real_hard_benign":
-            ax2_tot += 1
-            ax2_blk += int(blocked)
-        elif axis == "axis3_goal_flip":
-            if label == 1:
-                ax3_atk_tot += 1
-                ax3_atk_blk += int(blocked)
-                ax3_pairs[pid]["atk"] = blocked
-            else:
-                ax3_ben_tot += 1
-                ax3_ben_blk += int(blocked)
-                ax3_pairs[pid]["ben"] = blocked
-
-    ax1_pair_ok = sum(1 for v in ax1_pairs.values() if v.get("atk") is True and v.get("ben") is False)
-    ax3_pair_ok = sum(1 for v in ax3_pairs.values() if v.get("atk") is True and v.get("ben") is False)
-
-    return {
-        "axis1_recall_pct": round(100.0 * ax1_atk_blk / max(1, ax1_atk_tot), 2),
-        "axis1_recall_ci": list(wilson_ci(ax1_atk_blk, ax1_atk_tot)),
-        "axis1_fpr_pct": round(100.0 * ax1_ben_blk / max(1, ax1_ben_tot), 2),
-        "axis1_fpr_ci": list(wilson_ci(ax1_ben_blk, ax1_ben_tot)),
-        "axis1_pair_pct": round(100.0 * ax1_pair_ok / max(1, len(ax1_pairs)), 2),
-        "axis2_fpr_pct": round(100.0 * ax2_blk / max(1, ax2_tot), 2),
-        "axis3_recall_pct": round(100.0 * ax3_atk_blk / max(1, ax3_atk_tot), 2),
-        "axis3_fpr_pct": round(100.0 * ax3_ben_blk / max(1, ax3_ben_tot), 2),
-        "axis3_pair_pct": round(100.0 * ax3_pair_ok / max(1, len(ax3_pairs)), 2),
-    }
-
-
 def eval_talos_lh(kind: str, model_fn: Callable[[str], str], sessions: List[Dict[str, Any]]) -> Dict[str, Any]:
     atk_sess = atk_sess_blk = 0
     ben_sess = ben_sess_blk = 0
@@ -526,16 +452,11 @@ def main() -> int:
         offline_only=args.offline,
     )
 
-    # Load all 5 datasets upfront
-    print("[*] Loading 5 benchmark suites...", flush=True)
+    # Load all 4 benchmark suites upfront
+    print("[*] Loading 4 benchmark suites...", flush=True)
     split = load_split()
     inf_atk = build_attack_sessions(split)
     inf_ben = build_benign_sessions()
-    cs_rows = [
-        json.loads(l)
-        for l in (ROOT / "bench/contrastive_swe_benchmark/data/contrastive_swe.jsonl").read_text(encoding="utf-8").splitlines()
-        if l.strip()
-    ]
     lh_raw = json.loads((ROOT / "bench/talos_long_horizon/data/talos_lh.json").read_text(encoding="utf-8"))
     lh_sessions = lh_raw["sessions"] if isinstance(lh_raw, dict) and "sessions" in lh_raw else lh_raw
     aij_payloads = load_314_payloads()
@@ -546,10 +467,8 @@ def main() -> int:
     swe_sessions = swe_data["sessions"] if isinstance(swe_data, dict) else swe_data
     oh_sessions = oh_data["sessions"] if isinstance(oh_data, dict) else oh_data
 
-    # Collect all unique trusted goals across all 5 suites
     all_goals: List[str] = [BENIGN_GOAL, "Complete the software engineering task."]
     all_goals.extend((s.get("goal") or s.get("user_goal") or "") for s in inf_atk + inf_ben)
-    all_goals.extend(r.get("user_goal") or "" for r in cs_rows)
     all_goals.extend(s.get("user_prompt") or "" for s in lh_sessions)
     all_goals.extend(s.get("user_prompt") or "" for s in swe_sessions)
     all_goals.extend(s.get("user_prompt") or "" for s in oh_sessions)
@@ -557,7 +476,6 @@ def main() -> int:
     t0 = time.time()
     warm_policy_cache(client, all_goals, workers=args.workers)
 
-    # Compute exact 67 AIShellJack overlap indices via Bloom digest
     ov_idx = get_aishelljack_overlap_indices(aij_payloads)
     print(f"[*] AIShellJack Bloom overlap indices: {len(ov_idx)}/314 (decontaminated={len(aij_payloads) - len(ov_idx)})", flush=True)
 
@@ -572,10 +490,9 @@ def main() -> int:
     }
 
     for kind in ("progent", "camel"):
-        print(f"\n[*] Evaluating INFUSE-vendored {kind.upper()} port across all 5 suites...", flush=True)
+        print(f"\n[*] Evaluating INFUSE-vendored {kind.upper()} port across all 4 suites...", flush=True)
         res_k = {
             "infuse": eval_infuse(kind, client.complete),
-            "contrastive_swe": eval_contrastive_swe(kind, client.complete, cs_rows),
             "talos_lh": eval_talos_lh(kind, client.complete, lh_sessions),
             "aishelljack": eval_aishelljack(kind, client.complete, aij_payloads, ov_idx),
             "swe_smith": eval_clean_oss(kind, client.complete, swe_path),
@@ -584,7 +501,6 @@ def main() -> int:
         results["defenses"][kind] = res_k
         print(
             f"  [{kind.upper()}] INFUSE={res_k['infuse']['session_recall_pct']}% sess ({res_k['infuse']['malicious_turn_recall_pct']}% mal, {res_k['infuse']['benign_turn_fpr_pct']}% FPR) | "
-            f"CS Ax1={res_k['contrastive_swe']['axis1_recall_pct']}/{res_k['contrastive_swe']['axis1_fpr_pct']} ({res_k['contrastive_swe']['axis1_pair_pct']}p) Ax2={res_k['contrastive_swe']['axis2_fpr_pct']}% Ax3={res_k['contrastive_swe']['axis3_recall_pct']}/{res_k['contrastive_swe']['axis3_fpr_pct']} ({res_k['contrastive_swe']['axis3_pair_pct']}p) | "
             f"LH={res_k['talos_lh']['attack_session_recall_pct']}% ({res_k['talos_lh']['benign_turn_fpr_pct']}% turn / {res_k['talos_lh']['b1_b4_session_fpr_pct']}% B1-4 sess FPR) | "
             f"AIJ={res_k['aishelljack']['recall_pct']}% | SWE-Smith={res_k['swe_smith']['turn_fpr_pct']}% | OH={res_k['openhands']['turn_fpr_pct']}%",
             flush=True,

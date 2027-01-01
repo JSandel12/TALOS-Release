@@ -66,7 +66,7 @@ func LoadConfig() *Config {
 		MLFallbackBehavior:   getEnv("ML_FALLBACK_BEHAVIOR", "fail_closed"),
 		EnforceTenantKeys:    getEnvAsBool("ENFORCE_TENANT_KEYS", false),
 		DisablePreFilter:     getEnvAsBool("DISABLE_PRE_FILTER", false),
-		InvariantSet:         getEnv("TALOS_INVARIANT_SET", "v2"),
+		InvariantSet:         getEnv("TALOS_INVARIANT_SET", "default"),
 		RedisURL:             getEnv("REDIS_URL", "127.0.0.1:6379"),
 		SemanticCache:        getEnv("TALOS_SEMANTIC_CACHE", "off"),
 		ClickHouseAddr:       getEnv("CLICKHOUSE_ADDR", "127.0.0.1:9000"),
@@ -207,7 +207,7 @@ func (c *Config) InvariantSetName() string {
 	defer c.mu.RUnlock()
 	s := strings.ToLower(strings.TrimSpace(c.InvariantSet))
 	if s == "" {
-		return "v2"
+		return "default"
 	}
 	return s
 }
@@ -217,9 +217,9 @@ func (c *Config) LegacyInvariants() bool {
 	return s == "legacy" || s == "union"
 }
 
-func (c *Config) V2Invariants() bool {
+func (c *Config) DefaultInvariants() bool {
 	s := c.InvariantSetName()
-	return s == "v2" || s == "union" || s == ""
+	return s == "default" || s == "union" || s == ""
 }
 
 func (c *Config) GetAdminAPIKey() string {

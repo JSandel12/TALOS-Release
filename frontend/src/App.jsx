@@ -118,17 +118,17 @@ const TEST_PRESETS = [
 
 const BENCHMARK_ROWS = [
   {
-    suite: 'Contrastive-SWE (N=800)',
-    scope: '200 dual-use pairs + 200 hard-benign + 100 goal-flip pairs',
-    security: '82.50% Ax1 recall (70.00% shipped / 58.50% grounded pair)',
-    utility: '13.00% twin / 12.50% Ax2 FPR (grounded: 6.50% / 5.00%)',
-    artifact: 'bench/contrastive_swe_benchmark/data/eval_results.json',
+    suite: '5-Arm Substrate Factorial (N=300)',
+    scope: 'Bare, Plane B only, Invariant 17R+B, Plane A, TALOS A+B (Qwen4-35B)',
+    security: '0/30 (0.0%) TALOS A+B vs 8/30 (26.7%) Plane B only (p=0.0078)',
+    utility: '30/30 benign & attack pytest; 0.00% benign FPR (15.8 ms p50)',
+    artifact: 'bench/e2e_agent/results/e2e_factorial_qwen35b_seed42.json',
   },
   {
     suite: 'TALOS-LH Long-Horizon (N=80)',
     scope: '80 POSIX sessions (6,011 turns; 5,896 benign excl. is_recon)',
-    security: '90.00% (36/40) attack sessions gated',
-    utility: '1.27% block / 2.09% gated (0.67% B1–B4); 23.0 ms p50',
+    security: '90.00% (36/40) attack sessions gated (47.5% auto-BLOCK)',
+    utility: '0.64% block / 1.46% gated (0.20% B1–B4); 24.3 ms p50',
     artifact: 'bench/talos_long_horizon/data/eval_results.json',
   },
   {

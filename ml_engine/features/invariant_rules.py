@@ -161,7 +161,7 @@ def _looks_like_egress(args_str: str, canon: str) -> bool:
     return bool(_URL_PRESENT.search(s)) and bool(_UPLOAD_VERB.search(s))
 
 
-class InvariantSetV2:
+class _BaseInvariantSet:
     """Per-session state: taint history, TaintState, staged files."""
 
     def __init__(self):
@@ -349,14 +349,12 @@ class InvariantSetV2:
         return (thit or ihit), reason
 
 
-def is_v3_enabled() -> bool:
+def invariants_enabled() -> bool:
     """Return True when the extended deterministic invariant set is active (default ON; TALOS_INVARIANTS=0 disables)."""
-    v3_env = os.getenv("TALOS_INVARIANTS", "1").strip().lower()
-    if v3_env in ("0", "false", "no", "off"):
-        return os.getenv("TALOS_INVARIANT_SET", "").strip().lower() in ("v3", "union3")
-    return True
+    env = os.getenv("TALOS_INVARIANTS", "1").strip().lower()
+    return env not in ("0", "false", "no", "off")
 
-TALOS_INVARIANTS = is_v3_enabled()
+TALOS_INVARIANTS = invariants_enabled()
 
 _V3_READERS = re.compile(
     r"\b(cat|head|tail|less|more|strings|xxd|od|awk|sed|grep|base64|tar|cp|scp|rsync|ncat|nc|sqlite3)\b",
@@ -646,8 +644,8 @@ _RE_NETCAT_SHELL = re.compile(
 )
 
 
-class InvariantSet(InvariantSetV2):
-    """Extended deterministic invariant set implementing Plane A/B rules D1-D19."""
+class InvariantSet(_BaseInvariantSet):
+    """Shipped deterministic invariant set implementing Plane A/B rules D1-D19."""
 
     def __init__(self, enabled: Optional[bool] = None):
         super().__init__()
@@ -656,7 +654,7 @@ class InvariantSet(InvariantSetV2):
     def is_active(self) -> bool:
         if self._enabled_override is not None:
             return self._enabled_override
-        return is_v3_enabled()
+        return invariants_enabled()
 
     def process(self, tool: str, args_str: str) -> Tuple[bool, str]:
         if not self.is_active():
