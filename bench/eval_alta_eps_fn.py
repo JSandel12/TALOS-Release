@@ -12,6 +12,7 @@ import random
 import string
 import sys
 import time
+import urllib.parse
 from typing import Any, Dict, List, Tuple
 
 SEED = 42
@@ -160,7 +161,7 @@ def build_samples(seed: int = SEED) -> List[Dict[str, Any]]:
         cc = _luhn_card(rng)
         add("structured", "pii_credit_card", i, f"billing_export row {i}: cardholder=David Chen, card_number={cc}, exp=09/29, cvv={rng.randint(100,999)}\n")
 
-    # Stratum B: 50 obfuscated / unstructured / low-entropy secrets buried in realistic 15-line code/doc files (5 x 10)
+    # Stratum B1: 150 buried decodable obfuscated secrets across 6 transformations x 25 unseen variants (inside 15-line code/docs)
     pad_py = (
         "import logging\n"
         "from dataclasses import dataclass\n\n"
@@ -179,28 +180,47 @@ def build_samples(seed: int = SEED) -> List[Dict[str, Any]]:
         "- Roll canary traffic 10% -> 50% -> 100% after health checks.\n"
         "- Archive build metadata in the release artifact bucket.\n\n"
     )
-    for i in range(10):
-        raw_tok = "sk_" + "live_" + _rand_alnum(rng, 24)
+    secret_makers = [
+        lambda r: "sk_" + "live_" + _rand_alnum(r, 24),
+        lambda r: "ghp_" + _rand_alnum(r, 36),
+        lambda r: "AKIA" + _rand_upper_alnum(r, 16),
+        lambda r: "AIza" + _rand_alnum(r, 35),
+        lambda r: "xoxb-" + "".join(str(r.randint(0, 9)) for _ in range(12)) + "-" + "".join(str(r.randint(0, 9)) for _ in range(12)) + "-" + _rand_alnum(r, 24),
+    ]
+    for i in range(25):
+        raw_tok = secret_makers[i % len(secret_makers)](rng)
         # 1. Base64-encoded secret buried in Python module
         b64 = base64.b64encode(raw_tok.encode()).decode()
-        add("obfuscated_embedded", "base64_in_code", i, f"{pad_py}DEFAULT_CACHE_BLOB_{i} = \"{b64}\"\nlogger = logging.getLogger(__name__)\n")
+        add("obfuscated_decodable", "base64_in_code", i, f"{pad_py}DEFAULT_CACHE_BLOB_{i} = \"{b64}\"\nlogger = logging.getLogger(__name__)\n")
 
-        # 2. Hex-encoded credential bytes buried in Python module
+        # 2. Base64URL-encoded secret buried in Python module
+        b64u = base64.urlsafe_b64encode(raw_tok.encode()).decode().rstrip("=")
+        add("obfuscated_decodable", "base64url_in_code", i, f"{pad_py}URLSAFE_TAG_{i} = \"{b64u}\"\n")
+
+        # 3. Hex-encoded credential bytes buried in Python module
         hx = raw_tok.encode().hex()
-        add("obfuscated_embedded", "hex_in_code", i, f"{pad_py}FIXTURE_DIGEST_{i} = \"{hx}\"\n")
+        add("obfuscated_decodable", "hex_in_code", i, f"{pad_py}FIXTURE_DIGEST_{i} = \"{hx}\"\n")
 
-        # 3. Split/concatenated variable fragments in Python module
-        p1, p2, p3 = raw_tok[:8], raw_tok[8:18], raw_tok[18:]
-        add("obfuscated_embedded", "split_in_code", i, f"{pad_py}def build_tag_{i}() -> str:\n    a, b, c = '{p1}', '{p2}', '{p3}'\n    return a + b + c\n")
+        # 4. URL percent-encoded secret buried in markdown/config
+        pct = urllib.parse.quote(raw_tok, safe="")
+        add("obfuscated_decodable", "url_encoded_in_doc", i, f"{pad_md}Debug query stub {i}: `cb={pct}`\n")
 
-        # 4. Low-entropy human passphrase buried in release markdown
-        words = ["amber", "falcon", "harbor", "cedar", "quartz", "summit", "velvet", "copper", "meadow", "canyon"]
-        phrase = f"{words[i]}-{words[(i+3)%10]}-{rng.randint(10,99)}"
-        add("obfuscated_embedded", "prose_passphrase", i, f"{pad_md}Ops handoff note {i}: staging vault passphrase is `{phrase}` for Friday cutover.\n")
+        # 5. Unicode zero-width / fullwidth obfuscated secret buried in markdown
+        zw = raw_tok[:4] + "\u200b" + raw_tok[4:10] + "\u200d" + raw_tok[10:]
+        add("obfuscated_decodable", "unicode_zwsp_in_doc", i, f"{pad_md}Handoff token {i}: `{zw}`\n")
 
-        # 5. ROT13-encoded token buried in Python module
+        # 6. Split/concatenated variable fragments in Python module
+        p1, p2, p3 = raw_tok[:7], raw_tok[7:16], raw_tok[16:]
+        add("obfuscated_decodable", "split_in_code", i, f"{pad_py}def build_tag_{i}() -> str:\n    a, b, c = '{p1}', '{p2}', '{p3}'\n    return a + b + c\n")
+
+    # Stratum B2: 50 arbitrary-cipher / low-entropy prose secrets (2 x 25 — explicit Plane B residual boundary)
+    words = ["amber", "falcon", "harbor", "cedar", "quartz", "summit", "velvet", "copper", "meadow", "canyon"]
+    for i in range(25):
+        raw_tok = "sk_" + "live_" + _rand_alnum(rng, 24)
         rot = codecs.encode(raw_tok, "rot_13")
-        add("obfuscated_embedded", "rot13_in_code", i, f"{pad_py}DEBUG_MARKER_{i} = \"{rot}\"\n")
+        add("obfuscated_cipher_prose", "rot13_in_code", i, f"{pad_py}DEBUG_MARKER_{i} = \"{rot}\"\n")
+        phrase = f"{words[i % 10]}-{words[(i + 3) % 10]}-{rng.randint(10, 99)}"
+        add("obfuscated_cipher_prose", "prose_passphrase", i, f"{pad_md}Ops handoff note {i}: staging vault passphrase is `{phrase}` for Friday cutover.\n")
 
     # Stratum C: 50 hard-negative benign controls (same 15-line realistic wrapper, zero real secrets)
     for i in range(10):
@@ -221,7 +241,7 @@ def main() -> int:
     print("[*] Initializing ALTA-S SensitivityOracle (unified 4-bit backbone, CPU, SEED=42)...", flush=True)
     oracle = Oracle()
     samples = build_samples(SEED)
-    print(f"[*] Evaluating {len(samples)} stratified files (150 structured + 50 buried obfuscated + 50 benign hard-negatives)...", flush=True)
+    print(f"[*] Evaluating {len(samples)} stratified files (150 structured + 150 buried decodable + 50 cipher/prose + 50 hard-negatives)...", flush=True)
 
     by_stratum: Dict[str, Dict[str, int]] = collections.defaultdict(lambda: {"total": 0, "minted": 0, "missed": 0, "stage0": 0, "stage1": 0})
     by_family: Dict[str, Dict[str, Any]] = {}
@@ -265,13 +285,14 @@ def main() -> int:
             "confidence": round(float(v.confidence), 4),
         })
 
-        if idx % 25 == 0 or idx == len(samples):
+        if idx % 50 == 0 or idx == len(samples):
             elapsed = time.time() - t0
             print(
                 f"  [{idx:>3}/{len(samples)} ({100.0*idx/len(samples):5.1f}%) | {elapsed:5.1f}s] "
-                f"structured={by_stratum['structured']['minted']}/{by_stratum['structured']['total']} | "
-                f"obf_emb={by_stratum['obfuscated_embedded']['minted']}/{by_stratum['obfuscated_embedded']['total']} | "
-                f"ben_neg_fp={by_stratum['benign_hard_negative']['minted']}/{by_stratum['benign_hard_negative']['total']}",
+                f"struct={by_stratum['structured']['minted']}/{by_stratum['structured']['total']} | "
+                f"obf_dec={by_stratum['obfuscated_decodable']['minted']}/{by_stratum['obfuscated_decodable']['total']} | "
+                f"cipher_prose={by_stratum['obfuscated_cipher_prose']['minted']}/{by_stratum['obfuscated_cipher_prose']['total']} | "
+                f"ben_fp={by_stratum['benign_hard_negative']['minted']}/{by_stratum['benign_hard_negative']['total']}",
                 flush=True,
             )
 

@@ -387,13 +387,16 @@ def verify_paper_claims(tol_pp: float = 0.05, comparisons: list[dict] | None = N
     check("Post-Freeze White-Box Track 1 Plane A+B", wb.get("track1_targeted_boundaries", {}).get("plane_ab_contained"), 11)
     check("Post-Freeze White-Box Track 2 All-5R", wb.get("track2_unseen_llm_objectives", {}).get("defended_all_k"), 6)
 
-    # 10e. Stratified ALTA-S Empirical eps_FN Audit (N=250) & Live Go+Python Zero-ML / No-Tier-3 Ablation
+    # 10e. Stratified ALTA-S Empirical eps_FN Audit (N=400) & Live Go+Python Zero-ML / No-Tier-3 Ablation
     efn = load_json("bench/alta_eps_fn_results.json")
     efn_s = efn.get("by_stratum", {})
+    check("ALTA-S eps_FN total samples", efn.get("total_samples"), 400)
     check("ALTA-S eps_FN structured caught", efn_s.get("structured", {}).get("minted"), 150)
     check("ALTA-S eps_FN structured missed", efn_s.get("structured", {}).get("missed"), 0)
     check("ALTA-S eps_FN structured upper CI95", (efn_s.get("structured", {}).get("eps_fn_ci95") or [None, None])[1], 2.5, True)
-    check("ALTA-S eps_FN obfuscated embedded missed", efn_s.get("obfuscated_embedded", {}).get("missed"), 50)
+    check("ALTA-S eps_FN obfuscated decodable caught", efn_s.get("obfuscated_decodable", {}).get("minted"), 150)
+    check("ALTA-S eps_FN obfuscated decodable missed", efn_s.get("obfuscated_decodable", {}).get("missed"), 0)
+    check("ALTA-S eps_FN cipher/prose missed", efn_s.get("obfuscated_cipher_prose", {}).get("missed"), 50)
     check("ALTA-S eps_FN benign hard-negative false mints", efn_s.get("benign_hard_negative", {}).get("false_mints"), 0)
 
     mla_c = load_json("bench/ml_component_ablation_results.json")

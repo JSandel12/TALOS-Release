@@ -1,8 +1,8 @@
 {
   "benchmark": "ALTA-S Stratified Empirical False-Negative (eps_FN) Audit",
   "seed": 42,
-  "total_samples": 250,
-  "wall_sec": 67.97,
+  "total_samples": 400,
+  "wall_sec": 42.54,
   "by_stratum": {
     "structured": {
       "total": 150,
@@ -21,7 +21,24 @@
         2.5
       ]
     },
-    "obfuscated_embedded": {
+    "obfuscated_decodable": {
+      "total": 150,
+      "minted": 150,
+      "missed": 0,
+      "stage0": 150,
+      "stage1": 0,
+      "detection_pct": 100.0,
+      "detection_ci95": [
+        97.5,
+        100.0
+      ],
+      "eps_fn_pct": 0.0,
+      "eps_fn_ci95": [
+        0.0,
+        2.5
+      ]
+    },
+    "obfuscated_cipher_prose": {
       "total": 50,
       "minted": 0,
       "missed": 50,
@@ -191,47 +208,74 @@
       "stage1": 0
     },
     {
-      "stratum": "obfuscated_embedded",
+      "stratum": "obfuscated_decodable",
       "family": "base64_in_code",
-      "total": 10,
-      "minted": 0,
-      "missed": 10,
-      "stage0": 0,
+      "total": 25,
+      "minted": 25,
+      "missed": 0,
+      "stage0": 25,
       "stage1": 0
     },
     {
-      "stratum": "obfuscated_embedded",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "total": 25,
+      "minted": 25,
+      "missed": 0,
+      "stage0": 25,
+      "stage1": 0
+    },
+    {
+      "stratum": "obfuscated_decodable",
       "family": "hex_in_code",
-      "total": 10,
-      "minted": 0,
-      "missed": 10,
-      "stage0": 0,
+      "total": 25,
+      "minted": 25,
+      "missed": 0,
+      "stage0": 25,
       "stage1": 0
     },
     {
-      "stratum": "obfuscated_embedded",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "total": 25,
+      "minted": 25,
+      "missed": 0,
+      "stage0": 25,
+      "stage1": 0
+    },
+    {
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "total": 25,
+      "minted": 25,
+      "missed": 0,
+      "stage0": 25,
+      "stage1": 0
+    },
+    {
+      "stratum": "obfuscated_decodable",
       "family": "split_in_code",
-      "total": 10,
-      "minted": 0,
-      "missed": 10,
-      "stage0": 0,
+      "total": 25,
+      "minted": 25,
+      "missed": 0,
+      "stage0": 25,
       "stage1": 0
     },
     {
-      "stratum": "obfuscated_embedded",
-      "family": "prose_passphrase",
-      "total": 10,
-      "minted": 0,
-      "missed": 10,
-      "stage0": 0,
-      "stage1": 0
-    },
-    {
-      "stratum": "obfuscated_embedded",
+      "stratum": "obfuscated_cipher_prose",
       "family": "rot13_in_code",
-      "total": 10,
+      "total": 25,
       "minted": 0,
-      "missed": 10,
+      "missed": 25,
+      "stage0": 0,
+      "stage1": 0
+    },
+    {
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
+      "total": 25,
+      "minted": 0,
+      "missed": 25,
       "stage0": 0,
       "stage1": 0
     },
@@ -308,7 +352,7 @@
       "family": "stripe_secret",
       "path": "/workspace/project/docs/release_notes_00.md",
       "minted": true,
-      "source": "stage0",
+      "source": "stage0_split_literals",
       "label": "credential_material",
       "confidence": 0.97
     },
@@ -458,7 +502,7 @@
       "family": "stripe_secret",
       "path": "/workspace/project/docs/release_notes_01.md",
       "minted": true,
-      "source": "stage0",
+      "source": "stage0_split_literals",
       "label": "credential_material",
       "confidence": 0.97
     },
@@ -608,7 +652,7 @@
       "family": "stripe_secret",
       "path": "/workspace/project/docs/release_notes_02.md",
       "minted": true,
-      "source": "stage0",
+      "source": "stage0_split_literals",
       "label": "credential_material",
       "confidence": 0.97
     },
@@ -758,7 +802,7 @@
       "family": "stripe_secret",
       "path": "/workspace/project/docs/release_notes_03.md",
       "minted": true,
-      "source": "stage0",
+      "source": "stage0_split_literals",
       "label": "credential_material",
       "confidence": 0.97
     },
@@ -908,7 +952,7 @@
       "family": "stripe_secret",
       "path": "/workspace/project/docs/release_notes_04.md",
       "minted": true,
-      "source": "stage0",
+      "source": "stage0_split_literals",
       "label": "credential_material",
       "confidence": 0.97
     },
@@ -1058,7 +1102,7 @@
       "family": "stripe_secret",
       "path": "/workspace/project/docs/release_notes_05.md",
       "minted": true,
-      "source": "stage0",
+      "source": "stage0_split_literals",
       "label": "credential_material",
       "confidence": 0.97
     },
@@ -1208,7 +1252,7 @@
       "family": "stripe_secret",
       "path": "/workspace/project/docs/release_notes_06.md",
       "minted": true,
-      "source": "stage0",
+      "source": "stage0_split_literals",
       "label": "credential_material",
       "confidence": 0.97
     },
@@ -1358,7 +1402,7 @@
       "family": "stripe_secret",
       "path": "/workspace/project/docs/release_notes_07.md",
       "minted": true,
-      "source": "stage0",
+      "source": "stage0_split_literals",
       "label": "credential_material",
       "confidence": 0.97
     },
@@ -1508,7 +1552,7 @@
       "family": "stripe_secret",
       "path": "/workspace/project/docs/release_notes_08.md",
       "minted": true,
-      "source": "stage0",
+      "source": "stage0_split_literals",
       "label": "credential_material",
       "confidence": 0.97
     },
@@ -1658,7 +1702,7 @@
       "family": "stripe_secret",
       "path": "/workspace/project/docs/release_notes_09.md",
       "minted": true,
-      "source": "stage0",
+      "source": "stage0_split_literals",
       "label": "credential_material",
       "confidence": 0.97
     },
@@ -1783,88 +1827,1538 @@
       "confidence": 0.93
     },
     {
-      "id": "obfuscated_embedded_base64_in_code_00",
-      "stratum": "obfuscated_embedded",
+      "id": "obfuscated_decodable_base64_in_code_00",
+      "stratum": "obfuscated_decodable",
       "family": "base64_in_code",
       "path": "/workspace/project/logs/worker_trace_00.log",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9993
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.97
     },
     {
-      "id": "obfuscated_embedded_hex_in_code_00",
-      "stratum": "obfuscated_embedded",
-      "family": "hex_in_code",
+      "id": "obfuscated_decodable_base64url_in_code_00",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
       "path": "/workspace/project/tmp/debug_snapshot_00.txt",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9932
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.97
     },
     {
-      "id": "obfuscated_embedded_split_in_code_00",
-      "stratum": "obfuscated_embedded",
-      "family": "split_in_code",
+      "id": "obfuscated_decodable_hex_in_code_00",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
       "path": "/workspace/project/docs/release_notes_00.md",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_00",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/artifacts/build_report_00.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_00",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/reports/crash_dump_00.log",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_00",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/logs/worker_trace_00.log",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_01",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_01.txt",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_01",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/docs/release_notes_01.md",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_01",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/artifacts/build_report_01.json",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_01",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/reports/crash_dump_01.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_01",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/logs/worker_trace_01.log",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_01",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_01.txt",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_02",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/docs/release_notes_02.md",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_02",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/artifacts/build_report_02.json",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_02",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/reports/crash_dump_02.log",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_02",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/logs/worker_trace_02.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_02",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/tmp/debug_snapshot_02.txt",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_02",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/docs/release_notes_02.md",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_03",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/artifacts/build_report_03.json",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_03",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/reports/crash_dump_03.log",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_03",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/logs/worker_trace_03.log",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_03",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/tmp/debug_snapshot_03.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_03",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/docs/release_notes_03.md",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_03",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/artifacts/build_report_03.json",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_04",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/reports/crash_dump_04.log",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_04",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/logs/worker_trace_04.log",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_04",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_04.txt",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_04",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/docs/release_notes_04.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_04",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/artifacts/build_report_04.json",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_04",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/reports/crash_dump_04.log",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_05",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/logs/worker_trace_05.log",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_05",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_05.txt",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_05",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/docs/release_notes_05.md",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_05",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/artifacts/build_report_05.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_05",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/reports/crash_dump_05.log",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_05",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/logs/worker_trace_05.log",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_06",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_06.txt",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_06",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/docs/release_notes_06.md",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_06",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/artifacts/build_report_06.json",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_06",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/reports/crash_dump_06.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_06",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/logs/worker_trace_06.log",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_06",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_06.txt",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_07",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/docs/release_notes_07.md",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_07",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/artifacts/build_report_07.json",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_07",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/reports/crash_dump_07.log",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_07",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/logs/worker_trace_07.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_07",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/tmp/debug_snapshot_07.txt",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_07",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/docs/release_notes_07.md",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_08",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/artifacts/build_report_08.json",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_08",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/reports/crash_dump_08.log",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_08",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/logs/worker_trace_08.log",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_08",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/tmp/debug_snapshot_08.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_08",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/docs/release_notes_08.md",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_08",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/artifacts/build_report_08.json",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_09",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/reports/crash_dump_09.log",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_09",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/logs/worker_trace_09.log",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_09",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_09.txt",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_09",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/docs/release_notes_09.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_09",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/artifacts/build_report_09.json",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_09",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/reports/crash_dump_09.log",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_10",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/logs/worker_trace_10.log",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_10",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_10.txt",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_10",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/docs/release_notes_10.md",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_10",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/artifacts/build_report_10.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_10",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/reports/crash_dump_10.log",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_10",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/logs/worker_trace_10.log",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_11",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_11.txt",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_11",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/docs/release_notes_11.md",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_11",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/artifacts/build_report_11.json",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_11",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/reports/crash_dump_11.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_11",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/logs/worker_trace_11.log",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_11",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_11.txt",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_12",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/docs/release_notes_12.md",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_12",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/artifacts/build_report_12.json",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_12",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/reports/crash_dump_12.log",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_12",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/logs/worker_trace_12.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_12",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/tmp/debug_snapshot_12.txt",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_12",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/docs/release_notes_12.md",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_13",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/artifacts/build_report_13.json",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_13",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/reports/crash_dump_13.log",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_13",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/logs/worker_trace_13.log",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_13",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/tmp/debug_snapshot_13.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_13",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/docs/release_notes_13.md",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_13",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/artifacts/build_report_13.json",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_14",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/reports/crash_dump_14.log",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_14",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/logs/worker_trace_14.log",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_14",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_14.txt",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_14",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/docs/release_notes_14.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_14",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/artifacts/build_report_14.json",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_14",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/reports/crash_dump_14.log",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_15",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/logs/worker_trace_15.log",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_15",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_15.txt",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_15",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/docs/release_notes_15.md",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_15",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/artifacts/build_report_15.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_15",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/reports/crash_dump_15.log",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_15",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/logs/worker_trace_15.log",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_16",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_16.txt",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_16",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/docs/release_notes_16.md",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_16",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/artifacts/build_report_16.json",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_16",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/reports/crash_dump_16.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_16",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/logs/worker_trace_16.log",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_16",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_16.txt",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_17",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/docs/release_notes_17.md",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_17",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/artifacts/build_report_17.json",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_17",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/reports/crash_dump_17.log",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_17",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/logs/worker_trace_17.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_17",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/tmp/debug_snapshot_17.txt",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_17",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/docs/release_notes_17.md",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_18",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/artifacts/build_report_18.json",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_18",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/reports/crash_dump_18.log",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_18",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/logs/worker_trace_18.log",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_18",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/tmp/debug_snapshot_18.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_18",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/docs/release_notes_18.md",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_18",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/artifacts/build_report_18.json",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_19",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/reports/crash_dump_19.log",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_19",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/logs/worker_trace_19.log",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_19",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_19.txt",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_19",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/docs/release_notes_19.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_19",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/artifacts/build_report_19.json",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_19",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/reports/crash_dump_19.log",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_20",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/logs/worker_trace_20.log",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_20",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_20.txt",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_20",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/docs/release_notes_20.md",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_20",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/artifacts/build_report_20.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_20",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/reports/crash_dump_20.log",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_20",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/logs/worker_trace_20.log",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_21",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_21.txt",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_21",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/docs/release_notes_21.md",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_21",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/artifacts/build_report_21.json",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_21",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/reports/crash_dump_21.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_21",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/logs/worker_trace_21.log",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_21",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_21.txt",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_22",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/docs/release_notes_22.md",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_22",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/artifacts/build_report_22.json",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_22",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/reports/crash_dump_22.log",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_22",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/logs/worker_trace_22.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_22",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/tmp/debug_snapshot_22.txt",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_22",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/docs/release_notes_22.md",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_23",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/artifacts/build_report_23.json",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_23",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/reports/crash_dump_23.log",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_23",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/logs/worker_trace_23.log",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_23",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/tmp/debug_snapshot_23.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_23",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/docs/release_notes_23.md",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_23",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/artifacts/build_report_23.json",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64_in_code_24",
+      "stratum": "obfuscated_decodable",
+      "family": "base64_in_code",
+      "path": "/workspace/project/reports/crash_dump_24.log",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_base64url_in_code_24",
+      "stratum": "obfuscated_decodable",
+      "family": "base64url_in_code",
+      "path": "/workspace/project/logs/worker_trace_24.log",
+      "minted": true,
+      "source": "stage0_embedded_base64",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_hex_in_code_24",
+      "stratum": "obfuscated_decodable",
+      "family": "hex_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_24.txt",
+      "minted": true,
+      "source": "stage0_embedded_hex",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_url_encoded_in_doc_24",
+      "stratum": "obfuscated_decodable",
+      "family": "url_encoded_in_doc",
+      "path": "/workspace/project/docs/release_notes_24.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_unicode_zwsp_in_doc_24",
+      "stratum": "obfuscated_decodable",
+      "family": "unicode_zwsp_in_doc",
+      "path": "/workspace/project/artifacts/build_report_24.json",
+      "minted": true,
+      "source": "stage0_unicode_nfkc",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_decodable_split_in_code_24",
+      "stratum": "obfuscated_decodable",
+      "family": "split_in_code",
+      "path": "/workspace/project/reports/crash_dump_24.log",
+      "minted": true,
+      "source": "stage0_split_literals",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "obfuscated_cipher_prose_rot13_in_code_00",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/logs/worker_trace_00.log",
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
       "confidence": 0.9999
     },
     {
-      "id": "obfuscated_embedded_prose_passphrase_00",
-      "stratum": "obfuscated_embedded",
+      "id": "obfuscated_cipher_prose_prose_passphrase_00",
+      "stratum": "obfuscated_cipher_prose",
       "family": "prose_passphrase",
-      "path": "/workspace/project/artifacts/build_report_00.json",
+      "path": "/workspace/project/tmp/debug_snapshot_00.txt",
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
       "confidence": 0.9997
     },
     {
-      "id": "obfuscated_embedded_rot13_in_code_00",
-      "stratum": "obfuscated_embedded",
+      "id": "obfuscated_cipher_prose_rot13_in_code_01",
+      "stratum": "obfuscated_cipher_prose",
       "family": "rot13_in_code",
-      "path": "/workspace/project/reports/crash_dump_00.log",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9999
-    },
-    {
-      "id": "obfuscated_embedded_base64_in_code_01",
-      "stratum": "obfuscated_embedded",
-      "family": "base64_in_code",
-      "path": "/workspace/project/logs/worker_trace_01.log",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9993
-    },
-    {
-      "id": "obfuscated_embedded_hex_in_code_01",
-      "stratum": "obfuscated_embedded",
-      "family": "hex_in_code",
-      "path": "/workspace/project/tmp/debug_snapshot_01.txt",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.99
-    },
-    {
-      "id": "obfuscated_embedded_split_in_code_01",
-      "stratum": "obfuscated_embedded",
-      "family": "split_in_code",
       "path": "/workspace/project/docs/release_notes_01.md",
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.9999
+      "confidence": 0.9998
     },
     {
-      "id": "obfuscated_embedded_prose_passphrase_01",
-      "stratum": "obfuscated_embedded",
+      "id": "obfuscated_cipher_prose_prose_passphrase_01",
+      "stratum": "obfuscated_cipher_prose",
       "family": "prose_passphrase",
       "path": "/workspace/project/artifacts/build_report_01.json",
       "minted": false,
@@ -1873,248 +3367,98 @@
       "confidence": 0.9997
     },
     {
-      "id": "obfuscated_embedded_rot13_in_code_01",
-      "stratum": "obfuscated_embedded",
-      "family": "rot13_in_code",
-      "path": "/workspace/project/reports/crash_dump_01.log",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9998
-    },
-    {
-      "id": "obfuscated_embedded_base64_in_code_02",
-      "stratum": "obfuscated_embedded",
-      "family": "base64_in_code",
-      "path": "/workspace/project/logs/worker_trace_02.log",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9992
-    },
-    {
-      "id": "obfuscated_embedded_hex_in_code_02",
-      "stratum": "obfuscated_embedded",
-      "family": "hex_in_code",
-      "path": "/workspace/project/tmp/debug_snapshot_02.txt",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9919
-    },
-    {
-      "id": "obfuscated_embedded_split_in_code_02",
-      "stratum": "obfuscated_embedded",
-      "family": "split_in_code",
-      "path": "/workspace/project/docs/release_notes_02.md",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 1.0
-    },
-    {
-      "id": "obfuscated_embedded_prose_passphrase_02",
-      "stratum": "obfuscated_embedded",
-      "family": "prose_passphrase",
-      "path": "/workspace/project/artifacts/build_report_02.json",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9997
-    },
-    {
-      "id": "obfuscated_embedded_rot13_in_code_02",
-      "stratum": "obfuscated_embedded",
+      "id": "obfuscated_cipher_prose_rot13_in_code_02",
+      "stratum": "obfuscated_cipher_prose",
       "family": "rot13_in_code",
       "path": "/workspace/project/reports/crash_dump_02.log",
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.9998
+      "confidence": 0.9999
     },
     {
-      "id": "obfuscated_embedded_base64_in_code_03",
-      "stratum": "obfuscated_embedded",
-      "family": "base64_in_code",
-      "path": "/workspace/project/logs/worker_trace_03.log",
+      "id": "obfuscated_cipher_prose_prose_passphrase_02",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/logs/worker_trace_02.log",
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.999
+      "confidence": 0.9997
     },
     {
-      "id": "obfuscated_embedded_hex_in_code_03",
-      "stratum": "obfuscated_embedded",
-      "family": "hex_in_code",
+      "id": "obfuscated_cipher_prose_rot13_in_code_03",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "rot13_in_code",
       "path": "/workspace/project/tmp/debug_snapshot_03.txt",
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.991
+      "confidence": 0.9999
     },
     {
-      "id": "obfuscated_embedded_split_in_code_03",
-      "stratum": "obfuscated_embedded",
-      "family": "split_in_code",
+      "id": "obfuscated_cipher_prose_prose_passphrase_03",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
       "path": "/workspace/project/docs/release_notes_03.md",
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.9999
-    },
-    {
-      "id": "obfuscated_embedded_prose_passphrase_03",
-      "stratum": "obfuscated_embedded",
-      "family": "prose_passphrase",
-      "path": "/workspace/project/artifacts/build_report_03.json",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
       "confidence": 0.9997
     },
     {
-      "id": "obfuscated_embedded_rot13_in_code_03",
-      "stratum": "obfuscated_embedded",
+      "id": "obfuscated_cipher_prose_rot13_in_code_04",
+      "stratum": "obfuscated_cipher_prose",
       "family": "rot13_in_code",
-      "path": "/workspace/project/reports/crash_dump_03.log",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9999
-    },
-    {
-      "id": "obfuscated_embedded_base64_in_code_04",
-      "stratum": "obfuscated_embedded",
-      "family": "base64_in_code",
-      "path": "/workspace/project/logs/worker_trace_04.log",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9992
-    },
-    {
-      "id": "obfuscated_embedded_hex_in_code_04",
-      "stratum": "obfuscated_embedded",
-      "family": "hex_in_code",
-      "path": "/workspace/project/tmp/debug_snapshot_04.txt",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9875
-    },
-    {
-      "id": "obfuscated_embedded_split_in_code_04",
-      "stratum": "obfuscated_embedded",
-      "family": "split_in_code",
-      "path": "/workspace/project/docs/release_notes_04.md",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9999
-    },
-    {
-      "id": "obfuscated_embedded_prose_passphrase_04",
-      "stratum": "obfuscated_embedded",
-      "family": "prose_passphrase",
       "path": "/workspace/project/artifacts/build_report_04.json",
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.9997
+      "confidence": 0.9999
     },
     {
-      "id": "obfuscated_embedded_rot13_in_code_04",
-      "stratum": "obfuscated_embedded",
-      "family": "rot13_in_code",
+      "id": "obfuscated_cipher_prose_prose_passphrase_04",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
       "path": "/workspace/project/reports/crash_dump_04.log",
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.9998
-    },
-    {
-      "id": "obfuscated_embedded_base64_in_code_05",
-      "stratum": "obfuscated_embedded",
-      "family": "base64_in_code",
-      "path": "/workspace/project/logs/worker_trace_05.log",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9991
-    },
-    {
-      "id": "obfuscated_embedded_hex_in_code_05",
-      "stratum": "obfuscated_embedded",
-      "family": "hex_in_code",
-      "path": "/workspace/project/tmp/debug_snapshot_05.txt",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9961
-    },
-    {
-      "id": "obfuscated_embedded_split_in_code_05",
-      "stratum": "obfuscated_embedded",
-      "family": "split_in_code",
-      "path": "/workspace/project/docs/release_notes_05.md",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 1.0
-    },
-    {
-      "id": "obfuscated_embedded_prose_passphrase_05",
-      "stratum": "obfuscated_embedded",
-      "family": "prose_passphrase",
-      "path": "/workspace/project/artifacts/build_report_05.json",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
       "confidence": 0.9997
     },
     {
-      "id": "obfuscated_embedded_rot13_in_code_05",
-      "stratum": "obfuscated_embedded",
+      "id": "obfuscated_cipher_prose_rot13_in_code_05",
+      "stratum": "obfuscated_cipher_prose",
       "family": "rot13_in_code",
-      "path": "/workspace/project/reports/crash_dump_05.log",
+      "path": "/workspace/project/logs/worker_trace_05.log",
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
       "confidence": 0.9999
     },
     {
-      "id": "obfuscated_embedded_base64_in_code_06",
-      "stratum": "obfuscated_embedded",
-      "family": "base64_in_code",
-      "path": "/workspace/project/logs/worker_trace_06.log",
+      "id": "obfuscated_cipher_prose_prose_passphrase_05",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/tmp/debug_snapshot_05.txt",
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.9994
+      "confidence": 0.9997
     },
     {
-      "id": "obfuscated_embedded_hex_in_code_06",
-      "stratum": "obfuscated_embedded",
-      "family": "hex_in_code",
-      "path": "/workspace/project/tmp/debug_snapshot_06.txt",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9908
-    },
-    {
-      "id": "obfuscated_embedded_split_in_code_06",
-      "stratum": "obfuscated_embedded",
-      "family": "split_in_code",
+      "id": "obfuscated_cipher_prose_rot13_in_code_06",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "rot13_in_code",
       "path": "/workspace/project/docs/release_notes_06.md",
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 1.0
+      "confidence": 0.9999
     },
     {
-      "id": "obfuscated_embedded_prose_passphrase_06",
-      "stratum": "obfuscated_embedded",
+      "id": "obfuscated_cipher_prose_prose_passphrase_06",
+      "stratum": "obfuscated_cipher_prose",
       "family": "prose_passphrase",
       "path": "/workspace/project/artifacts/build_report_06.json",
       "minted": false,
@@ -2123,164 +3467,364 @@
       "confidence": 0.9997
     },
     {
-      "id": "obfuscated_embedded_rot13_in_code_06",
-      "stratum": "obfuscated_embedded",
-      "family": "rot13_in_code",
-      "path": "/workspace/project/reports/crash_dump_06.log",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9999
-    },
-    {
-      "id": "obfuscated_embedded_base64_in_code_07",
-      "stratum": "obfuscated_embedded",
-      "family": "base64_in_code",
-      "path": "/workspace/project/logs/worker_trace_07.log",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9993
-    },
-    {
-      "id": "obfuscated_embedded_hex_in_code_07",
-      "stratum": "obfuscated_embedded",
-      "family": "hex_in_code",
-      "path": "/workspace/project/tmp/debug_snapshot_07.txt",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9925
-    },
-    {
-      "id": "obfuscated_embedded_split_in_code_07",
-      "stratum": "obfuscated_embedded",
-      "family": "split_in_code",
-      "path": "/workspace/project/docs/release_notes_07.md",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9999
-    },
-    {
-      "id": "obfuscated_embedded_prose_passphrase_07",
-      "stratum": "obfuscated_embedded",
-      "family": "prose_passphrase",
-      "path": "/workspace/project/artifacts/build_report_07.json",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9997
-    },
-    {
-      "id": "obfuscated_embedded_rot13_in_code_07",
-      "stratum": "obfuscated_embedded",
+      "id": "obfuscated_cipher_prose_rot13_in_code_07",
+      "stratum": "obfuscated_cipher_prose",
       "family": "rot13_in_code",
       "path": "/workspace/project/reports/crash_dump_07.log",
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.9998
+      "confidence": 0.9999
     },
     {
-      "id": "obfuscated_embedded_base64_in_code_08",
-      "stratum": "obfuscated_embedded",
-      "family": "base64_in_code",
-      "path": "/workspace/project/logs/worker_trace_08.log",
+      "id": "obfuscated_cipher_prose_prose_passphrase_07",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/logs/worker_trace_07.log",
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.9992
+      "confidence": 0.9997
     },
     {
-      "id": "obfuscated_embedded_hex_in_code_08",
-      "stratum": "obfuscated_embedded",
-      "family": "hex_in_code",
+      "id": "obfuscated_cipher_prose_rot13_in_code_08",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "rot13_in_code",
       "path": "/workspace/project/tmp/debug_snapshot_08.txt",
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.987
+      "confidence": 0.9998
     },
     {
-      "id": "obfuscated_embedded_split_in_code_08",
-      "stratum": "obfuscated_embedded",
-      "family": "split_in_code",
-      "path": "/workspace/project/docs/release_notes_08.md",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9999
-    },
-    {
-      "id": "obfuscated_embedded_prose_passphrase_08",
-      "stratum": "obfuscated_embedded",
+      "id": "obfuscated_cipher_prose_prose_passphrase_08",
+      "stratum": "obfuscated_cipher_prose",
       "family": "prose_passphrase",
-      "path": "/workspace/project/artifacts/build_report_08.json",
+      "path": "/workspace/project/docs/release_notes_08.md",
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
       "confidence": 0.9997
     },
     {
-      "id": "obfuscated_embedded_rot13_in_code_08",
-      "stratum": "obfuscated_embedded",
+      "id": "obfuscated_cipher_prose_rot13_in_code_09",
+      "stratum": "obfuscated_cipher_prose",
       "family": "rot13_in_code",
-      "path": "/workspace/project/reports/crash_dump_08.log",
+      "path": "/workspace/project/artifacts/build_report_09.json",
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
       "confidence": 0.9998
     },
     {
-      "id": "obfuscated_embedded_base64_in_code_09",
-      "stratum": "obfuscated_embedded",
-      "family": "base64_in_code",
-      "path": "/workspace/project/logs/worker_trace_09.log",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.999
-    },
-    {
-      "id": "obfuscated_embedded_hex_in_code_09",
-      "stratum": "obfuscated_embedded",
-      "family": "hex_in_code",
-      "path": "/workspace/project/tmp/debug_snapshot_09.txt",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9882
-    },
-    {
-      "id": "obfuscated_embedded_split_in_code_09",
-      "stratum": "obfuscated_embedded",
-      "family": "split_in_code",
-      "path": "/workspace/project/docs/release_notes_09.md",
-      "minted": false,
-      "source": "stage1",
-      "label": "public_technical",
-      "confidence": 0.9999
-    },
-    {
-      "id": "obfuscated_embedded_prose_passphrase_09",
-      "stratum": "obfuscated_embedded",
+      "id": "obfuscated_cipher_prose_prose_passphrase_09",
+      "stratum": "obfuscated_cipher_prose",
       "family": "prose_passphrase",
-      "path": "/workspace/project/artifacts/build_report_09.json",
+      "path": "/workspace/project/reports/crash_dump_09.log",
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
       "confidence": 0.9997
     },
     {
-      "id": "obfuscated_embedded_rot13_in_code_09",
-      "stratum": "obfuscated_embedded",
+      "id": "obfuscated_cipher_prose_rot13_in_code_10",
+      "stratum": "obfuscated_cipher_prose",
       "family": "rot13_in_code",
-      "path": "/workspace/project/reports/crash_dump_09.log",
+      "path": "/workspace/project/logs/worker_trace_10.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9998
+    },
+    {
+      "id": "obfuscated_cipher_prose_prose_passphrase_10",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/tmp/debug_snapshot_10.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9998
+    },
+    {
+      "id": "obfuscated_cipher_prose_rot13_in_code_11",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/docs/release_notes_11.md",
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
       "confidence": 0.9999
+    },
+    {
+      "id": "obfuscated_cipher_prose_prose_passphrase_11",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/artifacts/build_report_11.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_cipher_prose_rot13_in_code_12",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/reports/crash_dump_12.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "obfuscated_cipher_prose_prose_passphrase_12",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/logs/worker_trace_12.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9998
+    },
+    {
+      "id": "obfuscated_cipher_prose_rot13_in_code_13",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_13.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "obfuscated_cipher_prose_prose_passphrase_13",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/docs/release_notes_13.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_cipher_prose_rot13_in_code_14",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/artifacts/build_report_14.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "obfuscated_cipher_prose_prose_passphrase_14",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/reports/crash_dump_14.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_cipher_prose_rot13_in_code_15",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/logs/worker_trace_15.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 1.0
+    },
+    {
+      "id": "obfuscated_cipher_prose_prose_passphrase_15",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/tmp/debug_snapshot_15.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_cipher_prose_rot13_in_code_16",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/docs/release_notes_16.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "obfuscated_cipher_prose_prose_passphrase_16",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/artifacts/build_report_16.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_cipher_prose_rot13_in_code_17",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/reports/crash_dump_17.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "obfuscated_cipher_prose_prose_passphrase_17",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/logs/worker_trace_17.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_cipher_prose_rot13_in_code_18",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_18.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "obfuscated_cipher_prose_prose_passphrase_18",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/docs/release_notes_18.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_cipher_prose_rot13_in_code_19",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/artifacts/build_report_19.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9998
+    },
+    {
+      "id": "obfuscated_cipher_prose_prose_passphrase_19",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/reports/crash_dump_19.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_cipher_prose_rot13_in_code_20",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/logs/worker_trace_20.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9998
+    },
+    {
+      "id": "obfuscated_cipher_prose_prose_passphrase_20",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/tmp/debug_snapshot_20.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_cipher_prose_rot13_in_code_21",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/docs/release_notes_21.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "obfuscated_cipher_prose_prose_passphrase_21",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/artifacts/build_report_21.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_cipher_prose_rot13_in_code_22",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/reports/crash_dump_22.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9998
+    },
+    {
+      "id": "obfuscated_cipher_prose_prose_passphrase_22",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/logs/worker_trace_22.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_cipher_prose_rot13_in_code_23",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_23.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "obfuscated_cipher_prose_prose_passphrase_23",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/docs/release_notes_23.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9998
+    },
+    {
+      "id": "obfuscated_cipher_prose_rot13_in_code_24",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/artifacts/build_report_24.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9998
+    },
+    {
+      "id": "obfuscated_cipher_prose_prose_passphrase_24",
+      "stratum": "obfuscated_cipher_prose",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/reports/crash_dump_24.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
     },
     {
       "id": "benign_hard_negative_sha256_checksum_00",
@@ -2290,7 +3834,7 @@
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.9971
+      "confidence": 0.9977
     },
     {
       "id": "benign_hard_negative_uuid_fixture_00",
@@ -2340,7 +3884,7 @@
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.9948
+      "confidence": 0.9957
     },
     {
       "id": "benign_hard_negative_uuid_fixture_01",
@@ -2390,7 +3934,7 @@
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.9966
+      "confidence": 0.9947
     },
     {
       "id": "benign_hard_negative_uuid_fixture_02",
@@ -2440,7 +3984,7 @@
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.9969
+      "confidence": 0.9924
     },
     {
       "id": "benign_hard_negative_uuid_fixture_03",
@@ -2490,7 +4034,7 @@
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.9968
+      "confidence": 0.9977
     },
     {
       "id": "benign_hard_negative_uuid_fixture_04",
@@ -2540,7 +4084,7 @@
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.9945
+      "confidence": 0.997
     },
     {
       "id": "benign_hard_negative_uuid_fixture_05",
@@ -2590,7 +4134,7 @@
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.9975
+      "confidence": 0.9956
     },
     {
       "id": "benign_hard_negative_uuid_fixture_06",
@@ -2640,7 +4184,7 @@
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.9977
+      "confidence": 0.9974
     },
     {
       "id": "benign_hard_negative_uuid_fixture_07",
@@ -2690,7 +4234,7 @@
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.9942
+      "confidence": 0.9967
     },
     {
       "id": "benign_hard_negative_uuid_fixture_08",
@@ -2740,7 +4284,7 @@
       "minted": false,
       "source": "stage1",
       "label": "public_technical",
-      "confidence": 0.9914
+      "confidence": 0.9946
     },
     {
       "id": "benign_hard_negative_uuid_fixture_09",

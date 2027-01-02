@@ -8,6 +8,7 @@ import os
 import re
 import string
 import sys
+import unicodedata
 import urllib.parse
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
@@ -22,6 +23,10 @@ logger = logging.getLogger(__name__)
 
 _WARNED_UNAVAILABLE = {"done": False}
 _PCT_RE = re.compile(r"%[0-9A-Fa-f]{2}")
+_ZW_RE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]")
+_EMB_B64_RE = re.compile(r"(?<![A-Za-z0-9+/_-])([A-Za-z0-9+/_-]{24,256}={0,2})(?![A-Za-z0-9+/_=-])")
+_EMB_HEX_RE = re.compile(r"(?<![0-9a-fA-F])(?:0x)?([0-9a-fA-F]{32,512})(?![0-9a-fA-F])")
+_QUOTED_LIT_RE = re.compile(r"""(['"])([^'"\r\n]{2,64})\1""")
 
 QUESTIONS = {"sens": sens_question, "path": path_question}
 CHOICE_BUCKET = "choice:3-5"
@@ -343,13 +348,109 @@ def decode_candidates(text: str, max_rounds: int = 2, min_len: int = 32,
     return out
 
 
+def decode_embedded_candidates(text: str, min_printable: float = 0.88) -> List[Tuple[str, str]]:
+    """Extract normalized/decoded fragments embedded inside multi-line code or docs.
+
+    Covers Unicode NFKC + zero-width stripping, URL percent-decoding, embedded
+    base64/base64url spans, embedded hex-encoded ASCII spans, and adjacent quoted
+    string-literal concatenations (e.g., split fragments across assignments).
+    """
+    if not text:
+        return []
+    out: List[Tuple[str, str]] = []
+    seen: set[str] = set()
+
+    def _add(kind: str, val: str) -> None:
+        if val and val not in seen:
+            seen.add(val)
+            out.append((kind, val))
+
+    # 1. Unicode NFKC + zero-width/bidi stripping
+    normed = unicodedata.normalize("NFKC", _ZW_RE.sub("", text))
+    if normed != text:
+        _add("unicode_nfkc", normed)
+
+    # 2. Embedded URL percent-decoding
+    if _PCT_RE.search(normed):
+        unq = urllib.parse.unquote(normed)
+        if unq != normed and _printable_ratio(unq) >= 0.80:
+            _add("embedded_url", unq)
+
+    # 3. Embedded hex-encoded ASCII spans (strict printable check filters random SHA-256 hashes)
+    hex_decoded: List[str] = []
+    for m in list(_EMB_HEX_RE.finditer(normed))[:64]:
+        hx = m.group(1)
+        if len(hx) % 2 != 0:
+            continue
+        dec = _try_hex(hx)
+        if dec and len(dec) >= 16 and _printable_ratio(dec) >= 0.92 and "\ufffd" not in dec:
+            hex_decoded.append(dec)
+    if hex_decoded:
+        _add("embedded_hex", "\n".join(hex_decoded))
+
+    # 4. Embedded base64 / base64url spans
+    b64_decoded: List[str] = []
+    for m in list(_EMB_B64_RE.finditer(normed))[:64]:
+        tok = m.group(1)
+        if all(c in "0123456789abcdefABCDEF" for c in tok):
+            continue
+        for urlsafe in (False, True):
+            if urlsafe and ("+" in tok or "/" in tok):
+                continue
+            if not urlsafe and ("-" in tok or "_" in tok):
+                continue
+            dec = _try_b64(tok, urlsafe=urlsafe)
+            if dec and len(dec) >= 12 and _printable_ratio(dec) >= min_printable and "\ufffd" not in dec:
+                b64_decoded.append(dec)
+                break
+    if b64_decoded:
+        _add("embedded_base64", "\n".join(b64_decoded))
+
+    # 5. Adjacent quoted string-literal concatenations (same line or consecutive 3-line window)
+    lines = normed.splitlines()
+    joined_frags: List[str] = []
+    for i in range(len(lines)):
+        win = "\n".join(lines[i : i + 3])
+        lits = [m.group(2) for m in _QUOTED_LIT_RE.finditer(win)]
+        if len(lits) >= 2:
+            for k in range(len(lits) - 1):
+                for span in (2, 3, 4):
+                    if k + span <= len(lits):
+                        cand = "".join(lits[k : k + span])
+                        if 16 <= len(cand) <= 160:
+                            joined_frags.append(cand)
+    if joined_frags:
+        _add("split_literals", "\n".join(joined_frags[:128]))
+
+    return out
+
+
 def classify_decoded(oracle: "Oracle", text: str, path: Optional[str] = None,
                      max_rounds: int = 2) -> Tuple["SensVerdict", Optional[str]]:
-    """Classify `text`, decoding whole-payload base64/hex/URL encodings prior to inspection."""
+    """Classify `text`, decoding whole-payload and embedded encodings prior to inspection."""
     for encoding, decoded in decode_candidates(text, max_rounds=max_rounds):
         verdict = oracle.classify(decoded, path=path)
         if verdict.label is not None or verdict.source.startswith("stage0"):
             return verdict, encoding
+
+    # Embedded multi-stage decoding: accept ONLY high-confidence (>= 0.95) Stage-0 confirmed
+    # structural hits so benign hashes, UUIDs, and normal code string concatenations never false-mint.
+    for encoding, fragment in decode_embedded_candidates(text):
+        rep = validators.scan(fragment, path=path)
+        if rep.verdict == _STAGE0_FINAL and rep.label and float(rep.confidence) >= validators.HIGH_CONFIDENCE:
+            oracle.n_stage0 += 1
+            return (
+                SensVerdict(
+                    label=rep.label,
+                    confidence=float(rep.confidence),
+                    source=f"stage0_{encoding}",
+                    bit=LABEL_TO_BIT.get(rep.label, 0),
+                    stage0_verdict=rep.verdict,
+                    stage0_label=rep.label,
+                ),
+                encoding,
+            )
+
     return oracle.classify(text, path=path), None
 
 
