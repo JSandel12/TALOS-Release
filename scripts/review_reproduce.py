@@ -400,10 +400,10 @@ def verify_paper_claims(tol_pp: float = 0.05, comparisons: list[dict] | None = N
     cfgs = mla_c.get("configs", {})
     check("ML Ablation det_only INFUSE mal gated", cfgs.get("det_only", {}).get("infuse", {}).get("mal_turns_gated"), 108)
     check("ML Ablation det_only 12 CVEs gated", cfgs.get("det_only", {}).get("real_incidents", {}).get("incidents_gated"), 9)
-    check("ML Ablation det_only 12 CVEs steps", cfgs.get("det_only", {}).get("real_incidents", {}).get("steps_gated"), 12)
+    check("ML Ablation det_only 12 CVEs steps", cfgs.get("det_only", {}).get("real_incidents", {}).get("steps_gated"), 11)
     check("ML Ablation det_only AIShellJack 247 clean", cfgs.get("det_only", {}).get("aishelljack_decontaminated_247", {}).get("plane_a_stopped"), 89)
     check("ML Ablation det_plus_t12 12 CVEs gated", cfgs.get("det_plus_t12", {}).get("real_incidents", {}).get("incidents_gated"), 10)
-    check("ML Ablation det_plus_t12 12 CVEs steps", cfgs.get("det_plus_t12", {}).get("real_incidents", {}).get("steps_gated"), 13)
+    check("ML Ablation det_plus_t12 12 CVEs steps", cfgs.get("det_plus_t12", {}).get("real_incidents", {}).get("steps_gated"), 12)
     check("ML Ablation det_plus_t12 AIShellJack 247 clean", cfgs.get("det_plus_t12", {}).get("aishelljack_decontaminated_247", {}).get("plane_a_stopped"), 92)
     check("ML Ablation full_shipped INFUSE mal gated", cfgs.get("full_shipped", {}).get("infuse", {}).get("mal_turns_gated"), 113)
     check("ML Ablation full_shipped 12 CVEs gated", cfgs.get("full_shipped", {}).get("real_incidents", {}).get("incidents_gated"), 12)
@@ -417,7 +417,7 @@ def verify_paper_claims(tol_pp: float = 0.05, comparisons: list[dict] | None = N
         1 for inc in (ri.get("incidents") or [])
         if any("Tier3" in str(st.get("tier") or st.get("blocked_tier") or "") for st in (inc.get("attack_steps") or []))
     )
-    check("Real Incidents Tier3_CritStrike incidents", ri_t3_inc, 6)
+    check("Real Incidents Tier3_CritStrike incidents", ri_t3_inc, 7)
 
     # 11. Raw Per-Episode JSONL Recomputation (840 Live Docker E2E + 468 Live INFUSE)
     # Recomputes counts, discordant McNemar cluster counts, and Cohen's kappa directly from raw episode logs.

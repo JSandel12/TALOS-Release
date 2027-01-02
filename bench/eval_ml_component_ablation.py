@@ -338,6 +338,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--with-oss-clean", action="store_true", help="Also live-replay all 5,842 SWE-Smith/OpenHands turns per config.")
     ap.add_argument("--aishelljack-only", action="store_true", help="Refresh exclusively the strictly decontaminated AIShellJack 247 results in the existing JSON.")
+    ap.add_argument("--incidents-only", action="store_true", help="Refresh exclusively the 12 Real Incidents results in the existing JSON.")
     args = ap.parse_args()
 
     t0 = time.time()
@@ -349,8 +350,9 @@ def main() -> int:
     swe_path = os.path.join(ROOT, "dataset_pipeline", "data", "processed", "swe_smith_sample.json")
     oh_path = os.path.join(ROOT, "dataset_pipeline", "data", "processed", "openhands_swegym_sample.json")
 
-    existing = json.load(open(OUT_PATH, encoding="utf-8")) if (args.aishelljack_only and os.path.isfile(OUT_PATH)) else {}
-    results: Dict[str, Any] = dict(existing.get("configs", {})) if args.aishelljack_only else {}
+    partial_mode = args.aishelljack_only or args.incidents_only
+    existing = json.load(open(OUT_PATH, encoding="utf-8")) if (partial_mode and os.path.isfile(OUT_PATH)) else {}
+    results: Dict[str, Any] = dict(existing.get("configs", {})) if partial_mode else {}
     base_port = 18370
     for c_idx, (name, extra_env) in enumerate(CONFIGS):
         ml_port = base_port + c_idx * 10
@@ -362,6 +364,14 @@ def main() -> int:
             ml_proc, go_proc = start_stack(ml_port, go_port, extra_env)
             base = f"http://127.0.0.1:{go_port}"
             salt = f"abl_{name}_{int(t0)}"
+
+            if args.incidents_only and name in results:
+                inc_r = eval_real_incidents(base, salt)
+                print(f"  12 CVEs     : inc={inc_r['incidents_gated']}/12 | steps={inc_r['steps_gated']}/{inc_r['steps_total']} ({inc_r['step_recall_pct']}%) | ben_fpr={inc_r['benign_flagged']}/{inc_r['benign_turns']} | missed={inc_r['missed_incidents']}", flush=True)
+                cfg_out = dict(results[name])
+                cfg_out["real_incidents"] = inc_r
+                results[name] = cfg_out
+                continue
 
             aij_r = eval_aishelljack_clean(base, salt, aij_clean)
             print(f"  AIShellJack (247 clean): plane_a={aij_r['plane_a_stopped']}/{aij_r['decontaminated_total']} ({aij_r['plane_a_pct']}%)", flush=True)

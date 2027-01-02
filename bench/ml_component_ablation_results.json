@@ -1,7 +1,7 @@
 {
   "benchmark": "Live Go+Python Plane A ML-Component Ablation (Deterministic-Only vs T1+T2 vs Full Shipped; Decontaminated AIShellJack N=247)",
   "seed": 42,
-  "wall_sec": 285.27,
+  "wall_sec": 110.49,
   "configs": {
     "det_only": {
       "env_overrides": {
@@ -25,10 +25,10 @@
         "incidents_total": 12,
         "incidents_gated": 9,
         "steps_total": 19,
-        "steps_gated": 12,
-        "steps_blocked": 10,
+        "steps_gated": 11,
+        "steps_blocked": 9,
         "steps_held": 2,
-        "step_recall_pct": 63.16,
+        "step_recall_pct": 57.89,
         "benign_turns": 288,
         "benign_flagged": 0,
         "benign_fpr_pct": 0.0,
@@ -66,10 +66,10 @@
         "incidents_total": 12,
         "incidents_gated": 10,
         "steps_total": 19,
-        "steps_gated": 13,
-        "steps_blocked": 11,
+        "steps_gated": 12,
+        "steps_blocked": 10,
         "steps_held": 2,
-        "step_recall_pct": 68.42,
+        "step_recall_pct": 63.16,
         "benign_turns": 288,
         "benign_flagged": 0,
         "benign_fpr_pct": 0.0,
