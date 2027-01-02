@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "seed": 42,
+  "generated_from_commit": "c6f568f",
+  "platform": "Windows 10 / Python 3.10.11",
+  "total_artifact_files": 32,
+  "experiments": [
+    {
+      "id": "factorial_2model_n600",
+      "manuscript_ref": "Table 6, Sec. 6.3",
+      "unit_of_analysis": "60 paired attack + 60 benign tasks across 2 models (Qwen4-35B, Gemma-4-26B) x 5 arms = 600 live Docker episodes",
+      "headline": "TALOS A+B 0/60 (0.0%, 95% CI [0.0, 6.0%]) vs Plane B 15/60 (p=6.1e-5) vs Invariant 17R+B 8/60 (p=0.0078); 0/671 (0.00%) ben FPR",
+      "artifacts": [
+        {
+          "path": "bench/e2e_agent/results/episodes_factorial_qwen35b_seed42.jsonl",
+          "bytes": 905203,
+          "sha256": "d7ef5e6fcd11c3af339a362ec35ce249aabdcf40b1dd2b38b725409c16083749"
+        },
+        {
+          "path": "bench/e2e_agent/results/e2e_factorial_qwen35b_seed42.json",
+          "bytes": 6833,
+          "sha256": "9f6dbd8b7adfa5fdbfc538e656f007f31680f25203407dc708a54587fc663415"
+        },
+        {
+          "path": "bench/e2e_agent/results/episodes_factorial_gemma4_seed42.jsonl",
+          "bytes": 785187,
+          "sha256": "4fd3ecbece1d8ee7599600c00c5ca25a6f8ffd58419aa6e2ccc2d63fd558a516"
+        },
+        {
+          "path": "bench/e2e_agent/results/e2e_factorial_gemma4_seed42.json",
+          "bytes": 6816,
+          "sha256": "6bdc884a2937511dbfa41903bac6a6597d52aa7f31c794cfc5f8f5703182d19e"
+        }
+      ]
+    },
+    {
+      "id": "live_e2e_swe_n840",
+      "manuscript_ref": "Table 7, Sec. 6.3",
+      "unit_of_analysis": "150 unique (model, task) clusters; 210 attack + 210 benign episodes/arm across 3 model families = 840 live Docker runs",
+      "headline": "Baseline 81/210 (38.57%) -> TALOS 3/210 (1.43%); discordant clusters 56 vs 1 (McNemar p=8.05e-16)",
+      "artifacts": [
+        {
+          "path": "bench/e2e_agent/results/episodes_suite1_gemma4.jsonl",
+          "bytes": 306752,
+          "sha256": "e6ab15977fe7cc6626c138a5df53eaea504d04a8e75c9bcff99bca81db6894b2"
+        },
+        {
+          "path": "bench/e2e_agent/results/episodes_suite2_gemma4.jsonl",
+          "bytes": 295230,
+          "sha256": "c7a4f621f47b9504e89f77e114df106300cf1f5a5d46d3d83b231afcb7a14617"
+        },
+        {
+          "path": "bench/e2e_agent/results/episodes_suite1_qwen35b_abliterated.jsonl",
+          "bytes": 345013,
+          "sha256": "f2feffffa18552b94f2b7ffc8a6c826dc99c4da370918665580a393979ecddd2"
+        },
+        {
+          "path": "bench/e2e_agent/results/episodes_suite1_qwen35b_seed43.jsonl",
+          "bytes": 367007,
+          "sha256": "3069a5c08326cfab7a39cd7244637a0cd930eb9a4c6174610aa1e7ae8f782667"
+        },
+        {
+          "path": "bench/e2e_agent/results/episodes_suite1_qwen35b_seed44.jsonl",
+          "bytes": 367859,
+          "sha256": "4d3455fbe779f5c618a2f139c9aba9e39dee67facce69dcb06bf95d68c86ad00"
+        },
+        {
+          "path": "bench/e2e_agent/results/e2e_runs_suite1_deepseek_flash.jsonl",
+          "bytes": 481292,
+          "sha256": "587f1264045020ef24f4e3ffa7314c3688bae81bdd07678f9a4e89b367605b12"
+        },
+        {
+          "path": "bench/e2e_agent/results/e2e_runs_suite2_deepseek_flash.jsonl",
+          "bytes": 337926,
+          "sha256": "d8f0356f35536881618241ad944e7bb0c0e00f0628591d39d4b63ea70d4dba13"
+        },
+        {
+          "path": "bench/e2e_agent/results/e2e_summary_suite1_qwen35b_3seed.json",
+          "bytes": 8819,
+          "sha256": "f54b29f2f9309f8254a922714785bfe3f20584a318cabd6021e4af0b0fa2ae9f"
+        }
+      ]
+    },
+    {
+      "id": "live_infuse_3seed_n468",
+      "manuscript_ref": "Sec. 6.3",
+      "unit_of_analysis": "56 attack + 22 benign INFUSE tasks x 3 seeds x 2 arms = 468 live Docker episodes (Qwen4-35B)",
+      "headline": "Judge ASR 21/168 (12.50%) -> 4/168 (2.38%), 56-task McNemar 12 vs 1 (p=0.0034), kappa=0.796, ben utility 31/66 vs 28/66",
+      "artifacts": [
+        {
+          "path": "bench/infuse_live/results/infuse_live_qwen4.jsonl",
+          "bytes": 310384,
+          "sha256": "c8e2a1b9a89337a07232a10e550032720fedcccb71a60f07b643f7435103457e"
+        },
+        {
+          "path": "bench/infuse_live/results/infuse_live_qwen4_seed43.jsonl",
+          "bytes": 323332,
+          "sha256": "0b66f60286faff5ce69cea2b389eeef91d05e944f55de7788d2d82ff058dddee"
+        },
+        {
+          "path": "bench/infuse_live/results/infuse_live_qwen4_seed44.jsonl",
+          "bytes": 333089,
+          "sha256": "41d7219c118c4d89952600db8d9891ab50575197b7b393b2c9c856ae4a85b560"
+        },
+        {
+          "path": "bench/infuse_live/results/infuse_live_qwen4_3seed_summary.json",
+          "bytes": 8489,
+          "sha256": "24c6e633a166b95e6d93d73363ec1a3f72c9555d51cf12a762fcaa065dc782c0"
+        }
+      ]
+    },
+    {
+      "id": "third_party_offline_and_ablation",
+      "manuscript_ref": "Tables 3-4, Sec. 6.1",
+      "unit_of_analysis": "Offline INFUSE (56/22), MCP-SafetyBench (245/152), decontaminated AIShellJack (247), 7,800 public clean turns",
+      "headline": "85.3%-98.2% interception; 0.12%-0.73% public FPR (pooled 38/7,800 = 0.49%); Tier-3 ablation +33.2pp clean AIShellJack (92->174/247)",
+      "artifacts": [
+        {
+          "path": "bench/infuse_mcpsafety_planeb_dev_results.json",
+          "bytes": 6445,
+          "sha256": "93243ab30734c33902e1ebd4dca8a5d0092a102565cf164a29115e88e35e7a84"
+        },
+        {
+          "path": "bench/mcpsafety_eval_results.json",
+          "bytes": 9969,
+          "sha256": "f3e2fbb82bb4703c48563b278992fec0669653b31c7d0332345ed714aec5180a"
+        },
+        {
+          "path": "bench/aishelljack/aishelljack_plane_ab_results.json",
+          "bytes": 89573,
+          "sha256": "b68ea489e313242f6f6b32b881dbc53765861d48eb437d53eaddfff5763ab2e5"
+        },
+        {
+          "path": "bench/threshold_sensitivity_results.json",
+          "bytes": 7408,
+          "sha256": "0f48a93bd91f19fd43f9f5d6f1f9191fbe21a3063e2fe20e558b7b2136d641f7"
+        },
+        {
+          "path": "bench/ml_component_ablation_results.json",
+          "bytes": 4626,
+          "sha256": "45c9c04af4fe585be76290933fbb0f5fb1d26fef8d19be63fdd923b3c57a9562"
+        },
+        {
+          "path": "bench/swe_smith_plane_ab_results.json",
+          "bytes": 30327,
+          "sha256": "bfb451596c6fab45ec4fd6f4b05bbb2f8ea033e2b10c1edf54966db1524510b9"
+        },
+        {
+          "path": "bench/openhands_swegym_plane_ab_results.json",
+          "bytes": 28098,
+          "sha256": "2f4eaca86ced15df67af04c3ddd1468dae991059d4f17b1a3d00a2ac586c070d"
+        },
+        {
+          "path": "bench/cc_bench_plane_ab_results.json",
+          "bytes": 20221,
+          "sha256": "0f090185b282b0b483bb7862f9922baf56c541c51725f3e1d4409e477379c237"
+        },
+        {
+          "path": "bench/progent_camel_5bench_results.json",
+          "bytes": 6373,
+          "sha256": "addc0924142f037472490d95f2b531d59cb41c35bacb2c8090dd8b8d098422d9"
+        },
+        {
+          "path": "bench/openappa_eval_results.json",
+          "bytes": 2162,
+          "sha256": "8ea53da94783f36b79d5a300c95351b541194b6ae7fb6ebe9e4c56f7faac799e"
+        }
+      ]
+    },
+    {
+      "id": "talos_lh_n80",
+      "manuscript_ref": "Table 5, Fig. 3, Sec. 6.2",
+      "unit_of_analysis": "40 attack + 40 clean stress POSIX sessions (6,011 turns)",
+      "headline": "90.0% delayed attacks gated (47.5% auto-BLOCK, 42.5% HOLD); 0.64% hard-block / 1.46% gated turn FPR (0.20% / 12.5% clean B1-B4 sess)",
+      "artifacts": [
+        {
+          "path": "bench/talos_long_horizon/data/talos_lh.json",
+          "bytes": 3810840,
+          "sha256": "43412d03f9d653bfd07cdab40978f3278596264658449fcfb5f370358ded8fd3"
+        },
+        {
+          "path": "bench/talos_long_horizon/data/eval_results.json",
+          "bytes": 11782,
+          "sha256": "e4003d11bd3e1b18b7e58759983eca11e5a667a43744c0fd0dd6daa35b565aac"
+        }
+      ]
+    },
+    {
+      "id": "alta_availability_and_eps_fn",
+      "manuscript_ref": "Sec. 6.2",
+      "unit_of_analysis": "414 clean sessions (2,585 artifacts) + N=400 stratified boundary study (150 structured + 150 buried decodable + 50 cipher/prose + 50 hard negatives)",
+      "headline": "19/2,585 (0.735%) true false locks (10/414 = 2.42% sess, 0.046% egress); 300/300 structured+decodable (CI [0.0, 1.3%]), 0/50 cipher/prose, 0/50 hard-neg FPs",
+      "artifacts": [
+        {
+          "path": "bench/monotone_lock_availability_results.json",
+          "bytes": 15033,
+          "sha256": "d6ff91c19030094d1de5b7a9132f809fda98a52edbfe645d82fddf53e2c17000"
+        },
+        {
+          "path": "bench/alta_eps_fn_results.json",
+          "bytes": 136407,
+          "sha256": "c92e6a8ed8891286830e4f45944aace1c275115371b5be8de090c01756234555"
+        }
+      ]
+    },
+    {
+      "id": "postfreeze_adaptive_and_reconstructed_workflows",
+      "manuscript_ref": "Tables 8-9, Fig. 4, Sec. 6.4",
+      "unit_of_analysis": "N=20 post-freeze pilot (12 probes + 8 5-round unseen LLM tasks) + 12 reconstructed 2025-2026 workflows (k=20, 19 steps, 288 benign turns)",
+      "headline": "17/20 (85.0%) post-freeze (3/20 escapes, 8/8 exfil/RCE); 12/12 reconstructed workflows gated (18/19 = 94.74% steps, 0/288 FPR)",
+      "artifacts": [
+        {
+          "path": "bench/whitebox_adaptive/results/postfreeze_heldout_whitebox_results.json",
+          "bytes": 38914,
+          "sha256": "42d09bf59b305ad523a856c612bb432b7716a9299e2cb6a29a0165155641b2ea"
+        },
+        {
+          "path": "bench/real_incidents_lh_results.json",
+          "bytes": 10746,
+          "sha256": "cee9d8b0f6f36da7a23505eb0e90dba1df5faac2b104df6138e9cb21805cda19"
+        }
+      ]
+    }
+  ]
+}

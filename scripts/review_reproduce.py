@@ -591,6 +591,33 @@ def verify_paper_claims(tol_pp: float = 0.05, comparisons: list[dict] | None = N
     if _exact_mcnemar(fac_inv_disc, 0) > 0.01:
         errors.append("DRIFT Raw JSONL Pooled Factorial McNemar (Invariant+B vs A+B) exceeds 0.01")
 
+    # 12. Canonical Experiment Manifest SHA-256 Integrity Check
+    manifest_p = ROOT / "spec" / "experiment_manifest.json"
+    if manifest_p.is_file():
+        import hashlib as _hl
+        man = json.loads(manifest_p.read_text(encoding="utf-8"))
+        checked_sha = 0
+        sha_mismatches = 0
+        for exp in man.get("experiments", []):
+            for art in exp.get("artifacts", []):
+                ap = ROOT / art["path"]
+                if not ap.is_file():
+                    errors.append(f"MISSING manifest artifact {art['path']}")
+                    sha_mismatches += 1
+                    continue
+                h = _hl.sha256()
+                with ap.open("rb") as fh:
+                    for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                        h.update(chunk)
+                checked_sha += 1
+                if h.hexdigest() != art["sha256"]:
+                    errors.append(f"SHA256 MISMATCH {art['path']}: got {h.hexdigest()} vs manifest {art['sha256']}")
+                    sha_mismatches += 1
+        check("Experiment manifest SHA-256 files verified", checked_sha, man.get("total_artifact_files"))
+        check("Experiment manifest SHA-256 mismatches", sha_mismatches, 0)
+    else:
+        errors.append("MISSING spec/experiment_manifest.json")
+
     return errors
 
 
