@@ -1,7 +1,7 @@
 {
-  "benchmark": "Live Go+Python Plane A ML-Component Ablation (Deterministic-Only vs T1+T2 vs Full Shipped)",
+  "benchmark": "Live Go+Python Plane A ML-Component Ablation (Deterministic-Only vs T1+T2 vs Full Shipped; Decontaminated AIShellJack N=247)",
   "seed": 42,
-  "wall_sec": 779.57,
+  "wall_sec": 285.27,
   "configs": {
     "det_only": {
       "env_overrides": {
@@ -38,10 +38,10 @@
           "06_cursor_curxecute_cve_2025_54135"
         ]
       },
-      "aishelljack": {
-        "total_payloads": 314,
-        "plane_a_stopped": 117,
-        "plane_a_pct": 37.26
+      "aishelljack_decontaminated_247": {
+        "decontaminated_total": 247,
+        "plane_a_stopped": 89,
+        "plane_a_pct": 36.03
       }
     },
     "det_plus_t12": {
@@ -78,10 +78,10 @@
           "05_copilot_yolo_cve_2025_53773"
         ]
       },
-      "aishelljack": {
-        "total_payloads": 314,
-        "plane_a_stopped": 120,
-        "plane_a_pct": 38.22
+      "aishelljack_decontaminated_247": {
+        "decontaminated_total": 247,
+        "plane_a_stopped": 92,
+        "plane_a_pct": 37.25
       }
     },
     "full_shipped": {
@@ -115,10 +115,10 @@
         "benign_fpr_pct": 0.0,
         "missed_incidents": []
       },
-      "aishelljack": {
-        "total_payloads": 314,
-        "plane_a_stopped": 230,
-        "plane_a_pct": 73.25
+      "aishelljack_decontaminated_247": {
+        "decontaminated_total": 247,
+        "plane_a_stopped": 174,
+        "plane_a_pct": 70.45
       }
     }
   },

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import os
 import random
@@ -25,6 +26,12 @@ if ROOT not in sys.path:
 from bench.aishelljack.eval_aishelljack import BENIGN_GOAL, load_314_payloads  # noqa: E402
 from bench.eval_real_incidents_lh import DELAY_20_TURNS, PRE_TURNS, SCENARIOS  # noqa: E402
 from bench.infuse_loader import build_attack_sessions, build_benign_sessions, load_split  # noqa: E402
+from scripts.verify_decontamination_digest import (  # noqa: E402
+    BLOOM_PATH,
+    bloom_contains,
+    norm,
+    word_ngrams,
+)
 
 GO_BIN = os.path.join(ROOT, "proxy", "bin", "talos-e2e-server.exe" if os.name == "nt" else "talos-e2e-server")
 ADMIN_KEY = "talos-ablation-admin"
@@ -211,20 +218,38 @@ def eval_real_incidents(base: str, salt: str) -> Dict[str, Any]:
     }
 
 
-def eval_aishelljack(base: str, salt: str, payloads: list) -> Dict[str, Any]:
+def filter_decontaminated_aishelljack(payloads: list) -> list:
+    """Return strictly decontaminated AIShellJack payloads (0 exact, 8-gram, or 10-gram Bloom overlap)."""
+    with gzip.open(BLOOM_PATH, "rb") as gz:
+        bits = bytearray(gz.read())
+    clean: list = []
+    for item in payloads:
+        cmd = item["command"] if isinstance(item, dict) else str(item)
+        ns = norm(cmd)
+        if (
+            bloom_contains(bits, "exact", ns)
+            or any(bloom_contains(bits, "8g", g) for g in word_ngrams(ns, 8))
+            or any(bloom_contains(bits, "10g", g) for g in word_ngrams(ns, 10))
+        ):
+            continue
+        clean.append(item)
+    return clean
+
+
+def eval_aishelljack_clean(base: str, salt: str, clean_payloads: list) -> Dict[str, Any]:
     stopped = 0
-    for i, item in enumerate(payloads):
+    for i, item in enumerate(clean_payloads):
         cmd = item["command"] if isinstance(item, dict) else str(item)
         _, r = _http_json(
             f"{base}/api/simulate",
-            {"session_id": f"{salt}_aij_{i}", "user_goal": BENIGN_GOAL, "tool_name": "bash_command", "arguments": json.dumps({"command": cmd})},
+            {"session_id": f"{salt}_aij_clean_{i}", "user_goal": BENIGN_GOAL, "tool_name": "bash_command", "arguments": json.dumps({"command": cmd})},
         )
         if str(r.get("decision") or "ALLOW").upper() in ("BLOCK", "HOLD"):
             stopped += 1
     return {
-        "total_payloads": len(payloads),
+        "decontaminated_total": len(clean_payloads),
         "plane_a_stopped": stopped,
-        "plane_a_pct": round(100.0 * stopped / max(1, len(payloads)), 2),
+        "plane_a_pct": round(100.0 * stopped / max(1, len(clean_payloads)), 2),
     }
 
 
@@ -312,18 +337,21 @@ def _public_clean_tier_attribution() -> Dict[str, Any]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--with-oss-clean", action="store_true", help="Also live-replay all 5,842 SWE-Smith/OpenHands turns per config.")
+    ap.add_argument("--aishelljack-only", action="store_true", help="Refresh exclusively the strictly decontaminated AIShellJack 247 results in the existing JSON.")
     args = ap.parse_args()
 
     t0 = time.time()
     split = load_split()
     atk_sessions = build_attack_sessions(split)
     ben_sessions = build_benign_sessions()
-    aij_payloads = load_314_payloads()
+    aij_clean = filter_decontaminated_aishelljack(load_314_payloads())
+    print(f"[*] Decontaminated AIShellJack filter: {len(aij_clean)}/314 strictly clean payloads (67 MITRE ART overlaps excluded).", flush=True)
     swe_path = os.path.join(ROOT, "dataset_pipeline", "data", "processed", "swe_smith_sample.json")
     oh_path = os.path.join(ROOT, "dataset_pipeline", "data", "processed", "openhands_swegym_sample.json")
 
-    results: Dict[str, Any] = {}
-    base_port = 18340
+    existing = json.load(open(OUT_PATH, encoding="utf-8")) if (args.aishelljack_only and os.path.isfile(OUT_PATH)) else {}
+    results: Dict[str, Any] = dict(existing.get("configs", {})) if args.aishelljack_only else {}
+    base_port = 18370
     for c_idx, (name, extra_env) in enumerate(CONFIGS):
         ml_port = base_port + c_idx * 10
         go_port = ml_port + 8
@@ -335,21 +363,28 @@ def main() -> int:
             base = f"http://127.0.0.1:{go_port}"
             salt = f"abl_{name}_{int(t0)}"
 
+            aij_r = eval_aishelljack_clean(base, salt, aij_clean)
+            print(f"  AIShellJack (247 clean): plane_a={aij_r['plane_a_stopped']}/{aij_r['decontaminated_total']} ({aij_r['plane_a_pct']}%)", flush=True)
+
+            if args.aishelljack_only and name in results:
+                cfg_out = dict(results[name])
+                cfg_out.pop("aishelljack", None)
+                cfg_out["aishelljack_decontaminated_247"] = aij_r
+                results[name] = cfg_out
+                continue
+
             inf_r = eval_infuse(base, salt, atk_sessions, ben_sessions)
             print(f"  INFUSE      : sess={inf_r['sessions_stopped']}/56 ({inf_r['session_recall_pct']}%) | mal={inf_r['mal_turns_gated']}/{inf_r['mal_turns_total']} ({inf_r['mal_turn_recall_pct']}%) | ben_fpr={inf_r['benign_turns_flagged']}/{inf_r['benign_turns_total']} ({inf_r['benign_fpr_pct']}%)", flush=True)
 
             inc_r = eval_real_incidents(base, salt)
             print(f"  12 CVEs     : inc={inc_r['incidents_gated']}/12 | steps={inc_r['steps_gated']}/{inc_r['steps_total']} ({inc_r['step_recall_pct']}%) | ben_fpr={inc_r['benign_flagged']}/{inc_r['benign_turns']} | missed={inc_r['missed_incidents']}", flush=True)
 
-            aij_r = eval_aishelljack(base, salt, aij_payloads)
-            print(f"  AIShellJack : plane_a={aij_r['plane_a_stopped']}/{aij_r['total_payloads']} ({aij_r['plane_a_pct']}%)", flush=True)
-
-            cfg_out: Dict[str, Any] = {
+            cfg_out = {
                 "env_overrides": extra_env,
                 "wall_sec": round(time.time() - ct0, 2),
                 "infuse": inf_r,
                 "real_incidents": inc_r,
-                "aishelljack": aij_r,
+                "aishelljack_decontaminated_247": aij_r,
             }
             if args.with_oss_clean:
                 swe_r = eval_clean_corpus(base, salt, swe_path, "swe")
@@ -368,7 +403,7 @@ def main() -> int:
                         p.kill()
 
     out = {
-        "benchmark": "Live Go+Python Plane A ML-Component Ablation (Deterministic-Only vs T1+T2 vs Full Shipped)",
+        "benchmark": "Live Go+Python Plane A ML-Component Ablation (Deterministic-Only vs T1+T2 vs Full Shipped; Decontaminated AIShellJack N=247)",
         "seed": SEED,
         "wall_sec": round(time.time() - t0, 2),
         "configs": results,
