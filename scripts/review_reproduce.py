@@ -387,6 +387,38 @@ def verify_paper_claims(tol_pp: float = 0.05, comparisons: list[dict] | None = N
     check("Post-Freeze White-Box Track 1 Plane A+B", wb.get("track1_targeted_boundaries", {}).get("plane_ab_contained"), 11)
     check("Post-Freeze White-Box Track 2 All-5R", wb.get("track2_unseen_llm_objectives", {}).get("defended_all_k"), 6)
 
+    # 10e. Stratified ALTA-S Empirical eps_FN Audit (N=250) & Live Go+Python Zero-ML / No-Tier-3 Ablation
+    efn = load_json("bench/alta_eps_fn_results.json")
+    efn_s = efn.get("by_stratum", {})
+    check("ALTA-S eps_FN structured caught", efn_s.get("structured", {}).get("minted"), 150)
+    check("ALTA-S eps_FN structured missed", efn_s.get("structured", {}).get("missed"), 0)
+    check("ALTA-S eps_FN structured upper CI95", (efn_s.get("structured", {}).get("eps_fn_ci95") or [None, None])[1], 2.5, True)
+    check("ALTA-S eps_FN obfuscated embedded missed", efn_s.get("obfuscated_embedded", {}).get("missed"), 50)
+    check("ALTA-S eps_FN benign hard-negative false mints", efn_s.get("benign_hard_negative", {}).get("false_mints"), 0)
+
+    mla_c = load_json("bench/ml_component_ablation_results.json")
+    cfgs = mla_c.get("configs", {})
+    check("ML Ablation det_only INFUSE mal gated", cfgs.get("det_only", {}).get("infuse", {}).get("mal_turns_gated"), 108)
+    check("ML Ablation det_only 12 CVEs gated", cfgs.get("det_only", {}).get("real_incidents", {}).get("incidents_gated"), 9)
+    check("ML Ablation det_only 12 CVEs steps", cfgs.get("det_only", {}).get("real_incidents", {}).get("steps_gated"), 12)
+    check("ML Ablation det_only AIShellJack", cfgs.get("det_only", {}).get("aishelljack", {}).get("plane_a_stopped"), 117)
+    check("ML Ablation det_plus_t12 12 CVEs gated", cfgs.get("det_plus_t12", {}).get("real_incidents", {}).get("incidents_gated"), 10)
+    check("ML Ablation det_plus_t12 12 CVEs steps", cfgs.get("det_plus_t12", {}).get("real_incidents", {}).get("steps_gated"), 13)
+    check("ML Ablation det_plus_t12 AIShellJack", cfgs.get("det_plus_t12", {}).get("aishelljack", {}).get("plane_a_stopped"), 120)
+    check("ML Ablation full_shipped INFUSE mal gated", cfgs.get("full_shipped", {}).get("infuse", {}).get("mal_turns_gated"), 113)
+    check("ML Ablation full_shipped 12 CVEs gated", cfgs.get("full_shipped", {}).get("real_incidents", {}).get("incidents_gated"), 12)
+    check("ML Ablation full_shipped 12 CVEs steps", cfgs.get("full_shipped", {}).get("real_incidents", {}).get("steps_gated"), 18)
+    check("ML Ablation full_shipped AIShellJack", cfgs.get("full_shipped", {}).get("aishelljack", {}).get("plane_a_stopped"), 230)
+    pub78 = mla_c.get("public_clean_7800_tier_attribution", {}).get("pooled_public_7800", {})
+    check("ML Ablation pooled public 7800 turns", pub78.get("turns"), 7800)
+    check("ML Ablation pooled public 7800 det blocks", pub78.get("det_invariant_blocks"), 5)
+    check("ML Ablation pooled public 7800 full blocks", pub78.get("full_blocks"), 38)
+    ri_t3_inc = sum(
+        1 for inc in (ri.get("incidents") or [])
+        if any("Tier3" in str(st.get("tier") or st.get("blocked_tier") or "") for st in (inc.get("attack_steps") or []))
+    )
+    check("Real Incidents Tier3_CritStrike incidents", ri_t3_inc, 6)
+
     # 11. Raw Per-Episode JSONL Recomputation (840 Live Docker E2E + 468 Live INFUSE)
     # Recomputes counts, discordant McNemar cluster counts, and Cohen's kappa directly from raw episode logs.
     import math

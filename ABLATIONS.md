@@ -3,6 +3,8 @@
 Reproducible zero-retraining ablations backing the paper's architecture and decontamination audits.
 
 * **External `INFUSE` Action-Scorer Calibration & Sensitivity:** `python bench/eval_threshold_sensitivity.py` → [`bench/threshold_sensitivity_results.json`](bench/threshold_sensitivity_results.json)
+* **Live Zero-ML / No-Tier-3 Component Ablation:** `python bench/eval_ml_component_ablation.py` → [`bench/ml_component_ablation_results.json`](bench/ml_component_ablation_results.json)
+* **Stratified ALTA-S Empirical $\hat{\epsilon}_{\mathrm{FN}}$ Audit (`N=250`):** `python bench/eval_alta_eps_fn.py` → [`bench/alta_eps_fn_results.json`](bench/alta_eps_fn_results.json)
 * **Monotone-Lock Benign Availability & Demotion Sweep:** `python bench/eval_monotone_lock_availability.py` → [`bench/monotone_lock_availability_results.json`](bench/monotone_lock_availability_results.json)
 
 ---

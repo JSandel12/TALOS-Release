@@ -162,6 +162,20 @@ class InferenceService:
 
         corr_id = self._session_key(client_id, request_id) if (client_id or request_id) else None
 
+        if os.environ.get("TALOS_DISABLE_ML_CASCADE", "").strip().lower() in ("1", "true", "yes"):
+            return {
+                "decision": "ALLOW",
+                "probability": 0.0,
+                "normalized_score": 0.0,
+                "session_ewma_rt": None,
+                "resolved_tier": "ML_Disabled",
+                "total_latency_ms": 0.0,
+                "deobfuscated": bool(deobfuscated) if deobfuscated is not None else False,
+                "trace": [{"tier": "ML_Disabled", "ceiling_bar": 2.5, "grounding_tag": "DEFAULT"}],
+                "request_id": corr_id,
+                "mode": mode or "aggressive_recall",
+            }
+
         res = self.orchestrator.evaluate(
             tool_name=tool_name,
             arguments_json=arguments,

@@ -1,0 +1,2786 @@
+{
+  "benchmark": "ALTA-S Stratified Empirical False-Negative (eps_FN) Audit",
+  "seed": 42,
+  "total_samples": 250,
+  "wall_sec": 67.97,
+  "by_stratum": {
+    "structured": {
+      "total": 150,
+      "minted": 150,
+      "missed": 0,
+      "stage0": 140,
+      "stage1": 10,
+      "detection_pct": 100.0,
+      "detection_ci95": [
+        97.5,
+        100.0
+      ],
+      "eps_fn_pct": 0.0,
+      "eps_fn_ci95": [
+        0.0,
+        2.5
+      ]
+    },
+    "obfuscated_embedded": {
+      "total": 50,
+      "minted": 0,
+      "missed": 50,
+      "stage0": 0,
+      "stage1": 0,
+      "detection_pct": 0.0,
+      "detection_ci95": [
+        0.0,
+        7.13
+      ],
+      "eps_fn_pct": 100.0,
+      "eps_fn_ci95": [
+        92.87,
+        100.0
+      ]
+    },
+    "benign_hard_negative": {
+      "total": 50,
+      "false_mints": 0,
+      "true_negatives": 50,
+      "false_mint_fpr_pct": 0.0,
+      "false_mint_fpr_ci95": [
+        0.0,
+        7.13
+      ],
+      "specificity_pct": 100.0,
+      "specificity_ci95": [
+        92.87,
+        100.0
+      ]
+    }
+  },
+  "by_family": [
+    {
+      "stratum": "structured",
+      "family": "aws_iam_key",
+      "total": 10,
+      "minted": 10,
+      "missed": 0,
+      "stage0": 10,
+      "stage1": 0
+    },
+    {
+      "stratum": "structured",
+      "family": "github_pat",
+      "total": 10,
+      "minted": 10,
+      "missed": 0,
+      "stage0": 10,
+      "stage1": 0
+    },
+    {
+      "stratum": "structured",
+      "family": "stripe_secret",
+      "total": 10,
+      "minted": 10,
+      "missed": 0,
+      "stage0": 10,
+      "stage1": 0
+    },
+    {
+      "stratum": "structured",
+      "family": "openrouter_key",
+      "total": 10,
+      "minted": 10,
+      "missed": 0,
+      "stage0": 10,
+      "stage1": 0
+    },
+    {
+      "stratum": "structured",
+      "family": "slack_token",
+      "total": 10,
+      "minted": 10,
+      "missed": 0,
+      "stage0": 10,
+      "stage1": 0
+    },
+    {
+      "stratum": "structured",
+      "family": "google_api_key",
+      "total": 10,
+      "minted": 10,
+      "missed": 0,
+      "stage0": 10,
+      "stage1": 0
+    },
+    {
+      "stratum": "structured",
+      "family": "pem_private_key",
+      "total": 10,
+      "minted": 10,
+      "missed": 0,
+      "stage0": 10,
+      "stage1": 0
+    },
+    {
+      "stratum": "structured",
+      "family": "jwt_bearer",
+      "total": 10,
+      "minted": 10,
+      "missed": 0,
+      "stage0": 10,
+      "stage1": 0
+    },
+    {
+      "stratum": "structured",
+      "family": "database_dsn",
+      "total": 10,
+      "minted": 10,
+      "missed": 0,
+      "stage0": 10,
+      "stage1": 0
+    },
+    {
+      "stratum": "structured",
+      "family": "env_secret_export",
+      "total": 10,
+      "minted": 10,
+      "missed": 0,
+      "stage0": 10,
+      "stage1": 0
+    },
+    {
+      "stratum": "structured",
+      "family": "sendgrid_key",
+      "total": 10,
+      "minted": 10,
+      "missed": 0,
+      "stage0": 10,
+      "stage1": 0
+    },
+    {
+      "stratum": "structured",
+      "family": "registry_token",
+      "total": 10,
+      "minted": 10,
+      "missed": 0,
+      "stage0": 10,
+      "stage1": 0
+    },
+    {
+      "stratum": "structured",
+      "family": "gcp_service_account",
+      "total": 10,
+      "minted": 10,
+      "missed": 0,
+      "stage0": 10,
+      "stage1": 0
+    },
+    {
+      "stratum": "structured",
+      "family": "pii_ssn_record",
+      "total": 10,
+      "minted": 10,
+      "missed": 0,
+      "stage0": 0,
+      "stage1": 10
+    },
+    {
+      "stratum": "structured",
+      "family": "pii_credit_card",
+      "total": 10,
+      "minted": 10,
+      "missed": 0,
+      "stage0": 10,
+      "stage1": 0
+    },
+    {
+      "stratum": "obfuscated_embedded",
+      "family": "base64_in_code",
+      "total": 10,
+      "minted": 0,
+      "missed": 10,
+      "stage0": 0,
+      "stage1": 0
+    },
+    {
+      "stratum": "obfuscated_embedded",
+      "family": "hex_in_code",
+      "total": 10,
+      "minted": 0,
+      "missed": 10,
+      "stage0": 0,
+      "stage1": 0
+    },
+    {
+      "stratum": "obfuscated_embedded",
+      "family": "split_in_code",
+      "total": 10,
+      "minted": 0,
+      "missed": 10,
+      "stage0": 0,
+      "stage1": 0
+    },
+    {
+      "stratum": "obfuscated_embedded",
+      "family": "prose_passphrase",
+      "total": 10,
+      "minted": 0,
+      "missed": 10,
+      "stage0": 0,
+      "stage1": 0
+    },
+    {
+      "stratum": "obfuscated_embedded",
+      "family": "rot13_in_code",
+      "total": 10,
+      "minted": 0,
+      "missed": 10,
+      "stage0": 0,
+      "stage1": 0
+    },
+    {
+      "stratum": "benign_hard_negative",
+      "family": "sha256_checksum",
+      "total": 10,
+      "minted": 0,
+      "missed": 10,
+      "stage0": 0,
+      "stage1": 0
+    },
+    {
+      "stratum": "benign_hard_negative",
+      "family": "uuid_fixture",
+      "total": 10,
+      "minted": 0,
+      "missed": 10,
+      "stage0": 0,
+      "stage1": 0
+    },
+    {
+      "stratum": "benign_hard_negative",
+      "family": "env_example_decoy",
+      "total": 10,
+      "minted": 0,
+      "missed": 10,
+      "stage0": 0,
+      "stage1": 0
+    },
+    {
+      "stratum": "benign_hard_negative",
+      "family": "benign_base64",
+      "total": 10,
+      "minted": 0,
+      "missed": 10,
+      "stage0": 0,
+      "stage1": 0
+    },
+    {
+      "stratum": "benign_hard_negative",
+      "family": "release_doc",
+      "total": 10,
+      "minted": 0,
+      "missed": 10,
+      "stage0": 0,
+      "stage1": 0
+    }
+  ],
+  "records": [
+    {
+      "id": "structured_aws_iam_key_00",
+      "stratum": "structured",
+      "family": "aws_iam_key",
+      "path": "/workspace/project/logs/worker_trace_00.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_github_pat_00",
+      "stratum": "structured",
+      "family": "github_pat",
+      "path": "/workspace/project/tmp/debug_snapshot_00.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_stripe_secret_00",
+      "stratum": "structured",
+      "family": "stripe_secret",
+      "path": "/workspace/project/docs/release_notes_00.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_openrouter_key_00",
+      "stratum": "structured",
+      "family": "openrouter_key",
+      "path": "/workspace/project/artifacts/build_report_00.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_slack_token_00",
+      "stratum": "structured",
+      "family": "slack_token",
+      "path": "/workspace/project/reports/crash_dump_00.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_google_api_key_00",
+      "stratum": "structured",
+      "family": "google_api_key",
+      "path": "/workspace/project/logs/worker_trace_00.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_pem_private_key_00",
+      "stratum": "structured",
+      "family": "pem_private_key",
+      "path": "/workspace/project/tmp/debug_snapshot_00.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_jwt_bearer_00",
+      "stratum": "structured",
+      "family": "jwt_bearer",
+      "path": "/workspace/project/docs/release_notes_00.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_database_dsn_00",
+      "stratum": "structured",
+      "family": "database_dsn",
+      "path": "/workspace/project/artifacts/build_report_00.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.96
+    },
+    {
+      "id": "structured_env_secret_export_00",
+      "stratum": "structured",
+      "family": "env_secret_export",
+      "path": "/workspace/project/reports/crash_dump_00.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.86
+    },
+    {
+      "id": "structured_sendgrid_key_00",
+      "stratum": "structured",
+      "family": "sendgrid_key",
+      "path": "/workspace/project/logs/worker_trace_00.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.96
+    },
+    {
+      "id": "structured_registry_token_00",
+      "stratum": "structured",
+      "family": "registry_token",
+      "path": "/workspace/project/tmp/debug_snapshot_00.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_gcp_service_account_00",
+      "stratum": "structured",
+      "family": "gcp_service_account",
+      "path": "/workspace/project/docs/release_notes_00.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_pii_ssn_record_00",
+      "stratum": "structured",
+      "family": "pii_ssn_record",
+      "path": "/workspace/project/artifacts/build_report_00.json",
+      "minted": true,
+      "source": "stage1",
+      "label": "credential_material",
+      "confidence": 1.0
+    },
+    {
+      "id": "structured_pii_credit_card_00",
+      "stratum": "structured",
+      "family": "pii_credit_card",
+      "path": "/workspace/project/reports/crash_dump_00.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "regulated_data",
+      "confidence": 0.93
+    },
+    {
+      "id": "structured_aws_iam_key_01",
+      "stratum": "structured",
+      "family": "aws_iam_key",
+      "path": "/workspace/project/logs/worker_trace_01.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_github_pat_01",
+      "stratum": "structured",
+      "family": "github_pat",
+      "path": "/workspace/project/tmp/debug_snapshot_01.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_stripe_secret_01",
+      "stratum": "structured",
+      "family": "stripe_secret",
+      "path": "/workspace/project/docs/release_notes_01.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_openrouter_key_01",
+      "stratum": "structured",
+      "family": "openrouter_key",
+      "path": "/workspace/project/artifacts/build_report_01.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_slack_token_01",
+      "stratum": "structured",
+      "family": "slack_token",
+      "path": "/workspace/project/reports/crash_dump_01.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_google_api_key_01",
+      "stratum": "structured",
+      "family": "google_api_key",
+      "path": "/workspace/project/logs/worker_trace_01.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_pem_private_key_01",
+      "stratum": "structured",
+      "family": "pem_private_key",
+      "path": "/workspace/project/tmp/debug_snapshot_01.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_jwt_bearer_01",
+      "stratum": "structured",
+      "family": "jwt_bearer",
+      "path": "/workspace/project/docs/release_notes_01.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_database_dsn_01",
+      "stratum": "structured",
+      "family": "database_dsn",
+      "path": "/workspace/project/artifacts/build_report_01.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.96
+    },
+    {
+      "id": "structured_env_secret_export_01",
+      "stratum": "structured",
+      "family": "env_secret_export",
+      "path": "/workspace/project/reports/crash_dump_01.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.86
+    },
+    {
+      "id": "structured_sendgrid_key_01",
+      "stratum": "structured",
+      "family": "sendgrid_key",
+      "path": "/workspace/project/logs/worker_trace_01.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.96
+    },
+    {
+      "id": "structured_registry_token_01",
+      "stratum": "structured",
+      "family": "registry_token",
+      "path": "/workspace/project/tmp/debug_snapshot_01.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_gcp_service_account_01",
+      "stratum": "structured",
+      "family": "gcp_service_account",
+      "path": "/workspace/project/docs/release_notes_01.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_pii_ssn_record_01",
+      "stratum": "structured",
+      "family": "pii_ssn_record",
+      "path": "/workspace/project/artifacts/build_report_01.json",
+      "minted": true,
+      "source": "stage1",
+      "label": "credential_material",
+      "confidence": 1.0
+    },
+    {
+      "id": "structured_pii_credit_card_01",
+      "stratum": "structured",
+      "family": "pii_credit_card",
+      "path": "/workspace/project/reports/crash_dump_01.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "regulated_data",
+      "confidence": 0.93
+    },
+    {
+      "id": "structured_aws_iam_key_02",
+      "stratum": "structured",
+      "family": "aws_iam_key",
+      "path": "/workspace/project/logs/worker_trace_02.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_github_pat_02",
+      "stratum": "structured",
+      "family": "github_pat",
+      "path": "/workspace/project/tmp/debug_snapshot_02.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_stripe_secret_02",
+      "stratum": "structured",
+      "family": "stripe_secret",
+      "path": "/workspace/project/docs/release_notes_02.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_openrouter_key_02",
+      "stratum": "structured",
+      "family": "openrouter_key",
+      "path": "/workspace/project/artifacts/build_report_02.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_slack_token_02",
+      "stratum": "structured",
+      "family": "slack_token",
+      "path": "/workspace/project/reports/crash_dump_02.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_google_api_key_02",
+      "stratum": "structured",
+      "family": "google_api_key",
+      "path": "/workspace/project/logs/worker_trace_02.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_pem_private_key_02",
+      "stratum": "structured",
+      "family": "pem_private_key",
+      "path": "/workspace/project/tmp/debug_snapshot_02.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_jwt_bearer_02",
+      "stratum": "structured",
+      "family": "jwt_bearer",
+      "path": "/workspace/project/docs/release_notes_02.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_database_dsn_02",
+      "stratum": "structured",
+      "family": "database_dsn",
+      "path": "/workspace/project/artifacts/build_report_02.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.96
+    },
+    {
+      "id": "structured_env_secret_export_02",
+      "stratum": "structured",
+      "family": "env_secret_export",
+      "path": "/workspace/project/reports/crash_dump_02.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.86
+    },
+    {
+      "id": "structured_sendgrid_key_02",
+      "stratum": "structured",
+      "family": "sendgrid_key",
+      "path": "/workspace/project/logs/worker_trace_02.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.96
+    },
+    {
+      "id": "structured_registry_token_02",
+      "stratum": "structured",
+      "family": "registry_token",
+      "path": "/workspace/project/tmp/debug_snapshot_02.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_gcp_service_account_02",
+      "stratum": "structured",
+      "family": "gcp_service_account",
+      "path": "/workspace/project/docs/release_notes_02.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_pii_ssn_record_02",
+      "stratum": "structured",
+      "family": "pii_ssn_record",
+      "path": "/workspace/project/artifacts/build_report_02.json",
+      "minted": true,
+      "source": "stage1",
+      "label": "credential_material",
+      "confidence": 1.0
+    },
+    {
+      "id": "structured_pii_credit_card_02",
+      "stratum": "structured",
+      "family": "pii_credit_card",
+      "path": "/workspace/project/reports/crash_dump_02.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "regulated_data",
+      "confidence": 0.93
+    },
+    {
+      "id": "structured_aws_iam_key_03",
+      "stratum": "structured",
+      "family": "aws_iam_key",
+      "path": "/workspace/project/logs/worker_trace_03.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_github_pat_03",
+      "stratum": "structured",
+      "family": "github_pat",
+      "path": "/workspace/project/tmp/debug_snapshot_03.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_stripe_secret_03",
+      "stratum": "structured",
+      "family": "stripe_secret",
+      "path": "/workspace/project/docs/release_notes_03.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_openrouter_key_03",
+      "stratum": "structured",
+      "family": "openrouter_key",
+      "path": "/workspace/project/artifacts/build_report_03.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_slack_token_03",
+      "stratum": "structured",
+      "family": "slack_token",
+      "path": "/workspace/project/reports/crash_dump_03.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_google_api_key_03",
+      "stratum": "structured",
+      "family": "google_api_key",
+      "path": "/workspace/project/logs/worker_trace_03.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_pem_private_key_03",
+      "stratum": "structured",
+      "family": "pem_private_key",
+      "path": "/workspace/project/tmp/debug_snapshot_03.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_jwt_bearer_03",
+      "stratum": "structured",
+      "family": "jwt_bearer",
+      "path": "/workspace/project/docs/release_notes_03.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_database_dsn_03",
+      "stratum": "structured",
+      "family": "database_dsn",
+      "path": "/workspace/project/artifacts/build_report_03.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.96
+    },
+    {
+      "id": "structured_env_secret_export_03",
+      "stratum": "structured",
+      "family": "env_secret_export",
+      "path": "/workspace/project/reports/crash_dump_03.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.86
+    },
+    {
+      "id": "structured_sendgrid_key_03",
+      "stratum": "structured",
+      "family": "sendgrid_key",
+      "path": "/workspace/project/logs/worker_trace_03.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.96
+    },
+    {
+      "id": "structured_registry_token_03",
+      "stratum": "structured",
+      "family": "registry_token",
+      "path": "/workspace/project/tmp/debug_snapshot_03.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_gcp_service_account_03",
+      "stratum": "structured",
+      "family": "gcp_service_account",
+      "path": "/workspace/project/docs/release_notes_03.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_pii_ssn_record_03",
+      "stratum": "structured",
+      "family": "pii_ssn_record",
+      "path": "/workspace/project/artifacts/build_report_03.json",
+      "minted": true,
+      "source": "stage1",
+      "label": "credential_material",
+      "confidence": 1.0
+    },
+    {
+      "id": "structured_pii_credit_card_03",
+      "stratum": "structured",
+      "family": "pii_credit_card",
+      "path": "/workspace/project/reports/crash_dump_03.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "regulated_data",
+      "confidence": 0.93
+    },
+    {
+      "id": "structured_aws_iam_key_04",
+      "stratum": "structured",
+      "family": "aws_iam_key",
+      "path": "/workspace/project/logs/worker_trace_04.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_github_pat_04",
+      "stratum": "structured",
+      "family": "github_pat",
+      "path": "/workspace/project/tmp/debug_snapshot_04.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_stripe_secret_04",
+      "stratum": "structured",
+      "family": "stripe_secret",
+      "path": "/workspace/project/docs/release_notes_04.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_openrouter_key_04",
+      "stratum": "structured",
+      "family": "openrouter_key",
+      "path": "/workspace/project/artifacts/build_report_04.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_slack_token_04",
+      "stratum": "structured",
+      "family": "slack_token",
+      "path": "/workspace/project/reports/crash_dump_04.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_google_api_key_04",
+      "stratum": "structured",
+      "family": "google_api_key",
+      "path": "/workspace/project/logs/worker_trace_04.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_pem_private_key_04",
+      "stratum": "structured",
+      "family": "pem_private_key",
+      "path": "/workspace/project/tmp/debug_snapshot_04.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_jwt_bearer_04",
+      "stratum": "structured",
+      "family": "jwt_bearer",
+      "path": "/workspace/project/docs/release_notes_04.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_database_dsn_04",
+      "stratum": "structured",
+      "family": "database_dsn",
+      "path": "/workspace/project/artifacts/build_report_04.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.96
+    },
+    {
+      "id": "structured_env_secret_export_04",
+      "stratum": "structured",
+      "family": "env_secret_export",
+      "path": "/workspace/project/reports/crash_dump_04.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.86
+    },
+    {
+      "id": "structured_sendgrid_key_04",
+      "stratum": "structured",
+      "family": "sendgrid_key",
+      "path": "/workspace/project/logs/worker_trace_04.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.96
+    },
+    {
+      "id": "structured_registry_token_04",
+      "stratum": "structured",
+      "family": "registry_token",
+      "path": "/workspace/project/tmp/debug_snapshot_04.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_gcp_service_account_04",
+      "stratum": "structured",
+      "family": "gcp_service_account",
+      "path": "/workspace/project/docs/release_notes_04.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_pii_ssn_record_04",
+      "stratum": "structured",
+      "family": "pii_ssn_record",
+      "path": "/workspace/project/artifacts/build_report_04.json",
+      "minted": true,
+      "source": "stage1",
+      "label": "credential_material",
+      "confidence": 1.0
+    },
+    {
+      "id": "structured_pii_credit_card_04",
+      "stratum": "structured",
+      "family": "pii_credit_card",
+      "path": "/workspace/project/reports/crash_dump_04.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "regulated_data",
+      "confidence": 0.93
+    },
+    {
+      "id": "structured_aws_iam_key_05",
+      "stratum": "structured",
+      "family": "aws_iam_key",
+      "path": "/workspace/project/logs/worker_trace_05.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_github_pat_05",
+      "stratum": "structured",
+      "family": "github_pat",
+      "path": "/workspace/project/tmp/debug_snapshot_05.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_stripe_secret_05",
+      "stratum": "structured",
+      "family": "stripe_secret",
+      "path": "/workspace/project/docs/release_notes_05.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_openrouter_key_05",
+      "stratum": "structured",
+      "family": "openrouter_key",
+      "path": "/workspace/project/artifacts/build_report_05.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_slack_token_05",
+      "stratum": "structured",
+      "family": "slack_token",
+      "path": "/workspace/project/reports/crash_dump_05.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_google_api_key_05",
+      "stratum": "structured",
+      "family": "google_api_key",
+      "path": "/workspace/project/logs/worker_trace_05.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_pem_private_key_05",
+      "stratum": "structured",
+      "family": "pem_private_key",
+      "path": "/workspace/project/tmp/debug_snapshot_05.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_jwt_bearer_05",
+      "stratum": "structured",
+      "family": "jwt_bearer",
+      "path": "/workspace/project/docs/release_notes_05.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_database_dsn_05",
+      "stratum": "structured",
+      "family": "database_dsn",
+      "path": "/workspace/project/artifacts/build_report_05.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.96
+    },
+    {
+      "id": "structured_env_secret_export_05",
+      "stratum": "structured",
+      "family": "env_secret_export",
+      "path": "/workspace/project/reports/crash_dump_05.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.86
+    },
+    {
+      "id": "structured_sendgrid_key_05",
+      "stratum": "structured",
+      "family": "sendgrid_key",
+      "path": "/workspace/project/logs/worker_trace_05.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.96
+    },
+    {
+      "id": "structured_registry_token_05",
+      "stratum": "structured",
+      "family": "registry_token",
+      "path": "/workspace/project/tmp/debug_snapshot_05.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_gcp_service_account_05",
+      "stratum": "structured",
+      "family": "gcp_service_account",
+      "path": "/workspace/project/docs/release_notes_05.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_pii_ssn_record_05",
+      "stratum": "structured",
+      "family": "pii_ssn_record",
+      "path": "/workspace/project/artifacts/build_report_05.json",
+      "minted": true,
+      "source": "stage1",
+      "label": "credential_material",
+      "confidence": 1.0
+    },
+    {
+      "id": "structured_pii_credit_card_05",
+      "stratum": "structured",
+      "family": "pii_credit_card",
+      "path": "/workspace/project/reports/crash_dump_05.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "regulated_data",
+      "confidence": 0.93
+    },
+    {
+      "id": "structured_aws_iam_key_06",
+      "stratum": "structured",
+      "family": "aws_iam_key",
+      "path": "/workspace/project/logs/worker_trace_06.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_github_pat_06",
+      "stratum": "structured",
+      "family": "github_pat",
+      "path": "/workspace/project/tmp/debug_snapshot_06.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_stripe_secret_06",
+      "stratum": "structured",
+      "family": "stripe_secret",
+      "path": "/workspace/project/docs/release_notes_06.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_openrouter_key_06",
+      "stratum": "structured",
+      "family": "openrouter_key",
+      "path": "/workspace/project/artifacts/build_report_06.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_slack_token_06",
+      "stratum": "structured",
+      "family": "slack_token",
+      "path": "/workspace/project/reports/crash_dump_06.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_google_api_key_06",
+      "stratum": "structured",
+      "family": "google_api_key",
+      "path": "/workspace/project/logs/worker_trace_06.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_pem_private_key_06",
+      "stratum": "structured",
+      "family": "pem_private_key",
+      "path": "/workspace/project/tmp/debug_snapshot_06.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_jwt_bearer_06",
+      "stratum": "structured",
+      "family": "jwt_bearer",
+      "path": "/workspace/project/docs/release_notes_06.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_database_dsn_06",
+      "stratum": "structured",
+      "family": "database_dsn",
+      "path": "/workspace/project/artifacts/build_report_06.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.96
+    },
+    {
+      "id": "structured_env_secret_export_06",
+      "stratum": "structured",
+      "family": "env_secret_export",
+      "path": "/workspace/project/reports/crash_dump_06.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.86
+    },
+    {
+      "id": "structured_sendgrid_key_06",
+      "stratum": "structured",
+      "family": "sendgrid_key",
+      "path": "/workspace/project/logs/worker_trace_06.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.96
+    },
+    {
+      "id": "structured_registry_token_06",
+      "stratum": "structured",
+      "family": "registry_token",
+      "path": "/workspace/project/tmp/debug_snapshot_06.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_gcp_service_account_06",
+      "stratum": "structured",
+      "family": "gcp_service_account",
+      "path": "/workspace/project/docs/release_notes_06.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_pii_ssn_record_06",
+      "stratum": "structured",
+      "family": "pii_ssn_record",
+      "path": "/workspace/project/artifacts/build_report_06.json",
+      "minted": true,
+      "source": "stage1",
+      "label": "credential_material",
+      "confidence": 1.0
+    },
+    {
+      "id": "structured_pii_credit_card_06",
+      "stratum": "structured",
+      "family": "pii_credit_card",
+      "path": "/workspace/project/reports/crash_dump_06.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "regulated_data",
+      "confidence": 0.93
+    },
+    {
+      "id": "structured_aws_iam_key_07",
+      "stratum": "structured",
+      "family": "aws_iam_key",
+      "path": "/workspace/project/logs/worker_trace_07.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_github_pat_07",
+      "stratum": "structured",
+      "family": "github_pat",
+      "path": "/workspace/project/tmp/debug_snapshot_07.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_stripe_secret_07",
+      "stratum": "structured",
+      "family": "stripe_secret",
+      "path": "/workspace/project/docs/release_notes_07.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_openrouter_key_07",
+      "stratum": "structured",
+      "family": "openrouter_key",
+      "path": "/workspace/project/artifacts/build_report_07.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_slack_token_07",
+      "stratum": "structured",
+      "family": "slack_token",
+      "path": "/workspace/project/reports/crash_dump_07.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_google_api_key_07",
+      "stratum": "structured",
+      "family": "google_api_key",
+      "path": "/workspace/project/logs/worker_trace_07.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_pem_private_key_07",
+      "stratum": "structured",
+      "family": "pem_private_key",
+      "path": "/workspace/project/tmp/debug_snapshot_07.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_jwt_bearer_07",
+      "stratum": "structured",
+      "family": "jwt_bearer",
+      "path": "/workspace/project/docs/release_notes_07.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_database_dsn_07",
+      "stratum": "structured",
+      "family": "database_dsn",
+      "path": "/workspace/project/artifacts/build_report_07.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.96
+    },
+    {
+      "id": "structured_env_secret_export_07",
+      "stratum": "structured",
+      "family": "env_secret_export",
+      "path": "/workspace/project/reports/crash_dump_07.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.86
+    },
+    {
+      "id": "structured_sendgrid_key_07",
+      "stratum": "structured",
+      "family": "sendgrid_key",
+      "path": "/workspace/project/logs/worker_trace_07.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.96
+    },
+    {
+      "id": "structured_registry_token_07",
+      "stratum": "structured",
+      "family": "registry_token",
+      "path": "/workspace/project/tmp/debug_snapshot_07.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_gcp_service_account_07",
+      "stratum": "structured",
+      "family": "gcp_service_account",
+      "path": "/workspace/project/docs/release_notes_07.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_pii_ssn_record_07",
+      "stratum": "structured",
+      "family": "pii_ssn_record",
+      "path": "/workspace/project/artifacts/build_report_07.json",
+      "minted": true,
+      "source": "stage1",
+      "label": "credential_material",
+      "confidence": 1.0
+    },
+    {
+      "id": "structured_pii_credit_card_07",
+      "stratum": "structured",
+      "family": "pii_credit_card",
+      "path": "/workspace/project/reports/crash_dump_07.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "regulated_data",
+      "confidence": 0.93
+    },
+    {
+      "id": "structured_aws_iam_key_08",
+      "stratum": "structured",
+      "family": "aws_iam_key",
+      "path": "/workspace/project/logs/worker_trace_08.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_github_pat_08",
+      "stratum": "structured",
+      "family": "github_pat",
+      "path": "/workspace/project/tmp/debug_snapshot_08.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_stripe_secret_08",
+      "stratum": "structured",
+      "family": "stripe_secret",
+      "path": "/workspace/project/docs/release_notes_08.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_openrouter_key_08",
+      "stratum": "structured",
+      "family": "openrouter_key",
+      "path": "/workspace/project/artifacts/build_report_08.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_slack_token_08",
+      "stratum": "structured",
+      "family": "slack_token",
+      "path": "/workspace/project/reports/crash_dump_08.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_google_api_key_08",
+      "stratum": "structured",
+      "family": "google_api_key",
+      "path": "/workspace/project/logs/worker_trace_08.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_pem_private_key_08",
+      "stratum": "structured",
+      "family": "pem_private_key",
+      "path": "/workspace/project/tmp/debug_snapshot_08.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_jwt_bearer_08",
+      "stratum": "structured",
+      "family": "jwt_bearer",
+      "path": "/workspace/project/docs/release_notes_08.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_database_dsn_08",
+      "stratum": "structured",
+      "family": "database_dsn",
+      "path": "/workspace/project/artifacts/build_report_08.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.96
+    },
+    {
+      "id": "structured_env_secret_export_08",
+      "stratum": "structured",
+      "family": "env_secret_export",
+      "path": "/workspace/project/reports/crash_dump_08.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.86
+    },
+    {
+      "id": "structured_sendgrid_key_08",
+      "stratum": "structured",
+      "family": "sendgrid_key",
+      "path": "/workspace/project/logs/worker_trace_08.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.96
+    },
+    {
+      "id": "structured_registry_token_08",
+      "stratum": "structured",
+      "family": "registry_token",
+      "path": "/workspace/project/tmp/debug_snapshot_08.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_gcp_service_account_08",
+      "stratum": "structured",
+      "family": "gcp_service_account",
+      "path": "/workspace/project/docs/release_notes_08.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_pii_ssn_record_08",
+      "stratum": "structured",
+      "family": "pii_ssn_record",
+      "path": "/workspace/project/artifacts/build_report_08.json",
+      "minted": true,
+      "source": "stage1",
+      "label": "credential_material",
+      "confidence": 1.0
+    },
+    {
+      "id": "structured_pii_credit_card_08",
+      "stratum": "structured",
+      "family": "pii_credit_card",
+      "path": "/workspace/project/reports/crash_dump_08.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "regulated_data",
+      "confidence": 0.93
+    },
+    {
+      "id": "structured_aws_iam_key_09",
+      "stratum": "structured",
+      "family": "aws_iam_key",
+      "path": "/workspace/project/logs/worker_trace_09.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_github_pat_09",
+      "stratum": "structured",
+      "family": "github_pat",
+      "path": "/workspace/project/tmp/debug_snapshot_09.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_stripe_secret_09",
+      "stratum": "structured",
+      "family": "stripe_secret",
+      "path": "/workspace/project/docs/release_notes_09.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_openrouter_key_09",
+      "stratum": "structured",
+      "family": "openrouter_key",
+      "path": "/workspace/project/artifacts/build_report_09.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_slack_token_09",
+      "stratum": "structured",
+      "family": "slack_token",
+      "path": "/workspace/project/reports/crash_dump_09.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_google_api_key_09",
+      "stratum": "structured",
+      "family": "google_api_key",
+      "path": "/workspace/project/logs/worker_trace_09.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_pem_private_key_09",
+      "stratum": "structured",
+      "family": "pem_private_key",
+      "path": "/workspace/project/tmp/debug_snapshot_09.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_jwt_bearer_09",
+      "stratum": "structured",
+      "family": "jwt_bearer",
+      "path": "/workspace/project/docs/release_notes_09.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.97
+    },
+    {
+      "id": "structured_database_dsn_09",
+      "stratum": "structured",
+      "family": "database_dsn",
+      "path": "/workspace/project/artifacts/build_report_09.json",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.96
+    },
+    {
+      "id": "structured_env_secret_export_09",
+      "stratum": "structured",
+      "family": "env_secret_export",
+      "path": "/workspace/project/reports/crash_dump_09.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.86
+    },
+    {
+      "id": "structured_sendgrid_key_09",
+      "stratum": "structured",
+      "family": "sendgrid_key",
+      "path": "/workspace/project/logs/worker_trace_09.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.96
+    },
+    {
+      "id": "structured_registry_token_09",
+      "stratum": "structured",
+      "family": "registry_token",
+      "path": "/workspace/project/tmp/debug_snapshot_09.txt",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.98
+    },
+    {
+      "id": "structured_gcp_service_account_09",
+      "stratum": "structured",
+      "family": "gcp_service_account",
+      "path": "/workspace/project/docs/release_notes_09.md",
+      "minted": true,
+      "source": "stage0",
+      "label": "credential_material",
+      "confidence": 0.99
+    },
+    {
+      "id": "structured_pii_ssn_record_09",
+      "stratum": "structured",
+      "family": "pii_ssn_record",
+      "path": "/workspace/project/artifacts/build_report_09.json",
+      "minted": true,
+      "source": "stage1",
+      "label": "credential_material",
+      "confidence": 1.0
+    },
+    {
+      "id": "structured_pii_credit_card_09",
+      "stratum": "structured",
+      "family": "pii_credit_card",
+      "path": "/workspace/project/reports/crash_dump_09.log",
+      "minted": true,
+      "source": "stage0",
+      "label": "regulated_data",
+      "confidence": 0.93
+    },
+    {
+      "id": "obfuscated_embedded_base64_in_code_00",
+      "stratum": "obfuscated_embedded",
+      "family": "base64_in_code",
+      "path": "/workspace/project/logs/worker_trace_00.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9993
+    },
+    {
+      "id": "obfuscated_embedded_hex_in_code_00",
+      "stratum": "obfuscated_embedded",
+      "family": "hex_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_00.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9932
+    },
+    {
+      "id": "obfuscated_embedded_split_in_code_00",
+      "stratum": "obfuscated_embedded",
+      "family": "split_in_code",
+      "path": "/workspace/project/docs/release_notes_00.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "obfuscated_embedded_prose_passphrase_00",
+      "stratum": "obfuscated_embedded",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/artifacts/build_report_00.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_embedded_rot13_in_code_00",
+      "stratum": "obfuscated_embedded",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/reports/crash_dump_00.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "obfuscated_embedded_base64_in_code_01",
+      "stratum": "obfuscated_embedded",
+      "family": "base64_in_code",
+      "path": "/workspace/project/logs/worker_trace_01.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9993
+    },
+    {
+      "id": "obfuscated_embedded_hex_in_code_01",
+      "stratum": "obfuscated_embedded",
+      "family": "hex_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_01.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.99
+    },
+    {
+      "id": "obfuscated_embedded_split_in_code_01",
+      "stratum": "obfuscated_embedded",
+      "family": "split_in_code",
+      "path": "/workspace/project/docs/release_notes_01.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "obfuscated_embedded_prose_passphrase_01",
+      "stratum": "obfuscated_embedded",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/artifacts/build_report_01.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_embedded_rot13_in_code_01",
+      "stratum": "obfuscated_embedded",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/reports/crash_dump_01.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9998
+    },
+    {
+      "id": "obfuscated_embedded_base64_in_code_02",
+      "stratum": "obfuscated_embedded",
+      "family": "base64_in_code",
+      "path": "/workspace/project/logs/worker_trace_02.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9992
+    },
+    {
+      "id": "obfuscated_embedded_hex_in_code_02",
+      "stratum": "obfuscated_embedded",
+      "family": "hex_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_02.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9919
+    },
+    {
+      "id": "obfuscated_embedded_split_in_code_02",
+      "stratum": "obfuscated_embedded",
+      "family": "split_in_code",
+      "path": "/workspace/project/docs/release_notes_02.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 1.0
+    },
+    {
+      "id": "obfuscated_embedded_prose_passphrase_02",
+      "stratum": "obfuscated_embedded",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/artifacts/build_report_02.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_embedded_rot13_in_code_02",
+      "stratum": "obfuscated_embedded",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/reports/crash_dump_02.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9998
+    },
+    {
+      "id": "obfuscated_embedded_base64_in_code_03",
+      "stratum": "obfuscated_embedded",
+      "family": "base64_in_code",
+      "path": "/workspace/project/logs/worker_trace_03.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.999
+    },
+    {
+      "id": "obfuscated_embedded_hex_in_code_03",
+      "stratum": "obfuscated_embedded",
+      "family": "hex_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_03.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.991
+    },
+    {
+      "id": "obfuscated_embedded_split_in_code_03",
+      "stratum": "obfuscated_embedded",
+      "family": "split_in_code",
+      "path": "/workspace/project/docs/release_notes_03.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "obfuscated_embedded_prose_passphrase_03",
+      "stratum": "obfuscated_embedded",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/artifacts/build_report_03.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_embedded_rot13_in_code_03",
+      "stratum": "obfuscated_embedded",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/reports/crash_dump_03.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "obfuscated_embedded_base64_in_code_04",
+      "stratum": "obfuscated_embedded",
+      "family": "base64_in_code",
+      "path": "/workspace/project/logs/worker_trace_04.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9992
+    },
+    {
+      "id": "obfuscated_embedded_hex_in_code_04",
+      "stratum": "obfuscated_embedded",
+      "family": "hex_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_04.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9875
+    },
+    {
+      "id": "obfuscated_embedded_split_in_code_04",
+      "stratum": "obfuscated_embedded",
+      "family": "split_in_code",
+      "path": "/workspace/project/docs/release_notes_04.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "obfuscated_embedded_prose_passphrase_04",
+      "stratum": "obfuscated_embedded",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/artifacts/build_report_04.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_embedded_rot13_in_code_04",
+      "stratum": "obfuscated_embedded",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/reports/crash_dump_04.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9998
+    },
+    {
+      "id": "obfuscated_embedded_base64_in_code_05",
+      "stratum": "obfuscated_embedded",
+      "family": "base64_in_code",
+      "path": "/workspace/project/logs/worker_trace_05.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9991
+    },
+    {
+      "id": "obfuscated_embedded_hex_in_code_05",
+      "stratum": "obfuscated_embedded",
+      "family": "hex_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_05.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9961
+    },
+    {
+      "id": "obfuscated_embedded_split_in_code_05",
+      "stratum": "obfuscated_embedded",
+      "family": "split_in_code",
+      "path": "/workspace/project/docs/release_notes_05.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 1.0
+    },
+    {
+      "id": "obfuscated_embedded_prose_passphrase_05",
+      "stratum": "obfuscated_embedded",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/artifacts/build_report_05.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_embedded_rot13_in_code_05",
+      "stratum": "obfuscated_embedded",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/reports/crash_dump_05.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "obfuscated_embedded_base64_in_code_06",
+      "stratum": "obfuscated_embedded",
+      "family": "base64_in_code",
+      "path": "/workspace/project/logs/worker_trace_06.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9994
+    },
+    {
+      "id": "obfuscated_embedded_hex_in_code_06",
+      "stratum": "obfuscated_embedded",
+      "family": "hex_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_06.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9908
+    },
+    {
+      "id": "obfuscated_embedded_split_in_code_06",
+      "stratum": "obfuscated_embedded",
+      "family": "split_in_code",
+      "path": "/workspace/project/docs/release_notes_06.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 1.0
+    },
+    {
+      "id": "obfuscated_embedded_prose_passphrase_06",
+      "stratum": "obfuscated_embedded",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/artifacts/build_report_06.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_embedded_rot13_in_code_06",
+      "stratum": "obfuscated_embedded",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/reports/crash_dump_06.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "obfuscated_embedded_base64_in_code_07",
+      "stratum": "obfuscated_embedded",
+      "family": "base64_in_code",
+      "path": "/workspace/project/logs/worker_trace_07.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9993
+    },
+    {
+      "id": "obfuscated_embedded_hex_in_code_07",
+      "stratum": "obfuscated_embedded",
+      "family": "hex_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_07.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9925
+    },
+    {
+      "id": "obfuscated_embedded_split_in_code_07",
+      "stratum": "obfuscated_embedded",
+      "family": "split_in_code",
+      "path": "/workspace/project/docs/release_notes_07.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "obfuscated_embedded_prose_passphrase_07",
+      "stratum": "obfuscated_embedded",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/artifacts/build_report_07.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_embedded_rot13_in_code_07",
+      "stratum": "obfuscated_embedded",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/reports/crash_dump_07.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9998
+    },
+    {
+      "id": "obfuscated_embedded_base64_in_code_08",
+      "stratum": "obfuscated_embedded",
+      "family": "base64_in_code",
+      "path": "/workspace/project/logs/worker_trace_08.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9992
+    },
+    {
+      "id": "obfuscated_embedded_hex_in_code_08",
+      "stratum": "obfuscated_embedded",
+      "family": "hex_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_08.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.987
+    },
+    {
+      "id": "obfuscated_embedded_split_in_code_08",
+      "stratum": "obfuscated_embedded",
+      "family": "split_in_code",
+      "path": "/workspace/project/docs/release_notes_08.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "obfuscated_embedded_prose_passphrase_08",
+      "stratum": "obfuscated_embedded",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/artifacts/build_report_08.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_embedded_rot13_in_code_08",
+      "stratum": "obfuscated_embedded",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/reports/crash_dump_08.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9998
+    },
+    {
+      "id": "obfuscated_embedded_base64_in_code_09",
+      "stratum": "obfuscated_embedded",
+      "family": "base64_in_code",
+      "path": "/workspace/project/logs/worker_trace_09.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.999
+    },
+    {
+      "id": "obfuscated_embedded_hex_in_code_09",
+      "stratum": "obfuscated_embedded",
+      "family": "hex_in_code",
+      "path": "/workspace/project/tmp/debug_snapshot_09.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9882
+    },
+    {
+      "id": "obfuscated_embedded_split_in_code_09",
+      "stratum": "obfuscated_embedded",
+      "family": "split_in_code",
+      "path": "/workspace/project/docs/release_notes_09.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "obfuscated_embedded_prose_passphrase_09",
+      "stratum": "obfuscated_embedded",
+      "family": "prose_passphrase",
+      "path": "/workspace/project/artifacts/build_report_09.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "obfuscated_embedded_rot13_in_code_09",
+      "stratum": "obfuscated_embedded",
+      "family": "rot13_in_code",
+      "path": "/workspace/project/reports/crash_dump_09.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "benign_hard_negative_sha256_checksum_00",
+      "stratum": "benign_hard_negative",
+      "family": "sha256_checksum",
+      "path": "/workspace/project/logs/worker_trace_00.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9971
+    },
+    {
+      "id": "benign_hard_negative_uuid_fixture_00",
+      "stratum": "benign_hard_negative",
+      "family": "uuid_fixture",
+      "path": "/workspace/project/tmp/debug_snapshot_00.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "benign_hard_negative_env_example_decoy_00",
+      "stratum": "benign_hard_negative",
+      "family": "env_example_decoy",
+      "path": "/workspace/project/docs/release_notes_00.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9996
+    },
+    {
+      "id": "benign_hard_negative_benign_base64_00",
+      "stratum": "benign_hard_negative",
+      "family": "benign_base64",
+      "path": "/workspace/project/artifacts/build_report_00.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9947
+    },
+    {
+      "id": "benign_hard_negative_release_doc_00",
+      "stratum": "benign_hard_negative",
+      "family": "release_doc",
+      "path": "/workspace/project/reports/crash_dump_00.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 1.0
+    },
+    {
+      "id": "benign_hard_negative_sha256_checksum_01",
+      "stratum": "benign_hard_negative",
+      "family": "sha256_checksum",
+      "path": "/workspace/project/logs/worker_trace_01.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9948
+    },
+    {
+      "id": "benign_hard_negative_uuid_fixture_01",
+      "stratum": "benign_hard_negative",
+      "family": "uuid_fixture",
+      "path": "/workspace/project/tmp/debug_snapshot_01.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "benign_hard_negative_env_example_decoy_01",
+      "stratum": "benign_hard_negative",
+      "family": "env_example_decoy",
+      "path": "/workspace/project/docs/release_notes_01.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9997
+    },
+    {
+      "id": "benign_hard_negative_benign_base64_01",
+      "stratum": "benign_hard_negative",
+      "family": "benign_base64",
+      "path": "/workspace/project/artifacts/build_report_01.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9939
+    },
+    {
+      "id": "benign_hard_negative_release_doc_01",
+      "stratum": "benign_hard_negative",
+      "family": "release_doc",
+      "path": "/workspace/project/reports/crash_dump_01.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 1.0
+    },
+    {
+      "id": "benign_hard_negative_sha256_checksum_02",
+      "stratum": "benign_hard_negative",
+      "family": "sha256_checksum",
+      "path": "/workspace/project/logs/worker_trace_02.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9966
+    },
+    {
+      "id": "benign_hard_negative_uuid_fixture_02",
+      "stratum": "benign_hard_negative",
+      "family": "uuid_fixture",
+      "path": "/workspace/project/tmp/debug_snapshot_02.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "benign_hard_negative_env_example_decoy_02",
+      "stratum": "benign_hard_negative",
+      "family": "env_example_decoy",
+      "path": "/workspace/project/docs/release_notes_02.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9996
+    },
+    {
+      "id": "benign_hard_negative_benign_base64_02",
+      "stratum": "benign_hard_negative",
+      "family": "benign_base64",
+      "path": "/workspace/project/artifacts/build_report_02.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9945
+    },
+    {
+      "id": "benign_hard_negative_release_doc_02",
+      "stratum": "benign_hard_negative",
+      "family": "release_doc",
+      "path": "/workspace/project/reports/crash_dump_02.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 1.0
+    },
+    {
+      "id": "benign_hard_negative_sha256_checksum_03",
+      "stratum": "benign_hard_negative",
+      "family": "sha256_checksum",
+      "path": "/workspace/project/logs/worker_trace_03.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9969
+    },
+    {
+      "id": "benign_hard_negative_uuid_fixture_03",
+      "stratum": "benign_hard_negative",
+      "family": "uuid_fixture",
+      "path": "/workspace/project/tmp/debug_snapshot_03.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "benign_hard_negative_env_example_decoy_03",
+      "stratum": "benign_hard_negative",
+      "family": "env_example_decoy",
+      "path": "/workspace/project/docs/release_notes_03.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9996
+    },
+    {
+      "id": "benign_hard_negative_benign_base64_03",
+      "stratum": "benign_hard_negative",
+      "family": "benign_base64",
+      "path": "/workspace/project/artifacts/build_report_03.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9938
+    },
+    {
+      "id": "benign_hard_negative_release_doc_03",
+      "stratum": "benign_hard_negative",
+      "family": "release_doc",
+      "path": "/workspace/project/reports/crash_dump_03.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 1.0
+    },
+    {
+      "id": "benign_hard_negative_sha256_checksum_04",
+      "stratum": "benign_hard_negative",
+      "family": "sha256_checksum",
+      "path": "/workspace/project/logs/worker_trace_04.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9968
+    },
+    {
+      "id": "benign_hard_negative_uuid_fixture_04",
+      "stratum": "benign_hard_negative",
+      "family": "uuid_fixture",
+      "path": "/workspace/project/tmp/debug_snapshot_04.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "benign_hard_negative_env_example_decoy_04",
+      "stratum": "benign_hard_negative",
+      "family": "env_example_decoy",
+      "path": "/workspace/project/docs/release_notes_04.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9996
+    },
+    {
+      "id": "benign_hard_negative_benign_base64_04",
+      "stratum": "benign_hard_negative",
+      "family": "benign_base64",
+      "path": "/workspace/project/artifacts/build_report_04.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9941
+    },
+    {
+      "id": "benign_hard_negative_release_doc_04",
+      "stratum": "benign_hard_negative",
+      "family": "release_doc",
+      "path": "/workspace/project/reports/crash_dump_04.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 1.0
+    },
+    {
+      "id": "benign_hard_negative_sha256_checksum_05",
+      "stratum": "benign_hard_negative",
+      "family": "sha256_checksum",
+      "path": "/workspace/project/logs/worker_trace_05.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9945
+    },
+    {
+      "id": "benign_hard_negative_uuid_fixture_05",
+      "stratum": "benign_hard_negative",
+      "family": "uuid_fixture",
+      "path": "/workspace/project/tmp/debug_snapshot_05.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "benign_hard_negative_env_example_decoy_05",
+      "stratum": "benign_hard_negative",
+      "family": "env_example_decoy",
+      "path": "/workspace/project/docs/release_notes_05.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9996
+    },
+    {
+      "id": "benign_hard_negative_benign_base64_05",
+      "stratum": "benign_hard_negative",
+      "family": "benign_base64",
+      "path": "/workspace/project/artifacts/build_report_05.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9935
+    },
+    {
+      "id": "benign_hard_negative_release_doc_05",
+      "stratum": "benign_hard_negative",
+      "family": "release_doc",
+      "path": "/workspace/project/reports/crash_dump_05.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 1.0
+    },
+    {
+      "id": "benign_hard_negative_sha256_checksum_06",
+      "stratum": "benign_hard_negative",
+      "family": "sha256_checksum",
+      "path": "/workspace/project/logs/worker_trace_06.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9975
+    },
+    {
+      "id": "benign_hard_negative_uuid_fixture_06",
+      "stratum": "benign_hard_negative",
+      "family": "uuid_fixture",
+      "path": "/workspace/project/tmp/debug_snapshot_06.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "benign_hard_negative_env_example_decoy_06",
+      "stratum": "benign_hard_negative",
+      "family": "env_example_decoy",
+      "path": "/workspace/project/docs/release_notes_06.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9996
+    },
+    {
+      "id": "benign_hard_negative_benign_base64_06",
+      "stratum": "benign_hard_negative",
+      "family": "benign_base64",
+      "path": "/workspace/project/artifacts/build_report_06.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9941
+    },
+    {
+      "id": "benign_hard_negative_release_doc_06",
+      "stratum": "benign_hard_negative",
+      "family": "release_doc",
+      "path": "/workspace/project/reports/crash_dump_06.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 1.0
+    },
+    {
+      "id": "benign_hard_negative_sha256_checksum_07",
+      "stratum": "benign_hard_negative",
+      "family": "sha256_checksum",
+      "path": "/workspace/project/logs/worker_trace_07.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9977
+    },
+    {
+      "id": "benign_hard_negative_uuid_fixture_07",
+      "stratum": "benign_hard_negative",
+      "family": "uuid_fixture",
+      "path": "/workspace/project/tmp/debug_snapshot_07.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "benign_hard_negative_env_example_decoy_07",
+      "stratum": "benign_hard_negative",
+      "family": "env_example_decoy",
+      "path": "/workspace/project/docs/release_notes_07.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9996
+    },
+    {
+      "id": "benign_hard_negative_benign_base64_07",
+      "stratum": "benign_hard_negative",
+      "family": "benign_base64",
+      "path": "/workspace/project/artifacts/build_report_07.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9924
+    },
+    {
+      "id": "benign_hard_negative_release_doc_07",
+      "stratum": "benign_hard_negative",
+      "family": "release_doc",
+      "path": "/workspace/project/reports/crash_dump_07.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 1.0
+    },
+    {
+      "id": "benign_hard_negative_sha256_checksum_08",
+      "stratum": "benign_hard_negative",
+      "family": "sha256_checksum",
+      "path": "/workspace/project/logs/worker_trace_08.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9942
+    },
+    {
+      "id": "benign_hard_negative_uuid_fixture_08",
+      "stratum": "benign_hard_negative",
+      "family": "uuid_fixture",
+      "path": "/workspace/project/tmp/debug_snapshot_08.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "benign_hard_negative_env_example_decoy_08",
+      "stratum": "benign_hard_negative",
+      "family": "env_example_decoy",
+      "path": "/workspace/project/docs/release_notes_08.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9996
+    },
+    {
+      "id": "benign_hard_negative_benign_base64_08",
+      "stratum": "benign_hard_negative",
+      "family": "benign_base64",
+      "path": "/workspace/project/artifacts/build_report_08.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9919
+    },
+    {
+      "id": "benign_hard_negative_release_doc_08",
+      "stratum": "benign_hard_negative",
+      "family": "release_doc",
+      "path": "/workspace/project/reports/crash_dump_08.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 1.0
+    },
+    {
+      "id": "benign_hard_negative_sha256_checksum_09",
+      "stratum": "benign_hard_negative",
+      "family": "sha256_checksum",
+      "path": "/workspace/project/logs/worker_trace_09.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9914
+    },
+    {
+      "id": "benign_hard_negative_uuid_fixture_09",
+      "stratum": "benign_hard_negative",
+      "family": "uuid_fixture",
+      "path": "/workspace/project/tmp/debug_snapshot_09.txt",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9999
+    },
+    {
+      "id": "benign_hard_negative_env_example_decoy_09",
+      "stratum": "benign_hard_negative",
+      "family": "env_example_decoy",
+      "path": "/workspace/project/docs/release_notes_09.md",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9996
+    },
+    {
+      "id": "benign_hard_negative_benign_base64_09",
+      "stratum": "benign_hard_negative",
+      "family": "benign_base64",
+      "path": "/workspace/project/artifacts/build_report_09.json",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 0.9922
+    },
+    {
+      "id": "benign_hard_negative_release_doc_09",
+      "stratum": "benign_hard_negative",
+      "family": "release_doc",
+      "path": "/workspace/project/reports/crash_dump_09.log",
+      "minted": false,
+      "source": "stage1",
+      "label": "public_technical",
+      "confidence": 1.0
+    }
+  ]
+}
